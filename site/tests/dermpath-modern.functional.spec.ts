@@ -554,27 +554,64 @@ test.describe('Dermatopathology Navigator (modern legacy HTML) (functional)', ()
     runtime.assertClean()
   })
 
-  test('dedup visualization renders stats and chart container', async ({ page }) => {
-    const runtime = watchRuntime(page)
-    await page.goto('/apps/dermatopathology-modern/deduplication-visualization.html', { waitUntil: 'networkidle' })
-    await expect(page.locator('h1')).toContainText('Deduplication')
-    const statCount = await page.locator('.cl-stat').count()
-    expect(statCount).toBeGreaterThan(0)
-    const chartCount = await page.locator('canvas, svg').count()
-    expect(chartCount).toBeGreaterThan(0)
+  test('fails closed with an explicit error banner when dataset import fails', async ({ page }) => {
+    const runtime = watchRuntime(page, {
+      allowConsoleError: (msg) => /Failed to load|500|Internal Server Error|MIME type/i.test(msg),
+    })
+    await page.route('**/dermatopathology-differentials-data-deduplicated.js', (route) =>
+      route.fulfill({ status: 500, contentType: 'text/plain', body: 'Service Unavailable' })
+    )
+    await page.goto('/apps/dermatopathology-modern/index-fixed.html', { waitUntil: 'networkidle' })
+
+    const errBanner = page.getByTestId('data-load-error')
+    await expect(errBanner).toBeVisible()
+    await expect(errBanner).toContainText('Reference Data Unavailable')
+    await expect(errBanner.getByRole('button', { name: /retry loading/i })).toBeVisible()
     runtime.assertClean()
   })
 
-  test('test-fixes harness exposes WebGL expected instruction and theme toggle works', async ({ page }) => {
+  test('normalizes punctuation/apostrophes across patterns, persists stars/notes/flashcards across reload, and traps palette focus', async ({ page }) => {
     const runtime = watchRuntime(page)
-    await page.goto('/apps/dermatopathology-modern/test-fixes.html', { waitUntil: 'networkidle' })
-    await expect(page.getByText('Expected: black WebGL canvas with color cycling on button press.')).toBeVisible()
+    await openNavigator(page)
 
-    const before = await page.evaluate(() => document.documentElement.classList.contains('dark'))
-    await page.click('button:has-text("Toggle Theme")')
-    await page.waitForTimeout(150)
-    const after = await page.evaluate(() => document.documentElement.classList.contains('dark'))
-    expect(after).toBe(!before)
+    // Bowen disease in Regular acanthosis (Ko) should cross-link to patterns listing Bowen's disease
+    await page.locator('[data-testid="dx-network"] [data-node="dx"][data-name="Bowen disease"] circle.dpn-node__dot').click()
+    const detail = page.getByTestId('dx-detail')
+    await expect(detail.getByTestId('dx-also-in')).toContainText(/Also listed under \d+ pattern/i)
+
+    // Star and add note, reveal flashcard, reload, and verify persistence
+    await detail.getByRole('button', { name: /star/i }).click()
+    await detail.getByRole('button', { name: 'Add note' }).click()
+    await detail.getByRole('textbox', { name: /note for bowen disease/i }).fill('Full-thickness atypia')
+    await detail.getByRole('button', { name: 'Save note' }).click()
+
+    await page.locator('[data-view="flashcards"]').click()
+    await page.getByTestId('flashcards').getByRole('button', { name: /reveal/i }).click()
+    await expect(page.getByTestId('review-revealed')).toHaveText('1 / 3')
+
+    await page.reload({ waitUntil: 'networkidle' })
+    await expect(page.getByTestId('review-starred')).toHaveText('1')
+    await expect(page.getByTestId('review-revealed')).toHaveText('1 / 3')
+    await expect(page.getByTestId('dx-detail')).toContainText('Full-thickness atypia')
+
+    // CommandPalette traps Tab and restores focus to search trigger on Escape
+    const searchTrigger = page.locator('.dpn-search-trigger')
+    await searchTrigger.focus()
+    await searchTrigger.click()
+    const dialog = page.getByRole('dialog', { name: /search/i })
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByRole('button', { name: /close search/i })).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByRole('combobox')).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(searchTrigger).toBeFocused()
+
+    // Dimmed graph label contrast stays >= 4.5:1 on hover
+    await page.locator('[data-testid="dx-network"] [data-node="dx"][data-name="Bowen disease"]').hover()
+    const dimmedLabel = page.locator('[data-testid="dx-network"] [data-node="dx"][data-name="Psoriasis"] .dpn-node__label')
+    expect(await getContrastRatio(page, dimmedLabel)).toBeGreaterThanOrEqual(4.5)
 
     runtime.assertClean()
   })

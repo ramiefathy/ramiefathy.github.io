@@ -13,7 +13,7 @@ body.clinical-reference {
   --dpn-ink: var(--cl-ink);
   --dpn-ink-2: var(--cl-ink-soft);
   --dpn-muted: var(--cl-slate);
-  --dpn-faint: var(--cl-slate-soft);
+  --dpn-faint: #526071;
   --dpn-rule: var(--cl-rule-soft);
   --dpn-rule-strong: rgba(10, 10, 10, 0.32);
   --dpn-accent: var(--cl-terracotta);
@@ -1247,6 +1247,34 @@ body[data-legacy-shell='true'] .dpn-card h3 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--dpn-muted);
+}
+
+.dpn-error-banner {
+  max-width: 36rem;
+  margin: 4rem auto;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dpn-error-banner h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--cl-danger);
+}
+
+.dpn-error-banner p {
+  margin: 0;
+  color: var(--dpn-ink-2);
+}
+
+.dpn-palette__close {
+  min-height: 1.75rem;
+  padding: 0.2rem 0.5rem;
+  font: 400 0.75rem/1.2 var(--font-mono);
+}
+
+.dpn-palette__count {
+  margin-left: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

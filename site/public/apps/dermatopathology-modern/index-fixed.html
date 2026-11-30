@@ -36,18 +36,77 @@
 
         // ---------------------------------------------------------------- data
 
-        /** Normalise a diagnosis name so the same entity matches across sources. */
-        const normDx = (name) => String(name || '').toLowerCase().replace(/\s+/g, ' ').replace(/[.;,:]+$/, '').trim();
+        /** Normalise a diagnosis name so punctuation, apostrophes, hyphens, slashes, and parentheticals match across sources. */
+        const normDx = (name) => String(name || '')
+            .toLowerCase()
+            .replace(/[\u2018\u2019\u02bc]/g, "'")
+            .replace(/'s\b/g, '')
+            .replace(/'\b/g, '')
+            .replace(/\s*\([^)]*\)/g, '')
+            .replace(/[-/\u2013\u2014]+/g, ' ')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
 
-        /** Split "Regular acanthosis (Ko)" into a display label and its source tag. */
-        function splitFinding(raw) {
+        const KNOWN_SOURCE_TAG_RE = /^(Ko|Jackson|Rapini|Alikhan|Lipoff|Ref Sheet(?:\s*-\s*.*)?|Lipoff\s*-\s*.*)$/i;
+
+        function deriveGroupFromCitations(citations) {
+            if (!Array.isArray(citations) || !citations.length) return 'Other';
+            if (citations.length > 1) return 'Multi-source';
+            const first = citations[0];
+            if (/^Ref Sheet\b/i.test(first)) {
+                const m = first.match(/^Ref Sheet\s*\(([^)]+)\)/i);
+                if (m && /^(Alikhan|Ko|Jackson|Rapini|Lipoff)\b/i.test(m[1])) {
+                    return m[1].split(/\s+/)[0];
+                }
+                return 'Ref Sheet';
+            }
+            const m = first.match(/^(Ko|Jackson|Rapini|Alikhan|Lipoff)\b/i);
+            return m ? m[1] : 'Other';
+        }
+
+        /** Split "Regular acanthosis (Ko)" into a display label and its source tag without misclassifying abbreviations/tags. */
+        function splitFinding(raw, citations = []) {
             const match = String(raw).match(/^(.*?)\s*\(([^()]+)\)\s*$/);
-            const source = match ? match[2].trim() : '';
-            const label = match ? match[1].trim() : String(raw).trim();
+            const paren = match ? match[2].trim() : '';
+            const isSourceTag = !!paren && KNOWN_SOURCE_TAG_RE.test(paren);
+            const source = isSourceTag ? paren : '';
+            const categoryTag = (!isSourceTag && paren) ? paren : '';
+            const label = isSourceTag ? match[1].trim() : String(raw).trim();
             const group = source
                 ? source.replace(/^Ref Sheet\s*-\s*/i, '').split(/\s+-\s+/)[0].replace(/\s+T\d+(?:\.\d+)?$/i, '').trim()
-                : 'Other';
-            return { label, source, group: group || 'Other' };
+                : deriveGroupFromCitations(citations);
+            return { label, source, categoryTag, group: group || 'Other' };
+        }
+
+        /** Merge within-finding duplicate diagnoses that collapse to the same normDx key. */
+        function dedupeDiagnoses(rawDiagnoses) {
+            const out = [];
+            const byKey = new Map();
+            for (const dx of rawDiagnoses) {
+                if (!dx || typeof dx.name !== 'string' || !dx.name.trim()) continue;
+                const key = normDx(dx.name);
+                if (!key) continue;
+                const feat = typeof dx.keyFeatures === 'string' ? dx.keyFeatures.trim() : '';
+                const existing = byKey.get(key);
+                if (!existing) {
+                    const entry = { ...dx, name: dx.name.trim(), keyFeatures: feat };
+                    byKey.set(key, entry);
+                    out.push(entry);
+                } else {
+                    if (feat && !existing.keyFeatures.includes(feat)) {
+                        existing.keyFeatures = existing.keyFeatures ? `${existing.keyFeatures} · ${feat}` : feat;
+                    }
+                    // Preserve distinct subtype qualifiers (e.g., SCLE / Discoid) when both names carry parentheticals
+                    const p1 = existing.name.match(/\(([^)]+)\)\s*$/)?.[1];
+                    const p2 = dx.name.trim().match(/\(([^)]+)\)\s*$/)?.[1];
+                    if (p1 && p2 && p1.toLowerCase() !== p2.toLowerCase() && !p1.includes(p2)) {
+                        const base = existing.name.replace(/\s*\([^)]+\)\s*$/, '').trim();
+                        existing.name = `${base} (${p1} / ${p2})`;
+                    }
+                }
+            }
+            return out;
         }
 
         /** Build lookup structures from the raw reference array. Invalid rows are skipped, never thrown on. */
@@ -57,13 +116,14 @@
             const seen = new Set();
             rows.forEach((row) => {
                 if (!row || typeof row.finding !== 'string' || !Array.isArray(row.diagnoses) || seen.has(row.finding)) return;
-                const diagnoses = row.diagnoses.filter((dx) => dx && typeof dx.name === 'string' && dx.name.trim());
+                const diagnoses = dedupeDiagnoses(row.diagnoses);
                 if (!diagnoses.length) return;
                 seen.add(row.finding);
+                const citations = Array.isArray(row.sources) ? row.sources.filter((s) => typeof s === 'string') : [];
                 findings.push({
                     id: row.finding,
-                    ...splitFinding(row.finding),
-                    citations: Array.isArray(row.sources) ? row.sources.filter((s) => typeof s === 'string') : [],
+                    ...splitFinding(row.finding, citations),
+                    citations,
                     diagnoses,
                 });
             });
@@ -99,22 +159,30 @@
         function loadStore() {
             try {
                 const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-                const favorites = Array.isArray(parsed?.favorites) ? parsed.favorites.filter((v) => typeof v === 'string') : [];
+                const favorites = Array.isArray(parsed?.favorites) ? parsed.favorites.filter((v) => typeof v === 'string').map(normDx).filter(Boolean) : [];
                 const notes = {};
                 if (parsed && parsed.notes && typeof parsed.notes === 'object') {
-                    Object.entries(parsed.notes).forEach(([k, v]) => { if (typeof v === 'string' && v.trim()) notes[k] = v; });
+                    Object.entries(parsed.notes).forEach(([k, v]) => {
+                        const nk = normDx(k);
+                        if (nk && typeof v === 'string' && v.trim()) notes[nk] = v;
+                    });
                 }
-                return { favorites, notes };
+                const revealed = Array.isArray(parsed?.revealed) ? parsed.revealed.filter((v) => typeof v === 'string') : [];
+                return { favorites, notes, revealed };
             } catch (error) {
-                return { favorites: [], notes: {} };
+                return { favorites: [], notes: {}, revealed: [] };
             }
         }
 
-        function saveStore(favorites, notes) {
+        function saveStore(favorites, notes, revealed) {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({ favorites: [...favorites], notes }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    favorites: [...favorites],
+                    notes,
+                    revealed: [...revealed],
+                }));
             } catch (error) {
-                /* storage may be unavailable (private mode); stars and notes then last for the session only */
+                /* storage may be unavailable (private mode); stars, notes, and card progress then last for the session only */
             }
         }
 
@@ -134,6 +202,7 @@
 
         const truncate = (text, max) => (text.length > max ? text.slice(0, Math.max(1, max - 1)).trimEnd() + '…' : text);
         const isTypingTarget = (el) => !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+        const isShellHelpOpen = () => document.getElementById('legacy-shell-help')?.getAttribute('aria-hidden') === 'false';
 
         /** Track a CSS media query; used to move diagnosis details next to the graph on phones. */
         function useMediaQuery(query) {
@@ -217,7 +286,12 @@
             const groupsRef = useRef(null);
             const q = query.trim().toLowerCase();
             const groups = useMemo(() => model.groups
-                .map((g) => ({ ...g, findings: q ? g.findings.filter((f) => f.label.toLowerCase().includes(q)) : g.findings }))
+                .map((g) => ({
+                    ...g,
+                    findings: q
+                        ? g.findings.filter((f) => `${f.label} ${f.source} ${f.group} ${f.citations.join(' ')}`.toLowerCase().includes(q))
+                        : g.findings,
+                }))
                 .filter((g) => g.findings.length), [model, q]);
 
             useEffect(() => {
@@ -416,7 +490,7 @@
                 zoomRef.current = zoom;
                 svg.call(zoom.transform, d3.zoomIdentity);
                 return () => svg.on('.zoom', null);
-            }, [finding.id, layout !== null]);
+            }, [finding.id, layout !== null, expanded]);
 
             /** Move a node by (dx, dy) in graph units, keeping its centre inside the visible frame. */
             const moveTo = useCallback((key, x, y) => {
@@ -467,15 +541,23 @@
             const zoomBy = (k) => zoomRef.current && d3.select(svgRef.current).transition().duration(180).call(zoomRef.current.scaleBy, k);
             const zoomReset = () => zoomRef.current && d3.select(svgRef.current).transition().duration(180).call(zoomRef.current.transform, d3.zoomIdentity);
 
-            if (layout) {
+            const { computedBounds, computedBase } = useMemo(() => {
+                if (!layout) return { computedBounds: null, computedBase: {} };
                 const halfW = (layout.width * fit) / 2;
                 const halfH = (layout.height * fit) / 2;
-                boundsRef.current = {
-                    x0: layout.cx - halfW + 12, x1: layout.cx + halfW - 12, y0: layout.cy - halfH + 12, y1: layout.cy + halfH - 12,
-                    hubX: layout.cx, hubY: layout.cy, hubR: layout.hubR,
+                return {
+                    computedBounds: {
+                        x0: layout.cx - halfW + 12, x1: layout.cx + halfW - 12, y0: layout.cy - halfH + 12, y1: layout.cy + halfH - 12,
+                        hubX: layout.cx, hubY: layout.cy, hubR: layout.hubR,
+                    },
+                    computedBase: Object.fromEntries(layout.nodes.map((n) => [n.key, { x: n.x, y: n.y, size: n.size }])),
                 };
-                baseRef.current = Object.fromEntries(layout.nodes.map((n) => [n.key, { x: n.x, y: n.y, size: n.size }]));
-            }
+            }, [layout, fit]);
+
+            useLayoutEffect(() => {
+                boundsRef.current = computedBounds;
+                baseRef.current = computedBase;
+            }, [computedBounds, computedBase]);
             /** Current position (ring position plus any user offset) and a label aimed away from the hub. */
             const placeOf = (node) => {
                 const off = offsets[node.key];
@@ -754,7 +836,7 @@
 
             useEffect(() => {
                 const onKey = (e) => {
-                    if (isTypingTarget(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return;
+                    if (isShellHelpOpen() || isTypingTarget(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey) return;
                     if (document.querySelector('.dpn-overlay')) return;
                     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
                     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
@@ -936,6 +1018,20 @@
             const [active, setActive] = useState(0);
             const inputRef = useRef(null);
             const listRef = useRef(null);
+            const dialogRef = useRef(null);
+            const previousFocusRef = useRef(typeof document !== 'undefined' ? document.activeElement : null);
+
+            const closePalette = useCallback(() => {
+                const prev = previousFocusRef.current;
+                onClose();
+                requestAnimationFrame(() => {
+                    if (prev && prev.isConnected && typeof prev.focus === 'function') {
+                        prev.focus();
+                    } else {
+                        document.querySelector('.dpn-search-trigger')?.focus();
+                    }
+                });
+            }, [onClose]);
 
             const fuse = useMemo(() => {
                 const items = [];
@@ -951,7 +1047,8 @@
                 });
             }, [model]);
 
-            const results = useMemo(() => (query.trim() ? fuse.search(query.trim()).slice(0, 30).map((r) => r.item) : []), [fuse, query]);
+            const allResults = useMemo(() => (query.trim() ? fuse.search(query.trim()).map((r) => r.item) : []), [fuse, query]);
+            const results = useMemo(() => allResults.slice(0, 30), [allResults]);
 
             useEffect(() => { inputRef.current && inputRef.current.focus(); }, []);
             useEffect(() => { setActive(0); }, [query]);
@@ -966,16 +1063,40 @@
                 onClose();
             };
 
-            const onKeyDown = (e) => {
-                if (e.key === 'Escape') { e.preventDefault(); onClose(); }
-                else if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(results.length - 1, a + 1)); }
-                else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
-                else if (e.key === 'Enter') { e.preventDefault(); choose(results[active]); }
+            const onDialogKeyDown = (e) => {
+                if (e.key === 'Escape') { e.preventDefault(); closePalette(); return; }
+                if (e.key === 'Tab' && dialogRef.current) {
+                    const focusables = Array.from(dialogRef.current.querySelectorAll('input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+                        .filter((el) => el.offsetParent !== null);
+                    if (!focusables.length) { e.preventDefault(); return; }
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    if (e.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                    return;
+                }
+                if (e.target === inputRef.current) {
+                    if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        setActive((a) => (results.length ? Math.min(results.length - 1, a + 1) : 0));
+                    } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        setActive((a) => Math.max(0, a - 1));
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        choose(results[active]);
+                    }
+                }
             };
 
             return (
-                <div className="dpn-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-                    <div className="dpn-palette" role="dialog" aria-modal="true" aria-label="Search the reference">
+                <div className="dpn-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closePalette(); }}>
+                    <div className="dpn-palette" ref={dialogRef} role="dialog" aria-modal="true" aria-label="Search the reference" onKeyDown={onDialogKeyDown}>
                         <div className="dpn-palette__field">
                             <Icon name="search" />
                             <input
@@ -989,9 +1110,8 @@
                                 placeholder="Search patterns, diagnoses, key features…"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                onKeyDown={onKeyDown}
                             />
-                            <kbd className="dpn-kbd">Esc</kbd>
+                            <button type="button" className="dpn-btn dpn-btn--ghost dpn-palette__close" onClick={closePalette} aria-label="Close search">Esc</button>
                         </div>
                         <ul className="dpn-palette__results" id="dpn-palette-results" role="listbox" ref={listRef} aria-label="Results">
                             {results.map((item, i) => (
@@ -1013,7 +1133,12 @@
                         {!results.length && (
                             <p className="dpn-palette__empty">{query.trim() ? `Nothing in the reference matches “${query.trim()}”.` : 'Type a pattern (e.g. spongiosis), a diagnosis, or a feature (e.g. eyeliner).'}</p>
                         )}
-                        <div className="dpn-palette__foot"><span>↑↓ move</span><span>↵ open</span><span>Esc close</span></div>
+                        <div className="dpn-palette__foot">
+                            <span>↑↓ move</span><span>↵ open</span><span>Esc close</span>
+                            {allResults.length > results.length && (
+                                <span className="dpn-palette__count">Showing {results.length} of {allResults.length}</span>
+                            )}
+                        </div>
                     </div>
                 </div>
             );
@@ -1024,7 +1149,7 @@
         const App = ({ model }) => {
             const initial = useMemo(() => {
                 const fromHash = readHash();
-                const finding = model.byId.get(fromHash.finding) || model.findings[0];
+                const finding = model.byId.get(fromHash.finding) || model.byId.get('Regular acanthosis (Ko)') || model.findings[0];
                 const dx = fromHash.dx && finding.diagnoses.find((d) => normDx(d.name) === normDx(fromHash.dx));
                 return { findingId: finding.id, dx: dx ? dx.name : null };
             }, [model]);
@@ -1036,7 +1161,7 @@
             const [paletteOpen, setPaletteOpen] = useState(false);
             const [favorites, setFavorites] = useState(() => new Set(stored.favorites));
             const [notes, setNotes] = useState(stored.notes);
-            const [revealed, setRevealed] = useState(() => new Set());
+            const [revealed, setRevealed] = useState(() => new Set(stored.revealed));
             const [expandedPref, setExpandedPref] = useState(false);
             const compact = useMediaQuery('(max-width: 760px)');
             const expanded = expandedPref && view === 'network' && !compact;
@@ -1046,7 +1171,7 @@
             const dx = selectedDx ? finding.diagnoses.find((d) => normDx(d.name) === normDx(selectedDx)) || null : null;
 
             useEffect(() => { writeHash(finding.id, dx ? dx.name : null); }, [finding.id, dx && dx.name]);
-            useEffect(() => { saveStore(favorites, notes); }, [favorites, notes]);
+            useEffect(() => { saveStore(favorites, notes, revealed); }, [favorites, notes, revealed]);
 
             const goTo = useCallback((id, dxName = null) => {
                 const target = model.byId.get(id);
@@ -1062,12 +1187,13 @@
                     if (h.finding && model.byId.has(h.finding)) goTo(h.finding, h.dx);
                 };
                 const onKey = (e) => {
+                    if (isShellHelpOpen()) return;
                     if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.dpn-overlay')) {
                         setExpandedPref(false);
                     } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                         e.preventDefault();
                         setPaletteOpen((o) => !o);
-                    } else if (e.key === '/' && !isTypingTarget(document.activeElement)) {
+                    } else if (e.key === '/' && !isTypingTarget(document.activeElement) && !document.querySelector('.dpn-overlay')) {
                         e.preventDefault();
                         setPaletteOpen(true);
                     }
@@ -1103,7 +1229,7 @@
             }, [finding.id]);
 
             const revealedHere = finding.diagnoses.filter((d) => revealed.has(finding.id + '::' + normDx(d.name))).length;
-            const citation = [finding.source, ...finding.citations].filter(Boolean);
+            const citation = finding.citations.length ? finding.citations : (finding.source ? [finding.source] : []);
             const detailPanel = (
                 <DiagnosisDetail
                     finding={finding}
@@ -1200,18 +1326,31 @@
 
         const Boot = () => {
             const [data, setData] = useState(() => window.dermDifferentialData || null);
+            const [loadError, setLoadError] = useState(() => window.dermDataError || null);
             useEffect(() => {
-                if (data) return undefined;
-                const onLoaded = () => setData(window.dermDifferentialData || []);
+                const onLoaded = () => {
+                    setData(window.dermDifferentialData || []);
+                    setLoadError(window.dermDataError || null);
+                };
                 window.addEventListener('dermDataLoaded', onLoaded);
-                if (window.dermDifferentialData) onLoaded();
+                if (window.dermDifferentialData !== undefined) onLoaded();
                 return () => window.removeEventListener('dermDataLoaded', onLoaded);
-            }, [data]);
+            }, []);
             const model = useMemo(() => (data ? buildModel(data) : null), [data]);
 
             if (!model) return <p className="dpn-loading">Loading reference…</p>;
-            if (!model.findings.length) {
-                return <p className="dpn-loading" role="alert">The reference data could not be loaded. Use Reload to try again.</p>;
+            if (!model.findings.length || loadError) {
+                return (
+                    <section className="dpn-panel dpn-error-banner" role="alert" data-testid="data-load-error">
+                        <h2>Reference Data Unavailable</h2>
+                        <p>{loadError || 'The dermatopathology reference dataset could not be loaded.'}</p>
+                        <div>
+                            <button type="button" className="dpn-btn dpn-btn--primary" onClick={() => window.reloadDermData && window.reloadDermData()}>
+                                Retry Loading
+                            </button>
+                        </div>
+                    </section>
+                );
             }
             return <App model={model} />;
         };
