@@ -13,9 +13,108 @@ export const navLabel = 'Metadata'
 export const label = 'Metadata Inspector & Scrubber'
 export const description = 'Inspect PDF document information and scrub or reset standard metadata fields and XMP streams before sharing.'
 
+function collectReachableObjectKeys(context) {
+  const { PDFRef, PDFDict, PDFArray, PDFStream } = globalThis.PDFLib
+  const visited = new Set()
+  const stack = Object.values(context.trailerInfo || {}).filter(Boolean)
+
+  while (stack.length > 0) {
+    const value = stack.pop()
+    if (!value) continue
+
+    if (value instanceof PDFRef) {
+      const key = value.toString()
+      if (visited.has(key)) continue
+      visited.add(key)
+      const target = context.lookup(value)
+      if (target) stack.push(target)
+    } else if (value instanceof PDFDict) {
+      for (const [, entry] of value.entries()) {
+        stack.push(entry)
+      }
+    } else if (value instanceof PDFArray) {
+      for (let index = 0; index < value.size(); index += 1) {
+        stack.push(value.get(index))
+      }
+    } else if (value instanceof PDFStream) {
+      if (value.dict) stack.push(value.dict)
+    }
+  }
+
+  return visited
+}
+
+function deleteDictEntriesAndRefs(dict, keepKeys = null) {
+  if (!dict) return
+  for (const key of Array.from(dict.keys())) {
+    const name = typeof key.decodeText === 'function' ? key.decodeText() : String(key)
+    if (keepKeys && keepKeys.has(name)) continue
+    dict.delete(key)
+  }
+}
+
+export function deepScrubPdfMetadata(
+  pdfDocument,
+  { clearFields = true, clearDates = true, newTitle = '', newAuthor = '' } = {}
+) {
+  const { PDFName, PDFDict, PDFRef } = globalThis.PDFLib
+  const context = pdfDocument.context
+
+  if (clearFields) {
+    const metadataKey = PDFName.of('Metadata')
+    const pieceInfoKey = PDFName.of('PieceInfo')
+    pdfDocument.catalog.delete(metadataKey)
+    pdfDocument.catalog.delete(pieceInfoKey)
+
+    pdfDocument.getPages().forEach((page) => {
+      page.node.delete(metadataKey)
+      page.node.delete(pieceInfoKey)
+    })
+
+    const infoRef = context.trailerInfo.Info
+    const infoDict = infoRef ? context.lookupMaybe(infoRef, PDFDict) : null
+    if (infoDict) {
+      const keepKeys = clearDates ? null : new Set(['/CreationDate', '/ModDate', 'CreationDate', 'ModDate'])
+      deleteDictEntriesAndRefs(infoDict, keepKeys)
+      if (Array.from(infoDict.keys()).length === 0 && !newTitle && !newAuthor && !clearDates) {
+        if (infoRef instanceof PDFRef) context.delete(infoRef)
+        delete context.trailerInfo.Info
+      }
+    }
+
+    delete context.trailerInfo.ID
+  }
+
+  if (newTitle) {
+    pdfDocument.setTitle(newTitle)
+  }
+  if (newAuthor) {
+    pdfDocument.setAuthor(newAuthor)
+  }
+
+  if (clearDates) {
+    const fallbackDate = new Date('2000-01-01T00:00:00.000Z')
+    pdfDocument.setCreationDate(fallbackDate)
+    pdfDocument.setModificationDate(fallbackDate)
+  }
+
+  // Prune orphaned/unreferenced objects from prior incremental saves or scrubbed XMP/Info refs.
+  const reachable = collectReachableObjectKeys(context)
+  let removedOrphans = 0
+  for (const [ref] of Array.from(context.enumerateIndirectObjects())) {
+    if (!reachable.has(ref.toString())) {
+      context.delete(ref)
+      removedOrphans += 1
+    }
+  }
+  return { removedOrphans }
+}
+
 function hasXmpMetadata(pdfDocument) {
   try {
-    return Boolean(pdfDocument?.catalog?.has?.(PDFLib.PDFName.of('Metadata')))
+    const metadataKey = PDFLib.PDFName.of('Metadata')
+    if (pdfDocument?.catalog?.has?.(metadataKey)) return true
+    return pdfDocument.getPages().some((page) => page.node?.has?.(metadataKey))
   } catch {
     return false
   }
@@ -197,6 +296,16 @@ export async function mount(context) {
         ignoreEncryption: true,
         updateMetadata: false
       })
+      if (pdfDocument.isEncrypted) {
+        loadedFile = null
+        loadedBuffer = null
+        currentMetadata = null
+        runButton.disabled = true
+        refreshMetadataDiff()
+        dropzone.setStatus('Encrypted PDF unsupported')
+        context.setStatus('This PDF is encrypted and cannot have metadata safely inspected or scrubbed without decrypting first.', 'error')
+        return
+      }
 
       loadedFile = file
       loadedBuffer = buffer
@@ -237,34 +346,16 @@ export async function mount(context) {
         ignoreEncryption: true,
         updateMetadata: false
       })
-
-      if (clearFields.checked) {
-        pdfDocument.setTitle('')
-        pdfDocument.setAuthor('')
-        pdfDocument.setSubject('')
-        pdfDocument.setKeywords([])
-        pdfDocument.setProducer('')
-        pdfDocument.setCreator('')
-        const metadataKey = PDFLib.PDFName.of('Metadata')
-        const metadataRef = pdfDocument.catalog.get(metadataKey)
-        pdfDocument.catalog.delete(metadataKey)
-        if (metadataRef instanceof PDFLib.PDFRef) {
-          pdfDocument.context.delete(metadataRef)
-        }
+      if (pdfDocument.isEncrypted) {
+        throw new Error('Encrypted PDFs cannot have metadata safely scrubbed without decrypting first.')
       }
 
-      if (newTitleInput.value.trim()) {
-        pdfDocument.setTitle(newTitleInput.value.trim())
-      }
-      if (newAuthorInput.value.trim()) {
-        pdfDocument.setAuthor(newAuthorInput.value.trim())
-      }
-
-      if (clearDates.checked) {
-        const fallbackDate = new Date('2000-01-01T00:00:00.000Z')
-        pdfDocument.setCreationDate(fallbackDate)
-        pdfDocument.setModificationDate(fallbackDate)
-      }
+      const { removedOrphans } = deepScrubPdfMetadata(pdfDocument, {
+        clearFields: clearFields.checked,
+        clearDates: clearDates.checked,
+        newTitle: newTitleInput.value.trim(),
+        newAuthor: newAuthorInput.value.trim()
+      })
 
       const bytes = await pdfDocument.save()
       const filename = `${loadedFile.name.replace(/\.pdf$/i, '')}_metadata_scrubbed.pdf`
@@ -277,8 +368,9 @@ export async function mount(context) {
       refreshMetadataDiff()
 
       clearElement(outputList)
+      const orphanSuffix = removedOrphans > 0 ? ` Pruned ${removedOrphans} unreferenced PDF object(s).` : ''
       outputList.append(
-        createParagraph(`Metadata scrub complete (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
+        createParagraph(`Metadata scrub complete (${formatBytes(bytes.byteLength || bytes.length || 0)}).${orphanSuffix}`, 'legacy-workflow__status'),
         createOutputLink(filename, bytes, outputList)
       )
     } catch (error) {

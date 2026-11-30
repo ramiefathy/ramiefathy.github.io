@@ -7,7 +7,9 @@ import {
   createOutputLink,
   createParagraph,
   formatBytes,
+  formatWinAnsiWarning,
   revokeOutputUrls,
+  sanitizeWinAnsiWithReport,
   toWinAnsiSafeText
 } from './common.js'
 
@@ -37,12 +39,53 @@ async function loadImageFromBlob(blob) {
   })
 }
 
-function getOrientationTurns(orientation) {
-  return orientation === 6 ? 1 : orientation === 3 ? 2 : orientation === 8 ? 3 : 0
-}
-
 function getRotateQuarterTurns(rotation) {
   return (((rotation || 0) % 360) + 360) % 360 / 90
+}
+
+async function encodeRotatedCanvasImage(item, mimeOut, outputType, quality, rotateQuarterTurns) {
+  let bitmap = null
+  try {
+    // Modern browsers apply EXIF orientation on image/bitmap decode; apply only user rotation on top.
+    const source = typeof createImageBitmap === 'function'
+      ? (bitmap = await createImageBitmap(item.file, { imageOrientation: 'from-image' }))
+      : (item.imageEl || await loadImageFromBlob(item.file))
+    const srcWidth = source.naturalWidth || source.width
+    const srcHeight = source.naturalHeight || source.height
+    const targetWidth = rotateQuarterTurns % 2 === 0 ? srcWidth : srcHeight
+    const targetHeight = rotateQuarterTurns % 2 === 0 ? srcHeight : srcWidth
+
+    const canvas = document.createElement('canvas')
+    canvas.width = targetWidth
+    canvas.height = targetHeight
+    const ctx = canvas.getContext('2d')
+    ctx.save()
+    if (rotateQuarterTurns === 1) {
+      ctx.translate(targetWidth, 0)
+      ctx.rotate(Math.PI / 2)
+    } else if (rotateQuarterTurns === 2) {
+      ctx.translate(targetWidth, targetHeight)
+      ctx.rotate(Math.PI)
+    } else if (rotateQuarterTurns === 3) {
+      ctx.translate(0, targetHeight)
+      ctx.rotate(-Math.PI / 2)
+    }
+    ctx.drawImage(source, 0, 0)
+    ctx.restore()
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, mimeOut, quality))
+    canvas.width = 0
+    canvas.height = 0
+    if (!blob) throw new Error(`Unable to encode image ${item.file.name}`)
+    return {
+      bytes: new Uint8Array(await blob.arrayBuffer()),
+      type: outputType,
+      width: targetWidth,
+      height: targetHeight
+    }
+  } finally {
+    bitmap?.close?.()
+  }
 }
 
 async function normalizeImageForPdf(item) {
@@ -60,47 +103,18 @@ async function normalizeImageForPdf(item) {
         height: item.dimensions.height
       }
     }
-
-    const image = item.imageEl || await loadImageFromBlob(item.file)
-    const targetWidth = rotateQuarterTurns % 2 === 0 ? image.width : image.height
-    const targetHeight = rotateQuarterTurns % 2 === 0 ? image.height : image.width
-
-    const canvas = document.createElement('canvas')
-    canvas.width = targetWidth
-    canvas.height = targetHeight
-    const ctx = canvas.getContext('2d')
-    ctx.save()
-    if (rotateQuarterTurns === 1) {
-      ctx.translate(targetWidth, 0)
-      ctx.rotate(Math.PI / 2)
-    } else if (rotateQuarterTurns === 2) {
-      ctx.translate(targetWidth, targetHeight)
-      ctx.rotate(Math.PI)
-    } else if (rotateQuarterTurns === 3) {
-      ctx.translate(0, targetHeight)
-      ctx.rotate(-Math.PI / 2)
-    }
-    ctx.drawImage(image, 0, 0)
-    ctx.restore()
-
-    const mimeOut = isPng ? 'image/png' : 'image/jpeg'
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, mimeOut, 0.9))
-    canvas.width = 0
-    canvas.height = 0
-    if (!blob) throw new Error(`Unable to encode rotated image ${item.file.name}`)
-    return {
-      bytes: new Uint8Array(await blob.arrayBuffer()),
-      type: isPng ? 'png' : 'jpg',
-      width: targetWidth,
-      height: targetHeight
-    }
+    return encodeRotatedCanvasImage(
+      item,
+      isPng ? 'image/png' : 'image/jpeg',
+      isPng ? 'png' : 'jpg',
+      0.9,
+      rotateQuarterTurns
+    )
   }
 
   const fileBytes = new Uint8Array(await item.file.arrayBuffer())
   const orientation = item.exifOrientation || readJpegExifOrientation(fileBytes) || 1
-  const orientationTurns = getOrientationTurns(orientation)
-  const totalTurns = (rotateQuarterTurns + orientationTurns) % 4
-  if (totalTurns === 0) {
+  if (rotateQuarterTurns === 0 && orientation === 1) {
     return {
       bytes: fileBytes,
       type: 'jpg',
@@ -109,40 +123,8 @@ async function normalizeImageForPdf(item) {
     }
   }
 
-  const image = item.imageEl || await loadImageFromBlob(item.file)
-  const targetWidth = totalTurns % 2 === 0 ? image.width : image.height
-  const targetHeight = totalTurns % 2 === 0 ? image.height : image.width
-
-  const canvas = document.createElement('canvas')
-  canvas.width = targetWidth
-  canvas.height = targetHeight
-  const context = canvas.getContext('2d')
-  context.save()
-
-  if (totalTurns === 1) {
-    context.translate(targetWidth, 0)
-    context.rotate(Math.PI / 2)
-  } else if (totalTurns === 2) {
-    context.translate(targetWidth, targetHeight)
-    context.rotate(Math.PI)
-  } else if (totalTurns === 3) {
-    context.translate(0, targetHeight)
-    context.rotate(-Math.PI / 2)
-  }
-
-  context.drawImage(image, 0, 0)
-  context.restore()
-
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88))
-  canvas.width = 0
-  canvas.height = 0
-  if (!blob) throw new Error(`Unable to encode rotated JPEG ${item.file.name}`)
-  return {
-    bytes: new Uint8Array(await blob.arrayBuffer()),
-    type: 'jpg',
-    width: targetWidth,
-    height: targetHeight
-  }
+  // Always re-encode when EXIF orientation != 1 or user rotated so raw sensor-order bytes are baked cleanly.
+  return encodeRotatedCanvasImage(item, 'image/jpeg', 'jpg', 0.88, rotateQuarterTurns)
 }
 
 export function getPlacement(pageWidth, pageHeight, imageWidth, imageHeight, fitMode, margin) {
@@ -266,9 +248,11 @@ export async function mount(context) {
     const image = item.imageEl || await loadImageFromBlob(item.file)
     item.imageEl = image
 
-    const totalTurns = (getRotateQuarterTurns(item.rotation) + getOrientationTurns(item.exifOrientation || 1)) % 4
-    const effectiveWidth = totalTurns % 2 === 0 ? image.width : image.height
-    const effectiveHeight = totalTurns % 2 === 0 ? image.height : image.width
+    const totalTurns = getRotateQuarterTurns(item.rotation)
+    const srcWidth = image.naturalWidth || image.width
+    const srcHeight = image.naturalHeight || image.height
+    const effectiveWidth = totalTurns % 2 === 0 ? srcWidth : srcHeight
+    const effectiveHeight = totalTurns % 2 === 0 ? srcHeight : srcWidth
 
     previewCanvas.width = 520
     previewCanvas.height = 680
@@ -289,7 +273,7 @@ export async function mount(context) {
     if (item.caption) {
       context2d.fillStyle = '#1e293b'
       context2d.font = '16px "IBM Plex Sans", sans-serif'
-      context2d.fillText(item.caption, 24, previewCanvas.height - 24)
+      context2d.fillText(toWinAnsiSafeText(item.caption), 24, previewCanvas.height - 24)
     }
   }
 
@@ -504,7 +488,7 @@ export async function mount(context) {
     const bodyFont = await pdfDocument.embedFont(StandardFonts.Helvetica)
 
     const title = 'Image Packet'
-    const dateLabel = toWinAnsiSafeText(new Date().toLocaleDateString(), bodyFont)
+    const dateLabel = new Date().toISOString().slice(0, 10)
     coverPage.drawText(title, { x: 72, y: 700, size: 28, font: headingFont, color: rgb(0.07, 0.25, 0.24) })
     coverPage.drawText(`Generated ${dateLabel}`, { x: 72, y: 664, size: 13, font: bodyFont, color: rgb(0.2, 0.25, 0.3) })
   }
@@ -513,6 +497,9 @@ export async function mount(context) {
     if (!items.length) return
 
     try {
+      buildButton.disabled = true
+      clearElement(outputList)
+      outputList.append(createParagraph('Building PDF packet...', 'legacy-workflow__status'))
       context.setStatus('')
       const pdfDocument = await createPdfDocument()
       await addCoverPageIfNeeded(pdfDocument)
@@ -521,6 +508,7 @@ export async function mount(context) {
       const { StandardFonts, rgb } = PDFLib
       let captionFont = null
       let embeddedCount = 0
+      let totalReplaced = 0
 
       for (let index = 0; index < items.length; index += 1) {
         const item = items[index]
@@ -550,7 +538,9 @@ export async function mount(context) {
           if (!captionFont) {
             captionFont = await pdfDocument.embedFont(StandardFonts.Helvetica)
           }
-          page.drawText(toWinAnsiSafeText(item.caption, captionFont), {
+          const { text: safeCaption, replacedCount } = sanitizeWinAnsiWithReport(item.caption, captionFont)
+          totalReplaced += replacedCount
+          page.drawText(safeCaption, {
             x: 24,
             y: 20,
             size: 11,
@@ -570,6 +560,11 @@ export async function mount(context) {
       clearElement(outputList)
 
       const filename = `image_packet_${new Date().toISOString().slice(0, 10)}.pdf`
+      if (totalReplaced > 0) {
+        const warningText = formatWinAnsiWarning(totalReplaced)
+        context.setStatus(warningText, 'warning')
+        outputList.append(createParagraph(`Warning: ${warningText}`, 'pdf-warning-note legacy-workflow__status'))
+      }
       outputList.append(
         createParagraph(`Generated ${filename} (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
         createOutputLink(filename, bytes, outputList)
@@ -577,6 +572,8 @@ export async function mount(context) {
     } catch (error) {
       console.error(error)
       context.setStatus(`Failed to build image packet: ${error?.message || 'unknown error.'}`, 'error')
+    } finally {
+      refreshPreflight()
     }
   })
 

@@ -56,32 +56,51 @@ const WINANSI_REPLACEMENTS = new Map([
   ['\u2264', '<='],
   ['\u2265', '>='],
   ['\u00B1', '+/-'],
-  ['\u03BC', 'u'],
-  ['\u00B5', 'u'],
+  ['\u03BC', '\u00B5'],
   ['\u2022', '*'],
   ['\u2192', '->'],
   ['\u2190', '<-']
 ])
 
-export function toWinAnsiSafeText(text, font = null) {
+export function sanitizeWinAnsiWithReport(text, font = null) {
   const input = String(text ?? '')
   let normalized = ''
   for (const ch of input) {
     normalized += WINANSI_REPLACEMENTS.get(ch) ?? ch
   }
+
+  let safe = ''
+  let replacedCount = 0
   if (font && typeof font.encodeText === 'function') {
-    let safe = ''
     for (const ch of normalized) {
       try {
         font.encodeText(ch)
         safe += ch
       } catch {
         safe += '?'
+        replacedCount += 1
       }
     }
-    return safe
+    return { text: safe, replacedCount }
   }
-  return normalized.replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/gu, '?')
+
+  for (const ch of normalized) {
+    if (/^[\x09\x0A\x0D\x20-\x7E\xA0-\xFF]$/u.test(ch)) {
+      safe += ch
+    } else {
+      safe += '?'
+      replacedCount += 1
+    }
+  }
+  return { text: safe, replacedCount }
+}
+
+export function toWinAnsiSafeText(text, font = null) {
+  return sanitizeWinAnsiWithReport(text, font).text
+}
+
+export function formatWinAnsiWarning(replacedCount) {
+  return `${replacedCount} unsupported character(s) were replaced with "?" because standard PDF fonts only support Latin/WinAnsi encoding.`
 }
 
 export function destroyLoadedPdf(loadedDocument) {

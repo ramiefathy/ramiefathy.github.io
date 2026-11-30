@@ -8,9 +8,11 @@ import {
   createParagraph,
   destroyLoadedPdf,
   formatBytes,
+  formatWinAnsiWarning,
   loadPdfFromFile,
   renderPreviewPage,
   revokeOutputUrls,
+  sanitizeWinAnsiWithReport,
   toWinAnsiSafeText
 } from './common.js'
 
@@ -40,24 +42,33 @@ export function resolvePosition(pageWidth, pageHeight, textWidth, margin, preset
 }
 
 export function formatBates(prefix, base, index) {
-  const serial = String(base + index).padStart(6, '0')
+  const safeBase = Number.isFinite(base) ? Math.max(0, Math.trunc(base)) : 1
+  const safeIndex = Math.max(0, Math.trunc(index || 0))
+  const serial = String(safeBase + safeIndex).padStart(6, '0')
   return `${prefix}${serial}`
 }
 
-function resolveRotatedDrawCoords(page, targetX, targetY, fontSize) {
+function toPdfRotationDegrees(angle) {
+  if (typeof globalThis.PDFLib?.degrees === 'function') {
+    return globalThis.PDFLib.degrees(angle)
+  }
+  return { type: 'degrees', angle }
+}
+
+export function resolveRotatedDrawCoords(page, targetX, targetY) {
   const { width, height } = page.getSize()
   const rawAngle = page.getRotation()?.angle || 0
   const angle = ((rawAngle % 360) + 360) % 360
   if (angle === 90) {
-    return { x: targetY + fontSize, y: targetX, rotate: PDFLib.degrees(90) }
+    return { x: width - targetY, y: targetX, rotate: toPdfRotationDegrees(90) }
   }
   if (angle === 180) {
-    return { x: width - targetX, y: height - targetY - fontSize, rotate: PDFLib.degrees(180) }
+    return { x: width - targetX, y: height - targetY, rotate: toPdfRotationDegrees(180) }
   }
   if (angle === 270) {
-    return { x: width - targetY - fontSize, y: height - targetX, rotate: PDFLib.degrees(270) }
+    return { x: targetY, y: height - targetX, rotate: toPdfRotationDegrees(270) }
   }
-  return { x: targetX, y: targetY, rotate: PDFLib.degrees(0) }
+  return { x: targetX, y: targetY, rotate: toPdfRotationDegrees(0) }
 }
 
 export async function mount(context) {
@@ -175,7 +186,7 @@ export async function mount(context) {
       lines.push(formatBates(prefix, start, itemIndex))
     }
     if (enableDate) {
-      lines.push(new Date().toLocaleDateString())
+      lines.push(new Date().toISOString().slice(0, 10))
     }
     return lines
   }
@@ -299,6 +310,8 @@ export async function mount(context) {
     if (!loadedDocument) return
 
     try {
+      clearElement(outputList)
+      outputList.append(createParagraph('Applying stamps...', 'legacy-workflow__status'))
       context.setStatus('')
       const targetPages = getTargetPages()
       if (!targetPages.length) return
@@ -312,6 +325,7 @@ export async function mount(context) {
 
       const { StandardFonts, rgb } = PDFLib
       const font = await outputPdf.embedFont(StandardFonts.Helvetica)
+      let totalReplaced = 0
 
       targetPages.forEach((pageNumber, index) => {
         const page = outputPdf.getPage(pageNumber - 1)
@@ -320,7 +334,8 @@ export async function mount(context) {
 
         const margin = Number.parseInt(formSection.querySelector('#stamp-margin').value, 10)
         const position = formSection.querySelector('#stamp-position').value
-        const text = toWinAnsiSafeText(lines.join(' | '), font)
+        const { text, replacedCount } = sanitizeWinAnsiWithReport(lines.join(' | '), font)
+        totalReplaced += replacedCount
         const fontSize = 10
         const textWidth = font.widthOfTextAtSize(text, fontSize)
         const pageSize = page.getSize()
@@ -328,7 +343,7 @@ export async function mount(context) {
         const visualWidth = rawAngle === 90 || rawAngle === 270 ? pageSize.height : pageSize.width
         const visualHeight = rawAngle === 90 || rawAngle === 270 ? pageSize.width : pageSize.height
         const placement = resolvePosition(visualWidth, visualHeight, textWidth, margin, position)
-        const coords = resolveRotatedDrawCoords(page, placement.x, placement.y, fontSize)
+        const coords = resolveRotatedDrawCoords(page, placement.x, placement.y)
 
         page.drawText(text, {
           x: coords.x,
@@ -343,6 +358,11 @@ export async function mount(context) {
       const bytes = await outputPdf.save()
       const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_stamped.pdf`
       clearElement(outputList)
+      if (totalReplaced > 0) {
+        const warningText = formatWinAnsiWarning(totalReplaced)
+        context.setStatus(warningText, 'warning')
+        outputList.append(createParagraph(`Warning: ${warningText}`, 'pdf-warning-note legacy-workflow__status'))
+      }
       outputList.append(
         createParagraph(`Stamped ${targetPages.length} page(s). Output size: ${formatBytes(bytes.byteLength || bytes.length || 0)}.`, 'legacy-workflow__status'),
         createOutputLink(filename, bytes, outputList)

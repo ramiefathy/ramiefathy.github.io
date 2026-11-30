@@ -7,9 +7,10 @@ import {
   createParagraph,
   destroyLoadedPdf,
   formatBytes,
+  formatWinAnsiWarning,
   loadPdfFromFile,
   revokeOutputUrls,
-  toWinAnsiSafeText
+  sanitizeWinAnsiWithReport
 } from './common.js'
 
 export const id = 'assemble'
@@ -253,9 +254,11 @@ export async function mount(context) {
     })
 
     let cursorY = 690
+    let replacedInToc = 0
     entries.forEach((entry) => {
       if (cursorY < 60) return
-      const safeTitle = toWinAnsiSafeText(entry.title, bodyFont)
+      const { text: safeTitle, replacedCount } = sanitizeWinAnsiWithReport(entry.title, bodyFont)
+      replacedInToc += replacedCount
       const text = `${safeTitle} ................................ ${entry.startPage}`
       tocPage.drawText(text, {
         x: 72,
@@ -266,6 +269,7 @@ export async function mount(context) {
       })
       cursorY -= 18
     })
+    return replacedInToc
   }
 
   assembleButton.addEventListener('click', async () => {
@@ -276,6 +280,7 @@ export async function mount(context) {
       context.setStatus('')
       const outputPdf = await createPdfDocument()
       const tocEntries = []
+      let totalReplaced = 0
 
       let pageCursor = includeToc.checked ? 2 : 1
       blocks.forEach((block) => {
@@ -289,7 +294,7 @@ export async function mount(context) {
       })
 
       if (includeToc.checked) {
-        await buildToc(outputPdf, tocEntries)
+        totalReplaced += await buildToc(outputPdf, tocEntries)
       }
 
       const { StandardFonts, rgb } = PDFLib
@@ -298,7 +303,8 @@ export async function mount(context) {
       for (const block of blocks) {
         if (block.type === 'separator') {
           const page = outputPdf.addPage([612, 792])
-          const title = toWinAnsiSafeText(block.title || 'Divider', separatorFont)
+          const { text: title, replacedCount } = sanitizeWinAnsiWithReport(block.title || 'Divider', separatorFont)
+          totalReplaced += replacedCount
           const size = 28
           const textWidth = separatorFont.widthOfTextAtSize(title, size)
           page.drawText(title, {
@@ -320,6 +326,11 @@ export async function mount(context) {
       const filename = `assembled_packet_${new Date().toISOString().slice(0, 10)}.pdf`
 
       clearElement(outputList)
+      if (totalReplaced > 0) {
+        const warningText = formatWinAnsiWarning(totalReplaced)
+        context.setStatus(warningText, 'warning')
+        outputList.append(createParagraph(`Warning: ${warningText}`, 'pdf-warning-note legacy-workflow__status'))
+      }
       outputList.append(
         createParagraph(`Packet assembled (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
         createOutputLink(filename, bytes, outputList)

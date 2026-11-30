@@ -94,20 +94,53 @@ function renderToolNav(root, store, onToolChange) {
   root.append(heading, description, nav)
 }
 
-function createContext(primaryPanel, secondaryPanel, store) {
+function createContext(primaryPanel, secondaryPanel, store, isCurrentMount) {
+  let statusHost = null
+  const removeStatusHost = () => {
+    if (statusHost) {
+      statusHost.remove()
+      statusHost = null
+    }
+  }
+
   return {
     primaryPanel,
     secondaryPanel,
     store,
     createSection,
     clear,
+    isActive: isCurrentMount,
     setStatus(message, tone = 'default') {
-      window.LegacyStatus?.clear?.(secondaryPanel)
-      if (!message) return
+      if (!isCurrentMount()) return
+      if (!message) {
+        removeStatusHost()
+        return
+      }
+      if (!statusHost || !statusHost.isConnected) {
+        statusHost = document.createElement('div')
+        statusHost.className = 'pdf-studio__status-host'
+        secondaryPanel.append(statusHost)
+      }
       if (tone === 'error') {
-        window.LegacyStatus?.showError(secondaryPanel, message)
+        window.LegacyStatus?.showError(statusHost, message)
       } else if (tone === 'success') {
-        window.LegacyStatus?.showSuccess(secondaryPanel, message)
+        window.LegacyStatus?.showSuccess(statusHost, message)
+      } else {
+        const panel = document.createElement('section')
+        panel.className = tone === 'warning'
+          ? 'legacy-status-panel is-warning'
+          : 'legacy-status-panel'
+        panel.setAttribute('role', 'status')
+        panel.setAttribute('aria-live', 'polite')
+        if (tone === 'warning') {
+          const heading = document.createElement('h3')
+          heading.textContent = 'Character Notice'
+          panel.append(heading)
+        }
+        const text = document.createElement('p')
+        text.textContent = message
+        panel.append(text)
+        statusHost.replaceChildren(panel)
       }
     }
   }
@@ -158,7 +191,7 @@ async function bootstrap() {
       })
     })
 
-    const context = createContext(primaryPanel, secondaryPanel, store)
+    const context = createContext(primaryPanel, secondaryPanel, store, () => token === mountSequence)
     const cleanup = await tool.mount(context)
     if (token !== mountSequence) {
       if (typeof cleanup === 'function') cleanup()

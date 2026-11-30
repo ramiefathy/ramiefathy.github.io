@@ -7,9 +7,10 @@ import {
   createParagraph,
   destroyLoadedPdf,
   formatBytes,
+  formatWinAnsiWarning,
   loadPdfFromFile,
   revokeOutputUrls,
-  toWinAnsiSafeText
+  sanitizeWinAnsiWithReport
 } from './common.js'
 
 export const id = 'textextract'
@@ -52,7 +53,7 @@ export function formatParagraphs(items) {
 }
 
 export function sanitizeText(text) {
-  return toWinAnsiSafeText(text).replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '')
+  return sanitizeWinAnsiWithReport(text).text
 }
 
 export async function mount(context) {
@@ -123,19 +124,22 @@ export async function mount(context) {
 
     try {
       context.setStatus('')
-      const extractedTexts = []
-      for (let pageNumber = 1; pageNumber <= loadedDocument.pageCount; pageNumber += 1) {
-        const page = await loadedDocument.pdfJsDoc.getPage(pageNumber)
-        const textContent = await page.getTextContent()
-        extractedTexts.push(sanitizeText(formatParagraphs(textContent.items)))
-      }
-
       const outputPdf = await createPdfDocument()
       const { StandardFonts, rgb } = PDFLib
       const font = await outputPdf.embedFont(StandardFonts.Helvetica)
       const fontSize = 10
       const margin = 48
       const lineHeight = fontSize * 1.45
+
+      const extractedTexts = []
+      let totalReplaced = 0
+      for (let pageNumber = 1; pageNumber <= loadedDocument.pageCount; pageNumber += 1) {
+        const page = await loadedDocument.pdfJsDoc.getPage(pageNumber)
+        const textContent = await page.getTextContent()
+        const result = sanitizeWinAnsiWithReport(formatParagraphs(textContent.items), font)
+        totalReplaced += result.replacedCount
+        extractedTexts.push(result.text)
+      }
 
       extractedTexts.forEach((pageText) => {
         if (!pageText.trim()) return
@@ -150,7 +154,7 @@ export async function mount(context) {
           let currentLine = ''
 
           words.forEach((word) => {
-            const safeWord = toWinAnsiSafeText(word, font)
+            const safeWord = word
             const nextLine = currentLine ? `${currentLine} ${safeWord}` : safeWord
             const width = font.widthOfTextAtSize(nextLine, fontSize)
             if (width <= maxWidth) {
@@ -204,6 +208,11 @@ export async function mount(context) {
       const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_text_extract.pdf`
 
       clearElement(outputList)
+      if (totalReplaced > 0) {
+        const warningText = formatWinAnsiWarning(totalReplaced)
+        context.setStatus(warningText, 'warning')
+        outputList.append(createParagraph(`Warning: ${warningText}`, 'pdf-warning-note legacy-workflow__status'))
+      }
       outputList.append(
         createParagraph(`Created ${filename} (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
         createOutputLink(filename, bytes, outputList)
