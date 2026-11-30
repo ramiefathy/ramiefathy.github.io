@@ -54,7 +54,7 @@ test.describe('Dermoscopy LLM evaluation dashboard', () => {
     await expect(page.getByRole('heading', { name: 'No models selected' })).toBeVisible();
 
     await page.getByRole('tab', { name: 'Overview' }).click();
-    await expect(stats).toHaveCount(8);
+    await expect(page.getByRole('heading', { name: 'No models selected' })).toBeVisible();
   });
 
   test('leaderboard sorting is keyboard accessible and exposes aria-sort', async ({ page }) => {

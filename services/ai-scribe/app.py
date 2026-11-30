@@ -1,5 +1,7 @@
 # server/app.py
 import asyncio
+import hmac
+import ipaddress
 import websockets
 import json
 import os
@@ -36,18 +38,52 @@ def log_event(action: str, **fields):
         logger.info(f"{action} | {fields}")
 
 
-# Simple sliding-window rate limiter with metrics
+# Simple sliding-window rate limiter with bounded memory and stale-key pruning
 class RateLimiter:
-    def __init__(self, max_requests: int, window_seconds: int):
+    def __init__(self, max_requests: int, window_seconds: int, max_keys: int = 4096, ttl_seconds: int | None = None):
         self.max_requests = max_requests
         self.window = window_seconds
+        self.max_keys = max(1, int(max_keys))
+        self.ttl = ttl_seconds if ttl_seconds is not None else max(window_seconds * 5, 300)
         self.events = {}
         self.metrics = {}
+        self._last_seen = {}
+        self._ops = 0
+
+    def prune(self, now: float | None = None) -> int:
+        current = time.time() if now is None else now
+        stale_keys = []
+        for key, q in list(self.events.items()):
+            while q and q[0] <= current - self.window:
+                q.popleft()
+            last_seen = self._last_seen.get(key, 0.0)
+            if not q and (current - last_seen) >= self.ttl:
+                stale_keys.append(key)
+        for key in stale_keys:
+            self.events.pop(key, None)
+            self.metrics.pop(key, None)
+            self._last_seen.pop(key, None)
+        return len(stale_keys)
+
+    def _evict_if_full(self, incoming_key: str, now: float):
+        if incoming_key in self.events or len(self.events) < self.max_keys:
+            return
+        self.prune(now)
+        while len(self.events) >= self.max_keys and self._last_seen:
+            oldest_key = min(self._last_seen, key=self._last_seen.get)
+            self.events.pop(oldest_key, None)
+            self.metrics.pop(oldest_key, None)
+            self._last_seen.pop(oldest_key, None)
 
     def allow(self, key: str):
         now = time.time()
+        self._ops += 1
+        if self._ops % 64 == 0:
+            self.prune(now)
+        self._evict_if_full(key, now)
         q = self.events.setdefault(key, deque())
         metric = self.metrics.setdefault(key, {"allowed": 0, "blocked": 0, "last_block": None})
+        self._last_seen[key] = now
         # Drop old events
         while q and q[0] <= now - self.window:
             q.popleft()
@@ -111,23 +147,38 @@ def decode_ramie_auth_subprotocol(encoded_token: str) -> str | None:
         return None
 
 
-def build_client_key(claims_sub: str | None, session_id: str | None, remote_address):
+def _normalize_client_ip(remote_address) -> str | None:
+    if not remote_address:
+        return None
+    raw_host = remote_address[0] if isinstance(remote_address, tuple) else str(remote_address)
+    if not isinstance(raw_host, str):
+        return None
+    candidate = raw_host.strip().split("%", 1)[0]
+    if not candidate:
+        return None
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        return candidate
+
+
+def build_client_key(claims_sub: str | None, session_id: str | None = None, remote_address=None):
     """
-    Generate a rate-limit bucket key with better isolation for legacy clients.
+    Generate a normalized rate-limit bucket key without client-controlled bypasses.
 
-    - Modern clients keep using their JWT subject for per-user limiting.
-    - Legacy (shared-secret) clients get a unique key per connection using the server-issued
-      session_id; if unavailable, fall back to the client IP to avoid global coupling.
+    - Authenticated JWT clients are keyed by their verified token `sub` claim.
+    - Legacy (shared-secret) clients are keyed by normalized client IP address rather
+      than ephemeral per-connection session IDs so reconnects cannot reset limits.
     """
+    del session_id  # Never key rate limits by ephemeral per-connection session IDs.
 
-    if claims_sub and claims_sub != LEGACY_SUBJECT:
-        return claims_sub
+    if isinstance(claims_sub, str):
+        normalized_sub = claims_sub.strip()
+        if normalized_sub and normalized_sub != LEGACY_SUBJECT:
+            return f"sub:{normalized_sub}"
 
-    if session_id:
-        return f"{LEGACY_SUBJECT}:{session_id}"
-
-    if remote_address:
-        ip = remote_address[0] if isinstance(remote_address, tuple) else str(remote_address)
+    ip = _normalize_client_ip(remote_address)
+    if ip:
         return f"{LEGACY_SUBJECT}:{ip}"
 
     return LEGACY_SUBJECT
@@ -206,7 +257,12 @@ async def handler(websocket):
         request_path = getattr(request, "path", "") if request else ""
 
         origin = request_headers.get("Origin") if request_headers else None
-        if origin and origin not in config.ALLOWED_ORIGINS:
+        if not origin or not str(origin).strip():
+            if not config.ALLOW_MISSING_ORIGIN:
+                logger.warning("Rejected connection due to missing Origin header")
+                await websocket.close(code=4003, reason="Origin required")
+                return
+        elif origin not in config.ALLOWED_ORIGINS:
             logger.warning(f"Rejected connection from disallowed origin: {origin}")
             await websocket.close(code=4003, reason="Origin not allowed")
             return
@@ -246,7 +302,10 @@ async def handler(websocket):
 
         # Accept either a signed JWT or the shared secret (for legacy clients); if shared secret, issue a short-lived JWT.
         if presented_token:
-            if presented_token == config.SESSION_SECRET:
+            if config.SESSION_SECRET and hmac.compare_digest(
+                presented_token.encode("utf-8"),
+                config.SESSION_SECRET.encode("utf-8"),
+            ):
                 claims = {"sub": LEGACY_SUBJECT}
                 issued_jwt = issue_jwt(claims["sub"])
             else:
@@ -390,13 +449,52 @@ async def handler(websocket):
                     logger.error("Request failed (%s)", type(e).__name__)
                     await websocket.send(json.dumps({"type": "error", "message": "AI operation failed; no new result was saved. Please retry."}))
 
+            elif message_type == "sync_session_state":
+                # Restore encounter state after a transparent reconnect / JWT renewal if the
+                # newly created server session has not already diverged with encounter data.
+                transcript = data.get("transcript")
+                draft_note = data.get("draftNote")
+                ai_analysis = data.get("aiAnalysis")
+                history = data.get("discussionHistory")
+
+                if not session.full_transcript and isinstance(transcript, str) and transcript.strip():
+                    session.full_transcript = transcript.strip()
+                if not session.current_draft_note and isinstance(draft_note, str) and draft_note.strip():
+                    session.update_draft_note(draft_note.strip())
+                if not session.current_ai_analysis and isinstance(ai_analysis, str) and ai_analysis.strip():
+                    session.update_ai_analysis(ai_analysis.strip())
+                if not session.discussion_history and isinstance(history, list):
+                    for item in history[-20:]:
+                        if not isinstance(item, dict):
+                            continue
+                        role = item.get("role") or item.get("speaker")
+                        content = item.get("content") if "content" in item else item.get("text")
+                        if isinstance(content, str) and content.strip():
+                            speaker = "physician" if role in ("user", "physician") else "ai"
+                            session.add_discussion_entry(speaker, content.strip())
+
+                await websocket.send(json.dumps({
+                    "type": "status",
+                    "event": "session_synced",
+                    "sessionId": current_session_id_to_use,
+                }))
+
             elif message_type == "stream_generate":
                 # Streaming generation - sends chunks as they arrive.
-                # Supported stream types:
+                # Supported stream types (explicit server-template allowlist only):
                 # - note: generates initial note + analysis (server updates session on completion)
                 # - chat: streams a conversational response (server updates discussion history)
                 logger.info(f"Streaming generation for session {current_session_id_to_use}")
                 stream_type = data.get("streamType", "note")
+                if stream_type not in {"note", "chat"}:
+                    await websocket.send(json.dumps({
+                        "type": "error",
+                        "area": "stream",
+                        "streamType": stream_type if isinstance(stream_type, str) else "unknown",
+                        "message": "Invalid stream type.",
+                    }))
+                    continue
+
                 model_name_pref = resolve_model_override(data.get("modelName"))
 
                 transcript_override = data.get("transcript")
@@ -409,7 +507,7 @@ async def handler(websocket):
 
                 if stream_type == "note":
                     prompt = INITIAL_GENERATION_PROMPT_TEMPLATE(session.full_transcript)
-                elif stream_type == "chat":
+                else:
                     physician_input = data.get("text", "")
                     discussion_history_text = "\n".join(
                         f"{entry.get('speaker', 'unknown')}: {entry.get('text', '')}"
@@ -424,9 +522,6 @@ async def handler(websocket):
                         physician_input,
                         discussion_history_text
                     )
-                else:
-                    custom_prompt = data.get("prompt")
-                    prompt = custom_prompt if isinstance(custom_prompt, str) and custom_prompt.strip() else INITIAL_GENERATION_PROMPT_TEMPLATE(session.full_transcript)
 
                 try:
                     full_response = ""
@@ -477,7 +572,14 @@ async def handler(websocket):
                 if not service:
                     continue
 
-                prompt_text = IMAGE_ANALYSIS_PROMPT_TEMPLATE 
+                prompt_text = IMAGE_ANALYSIS_PROMPT_TEMPLATE
+                user_message = data.get("userMessage")
+                if isinstance(user_message, str) and user_message.strip():
+                    prompt_text = (
+                        f"{IMAGE_ANALYSIS_PROMPT_TEMPLATE}\n\n"
+                        f"Physician's accompanying question (describe visual findings relevant to this question without diagnosing): "
+                        f"{user_message.strip()[:500]}"
+                    ) 
                 try:
                     description = await service.call_gemini_api(prompt_text, model_name=model_name, image_base64=image_base64, image_mime_type=image_mime_type)
                     await websocket.send(json.dumps({
@@ -519,6 +621,7 @@ async def handler(websocket):
                 model_name_pref = resolve_model_override(data.get("modelName"))
                 transcript_override = data.get("transcript")
                 intent = data.get("intent")
+                request_id = data.get("requestId")
 
                 if isinstance(transcript_override, str) and transcript_override.strip():
                     session.full_transcript = transcript_override.strip()
@@ -548,10 +651,15 @@ async def handler(websocket):
                 try:
                     ai_response_text = await service.call_gemini_api(conv_prompt, model_name=model_name_pref)
                     session.add_discussion_entry("ai", ai_response_text)
-                    await websocket.send(json.dumps({
+                    response_payload = {
                         "type": "discussion_response",
-                        "text": ai_response_text
-                    }))
+                        "text": ai_response_text,
+                    }
+                    if isinstance(request_id, str) and request_id:
+                        response_payload["requestId"] = request_id
+                    if isinstance(intent, str) and intent:
+                        response_payload["intent"] = intent
+                    await websocket.send(json.dumps(response_payload))
 
                     # For certain UI intents (e.g., management plan generation), we want the AI response
                     # but we *do not* want to automatically regenerate notes/analysis.
@@ -622,7 +730,10 @@ async def handler(websocket):
 
                 except Exception as e:
                     logger.error("Request failed (%s)", type(e).__name__)
-                    await websocket.send(json.dumps({"type": "error", "message": "AI operation failed; no new result was saved. Please retry."}))
+                    err_payload = {"type": "error", "area": "discussion", "message": "AI operation failed; no new result was saved. Please retry."}
+                    if isinstance(request_id, str) and request_id:
+                        err_payload["requestId"] = request_id
+                    await websocket.send(json.dumps(err_payload))
             
             elif message_type == "request_session_data_for_save":
                 logger.info(f"Client {current_session_id_to_use} requested session data for saving.")
@@ -668,6 +779,7 @@ async def handler(websocket):
         if session_id:
             session_manager.remove_session(session_id)
         await cancel_suggestions()
+        rate_limiter.prune()
         if session_id:
             log_event("session_cleanup", session_id=session_id, client=client_key, rate_limit=rate_limiter.snapshot().get(client_key, {}))
 

@@ -308,7 +308,10 @@ async def test_handler_invalidates_before_cancellation_can_return_a_result(monke
 
     class Socket:
         remote_address = ("127.0.0.1", 0)
-        request = NS(path="/", headers={"Authorization": "Bearer " + app.issue_jwt("cancellation-" + operation)})
+        request = NS(path="/", headers={
+            "Authorization": "Bearer " + app.issue_jwt("cancellation-" + operation),
+            "Origin": "http://localhost:8765",
+        })
 
         async def send(self, text):
             messages.append(json.loads(text))

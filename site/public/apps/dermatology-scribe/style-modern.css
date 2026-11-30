@@ -595,6 +595,40 @@ body[data-ui-mode='landing'] .landing-container {
   gap: var(--space-md);
   align-items: flex-start;
   cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.ramie-action__text {
+  display: block;
+}
+
+.ramie-action__title {
+  display: block;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.ramie-action__desc {
+  display: block;
+  margin-top: var(--space-xs);
+  font-size: 0.8125rem;
+  color: var(--cl-text-muted);
+}
+
+.ramie-disclaimer-banner {
+  max-width: 1400px;
+  margin: 0.75rem auto 0;
+  padding: 0.625rem 1rem;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-primary);
+  border-left: 3px solid var(--accent-primary);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
 }
 
 .ramie-action__icon {

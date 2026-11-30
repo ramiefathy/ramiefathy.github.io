@@ -1,4 +1,13 @@
 import { validateEvidence } from '../components/dermoscopy-dashboard/evidence-contract.js';
+import {
+  computeHeadToHeadCell,
+  computeNiceTicks,
+  computeNonDiagnosticRates,
+  computeOverviewDiagnoses,
+  computeOverviewSummary,
+  getHeatmapCellColor,
+  rankLeaderboardRows
+} from '../components/dermoscopy-dashboard/selectors.js';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -125,5 +134,95 @@ describe('arm encodings', () => {
     const rows = data.cases.correctByModelArm;
     rows[0].arm = String(rows[0].arm);
     expect(validateEvidence(data)).toBe(true);
+  });
+});
+
+describe('secondary dataset slice validation', () => {
+  it.each([
+    ['missing diagnosisSummary', (d) => { d.diagnosisSummary.pop(); }, 'Incomplete diagnosis summary.'],
+    ['corrupt modelDiagCounts', (d) => { d.modelDiagCounts[0].correct += 1; }, 'Invalid model-diagnosis counts.'],
+    ['missing costPerformance', (d) => { d.costPerformance.pop(); }, 'Incomplete cost performance.'],
+    ['negative latencyData', (d) => { d.latencyData[0].median = -1; }, 'Invalid latency metrics.'],
+    ['mismatched errorByModel', (d) => { d.errorByModel[0].count += 1; }, 'Model error breakdown disagrees with trial counts.'],
+    ['mismatched confusionByModel', (d) => { d.confusionByModel[0].count += 1; }, 'Model confusion counts disagrees with trial counts.']
+  ])('fails closed on %s', (_, mutate, message) => {
+    const data = loadData();
+    mutate(data);
+    expect(() => validateEvidence(data)).toThrow(message);
+  });
+});
+
+describe('dashboard selectors & statistical reconciliation regressions', () => {
+  it('reconciles Overview SCC accuracy with diagnosisSummary (AK-rule 600/1020) and exact totalCost', () => {
+    const data = loadData();
+    const allModels = data.modelSummary.map((row: { model: string }) => row.model);
+    const diagnoses = computeOverviewDiagnoses(data, allModels);
+    const scc = diagnoses.find((row) => row.diagnosis === 'squamous cell carcinoma');
+    const sccSummary = data.diagnosisSummary.find((row: { diagnosis: string }) => row.diagnosis === 'squamous cell carcinoma');
+
+    expect(scc?.correct).toBe(600);
+    expect(scc?.total).toBe(1020);
+    expect(scc?.value).toBeCloseTo(sccSummary.accuracy, 5);
+
+    const summary = computeOverviewSummary(data.modelSummary, allModels);
+    expect(summary.totalCost).toBeCloseTo(data.overallStats.totalCost, 2);
+  });
+
+  it('aligns heatmap cell colors with <50% / 50–70% / >70% legend bands', () => {
+    const red = 'rgba(239,68,68,0.78)';
+    const amber = 'rgba(245,158,11,0.8)';
+    const green = 'rgba(34,197,94,0.8)';
+
+    expect(getHeatmapCellColor(0.4)).toBe(red);
+    expect(getHeatmapCellColor(0.481)).toBe(red);
+    expect(getHeatmapCellColor(0.5)).toBe(amber);
+    expect(getHeatmapCellColor(0.7)).toBe(amber);
+    expect(getHeatmapCellColor(0.71)).toBe(green);
+    expect(getHeatmapCellColor(0.72)).toBe(green);
+
+    const data = loadData();
+    for (const row of data.modelArmMatrix) {
+      for (const arm of [1, 2, 3, 4, 5, 6]) {
+        const val = row[`arm${arm}`];
+        const expected = val < 0.5 ? red : val <= 0.7 ? amber : green;
+        expect(getHeatmapCellColor(val)).toBe(expected);
+      }
+    }
+    for (const row of data.modelDiagMatrix) {
+      for (const key of Object.keys(row)) {
+        if (key === 'model') continue;
+        const val = row[key];
+        const expected = val < 0.5 ? red : val <= 0.7 ? amber : green;
+        expect(getHeatmapCellColor(val)).toBe(expected);
+      }
+    }
+  });
+
+  it('syncs leaderboard N and arm latency when subfiltered and reconciles 296 non-diagnostic errors', () => {
+    const data = loadData();
+    const allModels = data.modelSummary.map((row: { model: string }) => row.model);
+    const arm1Rows = rankLeaderboardRows(data, allModels, { rankBy: 'arm', armFilter: '1', sortKey: 'mean_latency', sortDir: 'asc' });
+    expect(arm1Rows[0].displayN).toBe(100);
+    const expectedArm1 = data.modelArmTradeoffs.find((r: { model: string; arm: number }) => r.model === arm1Rows[0].model && r.arm === 1);
+    expect(arm1Rows[0].displayLatency).toBeCloseTo(expectedArm1.mean_latency, 6);
+
+    const nonDiag = computeNonDiagnosticRates(data, allModels);
+    const totalPredOther = nonDiag.reduce((sum, item) => sum + item.count, 0);
+    expect(totalPredOther).toBe(296);
+  });
+
+  it('computes nice scatter ticks without duplicate labels and marks 0-0 head-to-head as zero-diff', () => {
+    const costTicks = computeNiceTicks(0.46, 4.48, 5);
+    expect(costTicks.ticks.length).toBeGreaterThanOrEqual(3);
+    const formatted = costTicks.ticks.map((t) => t.toFixed(costTicks.decimals));
+    expect(new Set(formatted).size).toBe(formatted.length);
+
+    const tie = computeHeadToHeadCell('1010', '1010');
+    expect(tie.winRate).toBeNull();
+    expect(tie.zeroDiff).toBe(true);
+
+    const win = computeHeadToHeadCell('1100', '1000');
+    expect(win.winRate).toBe(1);
+    expect(win.zeroDiff).toBe(false);
   });
 });

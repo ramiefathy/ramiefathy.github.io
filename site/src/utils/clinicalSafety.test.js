@@ -44,8 +44,21 @@ describe('clinical reference contract (not clinical validation)', () => {
   });
   it('does not invent a complete review for unchanged entries', () => {
     expect(entry('acitretin').safetyReview).toBeUndefined();
+    expect(entry('acitretin').warningFlags).not.toContain('rems');
+    expect(entry('acitretin').warningFlags).toContain('teratogenic');
     expect(reviewSummary(entry('acitretin'), data.dataVersion)).toContain('has not received a complete current-label validation');
     expect(reviewSummary(entry('il17-inhibitors'), data.dataVersion)).toContain('not a complete monograph validation');
+    const unreviewedIds = data.monitoringEntries.filter((item) => item.safetyReview === undefined).map((item) => item.id).sort();
+    expect(unreviewedIds).toEqual([
+      'acitretin',
+      'anifrolumab',
+      'deucravacitinib',
+      'il31-antagonist',
+      'omalizumab',
+      'ritlecitinib',
+      'thalidomide',
+      'upadacitinib',
+    ]);
   });
   it('accepts review dates up to today and keeps the ten-year timing ceiling inclusive', () => {
     const changed = copy();

@@ -232,3 +232,28 @@ test('missing optional checklist-clear control does not prevent reference initia
   await expect(page.locator(cards)).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('acitretin has no REMS badge, unreviewed entries show review-status badge, favorites panel works, and comparison escapes HTML', async ({ page }) => {
+  await blockExternalRequests(page);
+  await page.goto(route, { waitUntil: 'networkidle' });
+
+  await page.fill('#search-input', 'acitretin');
+  const acitretinCard = page.locator(cards, { hasText: 'Acitretin' });
+  await expect(acitretinCard).toHaveCount(1);
+  await expect(acitretinCard.locator('.risk-badge', { hasText: 'REMS program' })).toHaveCount(0);
+  await expect(acitretinCard.locator('.review-status-badge--unreviewed')).toContainText('Unreviewed');
+
+  await acitretinCard.locator('.favorite-btn').click();
+  await expect(page.locator('#favorites-list')).toContainText('Acitretin');
+  await page.click('#reset-filters');
+  await page.click('#favorites-only-btn');
+  await expect(page.locator(cards)).toHaveCount(1);
+  await expect(page.locator(cards).first()).toContainText('Acitretin');
+  await page.click('#favorites-only-btn');
+
+  await page.fill('#search-input', 'methotrexate');
+  const mtxCard = page.locator(cards, { hasText: 'Methotrexate' }).first();
+  await mtxCard.locator('.compare-btn').click();
+  await expect(page.locator('#comparison-view')).toContainText('<50 mL/min');
+  await expect(page.locator('#comparison-view')).toContainText('Contraindications / precautions');
+});

@@ -28,7 +28,8 @@ async def test_reset_acknowledgment_contract(reset_id, valid):
     class Socket:
         remote_address = ("127.0.0.1", 0)
         request = SimpleNamespace(path="/", headers={
-            "Authorization": "Bearer " + app.issue_jwt("reset-contract-" + repr(reset_id))
+            "Authorization": "Bearer " + app.issue_jwt("reset-contract-" + repr(reset_id)),
+            "Origin": "http://localhost:8765",
         })
 
         async def send(self, text):

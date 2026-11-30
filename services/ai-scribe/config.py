@@ -42,6 +42,9 @@ ALLOWED_ORIGINS = set(
     for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:4321").split(',')
     if origin.strip()
 )
+# Require an explicit Origin header from WebSocket clients unless explicitly opted out
+# for non-browser service-to-service testing.
+ALLOW_MISSING_ORIGIN = os.getenv("ALLOW_MISSING_ORIGIN", "").strip().lower() in {"1", "true", "yes"}
 
 if not GEMINI_API_KEY:
     print("WARNING: GEMINI_API_KEY is not set. The application will not be able to connect to the Gemini API.")

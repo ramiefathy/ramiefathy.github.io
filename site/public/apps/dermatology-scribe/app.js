@@ -88,15 +88,19 @@
 			        let currentMode = null;
 			        let isRecording = false;
 			        let recognition = null;
+			        let activeRecognitionToken = 0;
 			        let transcriptionUiInitialized = false;
 			        let sessionToken = getStoredValue(TOKEN_STORAGE_KEY);
 			        let sessionJwtToken = sessionStorage.getItem(JWT_TOKEN_STORAGE_KEY) || '';
+			        let hasConnectedOnce = false;
 			        let sessionStartTime = null;
 			        let sessionAnalytics = {
 			            transcriptionWords: 0,
 		            aiGenerations: 0,
 		            exportCount: 0
 	        };
+	        const EXPORT_DISCLAIMER = 'EDUCATIONAL / RESEARCH DRAFT — NOT FOR CLINICAL USE — VERIFY BEFORE CLINICAL APPLICATION';
+	        const modalFocusReturnMap = new Map();
 
 		        // Auto-save / recovery (research prototype quality-of-life)
 		        const AUTOSAVE_INTERVAL_MS = 30000;
@@ -346,12 +350,14 @@
 		                .replace(/^## (.*$)/gm, '<h4 class="text-accent mt-3">$1</h4>')
 		                .replace(/^# (.*$)/gm, '<h3 class="text-accent mt-3">$1</h3>')
 		                .replace(/^- (.*$)/gm, '<li>$1</li>')
-		                .replace(/^\d+\. (.*$)/gm, '<li>$1</li>')
-		                .replace(/\n\n/g, '<br><br>')
-		                .replace(/\n/g, '<br>');
-		
-		            // Wrap lists
-		            html = html.replace(/(<li>.*<\/li>)+/g, '<ul class="mt-2">$&</ul>');
+		                .replace(/^\d+\. (.*$)/gm, '<li>$1</li>');
+
+		            // Group contiguous list items into <ul> before turning remaining newlines into <br>.
+		            html = html.replace(/<\/li>\r?\n<li>/g, '</li><li>');
+		            html = html.replace(/(<li>.*?<\/li>)+/g, '<ul class="mt-2">$&</ul>');
+		            html = html
+		                .replace(/\r?\n\r?\n/g, '<br><br>')
+		                .replace(/\r?\n/g, '<br>');
 		            return html;
 		        }
 
@@ -378,7 +384,9 @@
             console.log('Server message:', message.type);
 
 	            switch (message.type) {
-		                case 'connection_ack':
+		                case 'connection_ack': {
+		                    const isReconnect = hasConnectedOnce;
+		                    hasConnectedOnce = true;
 		                    currentSessionId = message.sessionId;
 		                    if (message.token) {
 		                        // Server-issued JWTs are short-lived; keep them session-scoped and separate from
@@ -386,9 +394,28 @@
 		                        sessionJwtToken = message.token;
 		                        sessionStorage.setItem(JWT_TOKEN_STORAGE_KEY, sessionJwtToken);
 		                    }
+		                    const hasLocalEncounterState = Boolean(
+		                        currentMode !== null && (
+		                            (typeof fullTranscript === 'string' && fullTranscript.trim()) ||
+		                            (typeof currentDraftNote === 'string' && currentDraftNote.trim()) ||
+		                            (typeof currentAiAnalysis === 'string' && currentAiAnalysis.trim()) ||
+		                            (Array.isArray(chatHistory) && chatHistory.length > 0)
+		                        )
+		                    );
+		                    if (isReconnect && hasLocalEncounterState && pendingResetId === null) {
+		                        sendToServer('sync_session_state', {
+		                            transcript: fullTranscript,
+		                            draftNote: currentDraftNote,
+		                            aiAnalysis: currentAiAnalysis,
+		                            discussionHistory: Array.isArray(chatHistory) ? chatHistory.slice(-20) : []
+		                        });
+		                        showNotification('Reconnected to AI server; restoring local session context.', 'info');
+		                    } else {
+		                        showNotification('Connected to AI server', 'success');
+		                    }
 		                    loadBackendConfigIntoUI();
-		                    showNotification('Connected to AI server', 'success');
 		                    break;
+		                }
 
                 case 'status':
                     // Status updates from server
@@ -437,17 +464,18 @@
 	                    const completeType = message.streamType || 'note';
 
 		                    if (completeType === 'note') {
-	                        if (typeof message.noteText === 'string' && message.noteText.trim()) {
+	                        if (
+	                            typeof message.noteText === 'string' && message.noteText.trim() &&
+	                            typeof message.analysisText === 'string' && message.analysisText.trim()
+	                        ) {
 	                            currentDraftNote = message.noteText;
+	                            currentAiAnalysis = message.analysisText;
+	                            displayDifferentialDiagnosis(currentAiAnalysis);
 	                        } else {
                                 discardProvisionalOutput();
                                 showNotification('Incomplete note response; previous output retained.', 'error');
                                 break;
 	                        }
-		                        if (typeof message.analysisText === 'string') {
-		                            currentAiAnalysis = message.analysisText;
-		                            displayDifferentialDiagnosis(currentAiAnalysis);
-		                        }
 		                        displaySOAPNote(currentDraftNote);
 		                        markAutosaveDirty();
 		                    } else if (completeType === 'chat') {
@@ -504,9 +532,17 @@
 	                    break;
 	                }
 
-			                case 'discussion_response':
+			                case 'discussion_response': {
 			                    hideTypingIndicator();
-			                    if (pendingDiscussionTarget === 'management') {
+			                    const reqMeta = (typeof message.requestId === 'string' && message.requestId)
+			                        ? pendingDiscussionRequests.get(message.requestId)
+			                        : null;
+			                    if (typeof message.requestId === 'string' && message.requestId) {
+			                        pendingDiscussionRequests.delete(message.requestId);
+			                    }
+			                    const target = reqMeta?.target
+			                        || (message.intent === 'management_plan' ? 'management' : pendingDiscussionTarget);
+			                    if (target === 'management') {
 			                        currentManagementPlan = message.text || '';
 			                        displayManagementPlan(currentManagementPlan);
 			                        markAutosaveDirty();
@@ -515,15 +551,24 @@
 			                        addChatMessage(message.text, 'ai');
 			                    }
 			                    break;
+			                }
 
                 case 'image_analysis_result':
                     handleImageAnalysisResult(message.description);
                     break;
 
-                case 'error':
+                case 'error': {
+                    if (typeof message.requestId === 'string' && message.requestId) {
+                        const failedReq = pendingDiscussionRequests.get(message.requestId);
+                        pendingDiscussionRequests.delete(message.requestId);
+                        if (failedReq?.target === 'management') {
+                            displayManagementPlan(currentManagementPlan);
+                        }
+                    }
                     if (message.area !== 'suggestions') discardProvisionalOutput();
                     showNotification(message.message || 'An error occurred', 'error');
                     break;
+                }
 
                 default:
                     console.log('Unknown message type:', message.type);
@@ -879,6 +924,29 @@ Atopic dermatitis, [mild/moderate/severe]
 		            connectWebSocket();
 		        }
 
+		        function stopSpeechRecognition({ abort = false } = {}) {
+		            activeRecognitionToken++;
+		            isRecording = false;
+		            if (recognition) {
+		                recognition.onresult = null;
+		                recognition.onerror = null;
+		                recognition.onend = null;
+		                try {
+		                    if (abort) {
+		                        recognition.abort();
+		                    } else {
+		                        recognition.stop();
+		                    }
+		                } catch (e) {
+		                    // ignore already-stopped recognition errors
+		                }
+		            }
+		            const stopBtn = document.getElementById('stopBtn');
+		            const startBtn = document.getElementById('startBtn');
+		            if (stopBtn) stopBtn.classList.add('hidden');
+		            if (startBtn) startBtn.classList.remove('hidden');
+		        }
+
 		        function resetSessionState() {
 		            // In-memory session state
 		            fullTranscript = '';
@@ -888,6 +956,7 @@ Atopic dermatitis, [mild/moderate/severe]
 		            chatHistory = [];
 		            pendingSaveRequest = null;
 		            pendingDiscussionTarget = 'chat';
+		            pendingDiscussionRequests.clear();
 		
 		            // Streaming buffers / flags
 		            streamBuffers = { note: '', chat: '', analysis: '' };
@@ -899,15 +968,8 @@ Atopic dermatitis, [mild/moderate/severe]
 		            lastImageAnalysisDescription = '';
 		            removeChatImagePreview();
 		
-		            // Stop speech recognition if active
-		            if (recognition && isRecording) {
-		                try {
-		                    recognition.stop();
-		                } catch (e) {
-		                    // ignore
-		                }
-		                isRecording = false;
-		            }
+		            // Abort active speech recognition and detach handlers so trailing callbacks cannot leak
+		            stopSpeechRecognition({ abort: true });
 		        }
 		
 		        function resetTranscriptionOutputsUI() {
@@ -1023,10 +1085,7 @@ Atopic dermatitis, [mild/moderate/severe]
 	            currentMode = null;
 	            document.getElementById('mainApp').classList.add('hidden');
 	            document.getElementById('landingPage').classList.remove('hidden');
-            if (recognition && isRecording) {
-                recognition.stop();
-                isRecording = false;
-            }
+	            stopSpeechRecognition({ abort: true });
 	            stopAutosave();
 	        }
 
@@ -1038,10 +1097,22 @@ Atopic dermatitis, [mild/moderate/severe]
 	            const startBtn = document.getElementById('startBtn');
 	            const stopBtn = document.getElementById('stopBtn');
 	            const clearBtn = document.getElementById('clearTranscriptBtn');
+	            const refreshDdxBtn = document.getElementById('refreshDdxBtn');
 
 	            startBtn.addEventListener('click', startRecording);
 	            stopBtn.addEventListener('click', stopRecording);
 	            clearBtn.addEventListener('click', clearTranscript);
+	            if (refreshDdxBtn) {
+	                refreshDdxBtn.addEventListener('click', () => {
+	                    const summary = document.getElementById('transcriptSummary')?.value?.trim() || '';
+	                    const transcript = fullTranscript.trim() || summary;
+	                    if (!transcript) {
+	                        showNotification('Record or enter a transcript summary first', 'warning');
+	                        return;
+	                    }
+	                    generateDifferentialDiagnosis(transcript);
+	                });
+	            }
 
 	            document.getElementById('generatePlanBtn').addEventListener('click', generateManagementPlan);
 	            document.getElementById('generateNoteBtn').addEventListener('click', generateSOAPNote);
@@ -1052,14 +1123,21 @@ Atopic dermatitis, [mild/moderate/severe]
 	                showNotification('Speech recognition not supported', 'error');
 	                return;
 	            }
+	            if (isRecording) {
+	                return;
+	            }
 
-            isRecording = true;
-            document.getElementById('startBtn').classList.add('hidden');
-            document.getElementById('stopBtn').classList.remove('hidden');
-            document.getElementById('transcriptionOutput').innerHTML =
-                '<p class="text-accent">Listening...</p>';
+	            const token = ++activeRecognitionToken;
+	            isRecording = true;
+	            document.getElementById('startBtn').classList.add('hidden');
+	            document.getElementById('stopBtn').classList.remove('hidden');
+	            if (!fullTranscript.trim()) {
+	                document.getElementById('transcriptionOutput').innerHTML =
+	                    '<p class="text-accent">Listening...</p>';
+	            }
 
 	            recognition.onresult = (event) => {
+	                if (token !== activeRecognitionToken || !isRecording) return;
 	                let interimTranscript = '';
 	                let finalTranscript = '';
 
@@ -1096,14 +1174,37 @@ Atopic dermatitis, [mild/moderate/severe]
 	                }
 	            };
 
-            recognition.start();
-        }
+	            recognition.onerror = (event) => {
+	                if (token !== activeRecognitionToken) return;
+	                const errCode = event?.error || 'unknown';
+	                const messageMap = {
+	                    'not-allowed': 'Microphone access denied. Enable microphone permissions to dictate.',
+	                    'service-not-allowed': 'Speech recognition service is blocked in this browser.',
+	                    'audio-capture': 'No microphone detected. Check your audio input device.',
+	                    'network': 'Speech recognition network error occurred.',
+	                    'no-speech': 'No speech detected. Recording stopped.'
+	                };
+	                showNotification(messageMap[errCode] || `Speech recognition error: ${errCode}`, 'error');
+	                stopSpeechRecognition({ abort: true });
+	            };
+
+	            recognition.onend = () => {
+	                if (token !== activeRecognitionToken) return;
+	                if (isRecording) {
+	                    stopSpeechRecognition({ abort: false });
+	                }
+	            };
+
+	            try {
+	                recognition.start();
+	            } catch (error) {
+	                stopSpeechRecognition({ abort: true });
+	                showNotification('Unable to start microphone recording. Please retry.', 'error');
+	            }
+	        }
 
 	        function stopRecording() {
-	            isRecording = false;
-	            if (recognition) recognition.stop();
-	            document.getElementById('stopBtn').classList.add('hidden');
-	            document.getElementById('startBtn').classList.remove('hidden');
+	            stopSpeechRecognition({ abort: false });
 
 	            // Final DDx generation
 	            const transcript = fullTranscript.trim();
@@ -1114,21 +1215,17 @@ Atopic dermatitis, [mild/moderate/severe]
 	            }
 	        }
 
-	        function clearTranscript() {
-            // Confirmation dialog for destructive action
-            if (fullTranscript && fullTranscript.length > 50) {
-                if (!confirm('Are you sure you want to clear the transcript? This action cannot be undone.')) {
-                    return;
-                }
-            }
+	        function performClearTranscript() {
+	            stopSpeechRecognition({ abort: true });
 	            fullTranscript = '';
 	            currentDraftNote = '';
 	            currentAiAnalysis = '';
 	            currentManagementPlan = '';
+	            pendingDiscussionRequests.clear();
 	            document.getElementById('transcriptionOutput').innerHTML =
 	                '<p class="transcript-placeholder">Press \'Start\' to begin transcription...</p>';
-            document.getElementById('differentialOutput').innerHTML =
-                '<p class="text-muted">AI analysis will appear here...</p>';
+	            document.getElementById('differentialOutput').innerHTML =
+	                '<p class="text-muted">AI analysis will appear here...</p>';
 	            document.getElementById('soapNoteOutput').innerHTML =
 	                '<p class="text-muted">SOAP note will appear here after generation.</p>';
 	            const planResult = document.getElementById('managementPlanResult');
@@ -1139,6 +1236,20 @@ Atopic dermatitis, [mild/moderate/severe]
 	            // Start new session on server
 	            sendToServer('start_new_session', {});
 	            showNotification('Transcript cleared', 'info');
+	        }
+
+	        function clearTranscript() {
+	            if (fullTranscript && fullTranscript.length > 50) {
+	                showConfirmDialog({
+	                    title: 'Clear Transcript',
+	                    message: 'Are you sure you want to clear the transcript? This action cannot be undone.',
+	                    confirmLabel: 'Clear Transcript'
+	                }).then((confirmed) => {
+	                    if (confirmed) performClearTranscript();
+	                });
+	                return;
+	            }
+	            performClearTranscript();
 	        }
 
         // ========== AI Generation Functions (WebSocket-backed) ==========
@@ -1184,7 +1295,7 @@ Atopic dermatitis, [mild/moderate/severe]
 	            const diagnoses = document.getElementById('diagnosesInput').value;
 	            const summary = document.getElementById('transcriptSummary').value;
 
-            if (!diagnoses && !fullTranscript) {
+            if (!diagnoses && !fullTranscript && !summary.trim()) {
                 showNotification('Please enter diagnoses or record a transcript first', 'warning');
                 return;
             }
@@ -1200,12 +1311,19 @@ Atopic dermatitis, [mild/moderate/severe]
 	            const additionalContext = diagnoses ? `\n\n--- PHYSICIAN DIAGNOSES ---\n${diagnoses}\n--- END DIAGNOSES ---` : '';
 	            const transcriptWithContext = (summary || fullTranscript) + additionalContext;
 
+	            const requestId = `disc-${++discussionRequestSeq}`;
 	            pendingDiscussionTarget = 'management';
-	            sendToServer('discussion_input', {
+	            pendingDiscussionRequests.set(requestId, { target: 'management' });
+	            const sent = sendToServer('discussion_input', {
+	                requestId,
 	                intent: 'management_plan',
 	                text: `Based on this consultation and the diagnoses (${diagnoses}), please generate a comprehensive management plan including investigations, treatments, and follow-up recommendations.`,
 	                transcript: transcriptWithContext
 	            });
+	            if (!sent) {
+	                pendingDiscussionRequests.delete(requestId);
+	                displayManagementPlan(currentManagementPlan);
+	            }
 	        }
 
 	        function generateSOAPNote() {
@@ -1250,7 +1368,9 @@ Atopic dermatitis, [mild/moderate/severe]
 
 	        // ========== Chat Functions (WebSocket-backed) ==========
 	        let chatHistory = [];
-	        let pendingDiscussionTarget = 'chat'; // 'chat' | 'management'
+	        let pendingDiscussionTarget = 'chat'; // legacy fallback
+	        let discussionRequestSeq = 0;
+	        const pendingDiscussionRequests = new Map();
 
 	        function sendChatMessage() {
 	            const input = document.getElementById('chatInput');
@@ -1268,12 +1388,19 @@ Atopic dermatitis, [mild/moderate/severe]
 	            showTypingIndicator();
 
 	            // Send to server for AI response
+	            const requestId = `disc-${++discussionRequestSeq}`;
 	            pendingDiscussionTarget = 'chat';
-	            sendToServer('discussion_input', {
+	            pendingDiscussionRequests.set(requestId, { target: 'chat' });
+	            const sent = sendToServer('discussion_input', {
+	                requestId,
 	                text: message,
 	                transcript: fullTranscript,
 	                chatHistory: chatHistory
 	            });
+	            if (!sent) {
+	                pendingDiscussionRequests.delete(requestId);
+	                hideTypingIndicator();
+	            }
 	        }
 
         function showTypingIndicator() {
@@ -1429,7 +1556,6 @@ Atopic dermatitis, [mild/moderate/severe]
 
             fullTranscript = chatTranscript;
             sendToServer('stop_finalize_recording', { transcript: fullTranscript });
-            sessionAnalytics.aiGenerations++;
         }
 
         // Template Library Functions
@@ -1480,6 +1606,7 @@ Atopic dermatitis, [mild/moderate/severe]
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeModal('templatesModal');
             });
+            setupAccessibleModal(modal, { titleText: 'Note Templates' });
         }
 
         function insertTemplate(templateKey) {
@@ -1577,6 +1704,7 @@ ${formatInlineMarkdownSafe(content)}
 
 	        function buildSessionExportObject() {
 	            const base = {
+	                disclaimer: EXPORT_DISCLAIMER,
 	                exportedAt: new Date().toISOString(),
 	                sessionId: currentSessionId,
 	                mode: currentMode,
@@ -1594,9 +1722,10 @@ ${formatInlineMarkdownSafe(content)}
 	                };
 	            }
 
+	            const summaryFallback = document.getElementById('transcriptSummary')?.value?.trim() || '';
 	            return {
 	                ...base,
-	                transcript: fullTranscript,
+	                transcript: fullTranscript.trim() ? fullTranscript : summaryFallback,
 	                draftNote: currentDraftNote,
 	                aiAnalysis: currentAiAnalysis,
 	                managementPlan: currentManagementPlan
@@ -1604,39 +1733,40 @@ ${formatInlineMarkdownSafe(content)}
 	        }
 
         function getFullNoteContent() {
-            let content = '';
+            const sections = [];
 
-	            if (currentMode === 'transcription') {
-	                const transcript = document.getElementById('transcriptionOutput')?.textContent || '';
-	                const ddx = document.getElementById('differentialOutput')?.textContent || '';
-	                const plan = document.getElementById('managementPlanResult')?.textContent || document.getElementById('managementOutput')?.textContent || '';
-	                const soap = document.getElementById('soapNoteOutput')?.textContent || '';
+            if (currentMode === 'transcription') {
+                const summaryFallback = document.getElementById('transcriptSummary')?.value?.trim() || '';
+                const transcript = fullTranscript.trim() || summaryFallback;
+                const ddx = typeof currentAiAnalysis === 'string' ? currentAiAnalysis.trim() : '';
+                const plan = typeof currentManagementPlan === 'string' ? currentManagementPlan.trim() : '';
+                const soap = typeof currentDraftNote === 'string' ? currentDraftNote.trim() : '';
 
-                content = `CLINICAL NOTE - ${new Date().toLocaleString()}\n\n`;
-                content += `=== TRANSCRIPT ===\n${transcript}\n\n`;
-                content += `=== DIFFERENTIAL DIAGNOSIS ===\n${ddx}\n\n`;
-                content += `=== MANAGEMENT PLAN ===\n${plan}\n\n`;
-	                content += `=== SOAP NOTE ===\n${soap}\n`;
-	            } else if (currentMode === 'chat') {
-	                content = `CHAT SESSION - ${new Date().toLocaleString()}\n\n`;
+                if (transcript) sections.push(`=== TRANSCRIPT ===\n${transcript}`);
+                if (ddx) sections.push(`=== DIFFERENTIAL DIAGNOSIS ===\n${ddx}`);
+                if (plan) sections.push(`=== MANAGEMENT PLAN ===\n${plan}`);
+                if (soap) sections.push(`=== SOAP NOTE ===\n${soap}`);
 
-	                const chatTranscript = getChatTranscriptSnapshot();
-	                if (chatTranscript) {
-	                    content += `=== CHAT TRANSCRIPT ===\n${chatTranscript}\n\n`;
-	                }
+                if (sections.length === 0) return '';
+                return `${EXPORT_DISCLAIMER}\n\nCLINICAL NOTE - ${new Date().toLocaleString()}\n\n${sections.join('\n\n')}\n`;
+            }
 
-	                if (typeof currentAiAnalysis === 'string' && currentAiAnalysis.trim()) {
-	                    content += `=== AI ANALYSIS ===\n${currentAiAnalysis.trim()}\n\n`;
-	                }
-	                if (typeof currentManagementPlan === 'string' && currentManagementPlan.trim()) {
-	                    content += `=== MANAGEMENT PLAN ===\n${currentManagementPlan.trim()}\n\n`;
-	                }
-	                if (typeof currentDraftNote === 'string' && currentDraftNote.trim()) {
-	                    content += `=== CLINICAL NOTE ===\n${currentDraftNote.trim()}\n`;
-	                }
-	            }
+            if (currentMode === 'chat') {
+                const chatTranscript = getChatTranscriptSnapshot();
+                const ddx = typeof currentAiAnalysis === 'string' ? currentAiAnalysis.trim() : '';
+                const plan = typeof currentManagementPlan === 'string' ? currentManagementPlan.trim() : '';
+                const soap = typeof currentDraftNote === 'string' ? currentDraftNote.trim() : '';
 
-            return content;
+                if (chatTranscript) sections.push(`=== CHAT TRANSCRIPT ===\n${chatTranscript}`);
+                if (ddx) sections.push(`=== AI ANALYSIS ===\n${ddx}`);
+                if (plan) sections.push(`=== MANAGEMENT PLAN ===\n${plan}`);
+                if (soap) sections.push(`=== CLINICAL NOTE ===\n${soap}`);
+
+                if (sections.length === 0) return '';
+                return `${EXPORT_DISCLAIMER}\n\nCHAT SESSION - ${new Date().toLocaleString()}\n\n${sections.join('\n\n')}\n`;
+            }
+
+            return '';
         }
 
         function downloadFile(content, filename, mimeType) {
@@ -1807,6 +1937,7 @@ ${formatInlineMarkdownSafe(content)}
 	            modal.addEventListener('click', (e) => {
 	                if (e.target === modal) closeModal('exportModal');
 	            });
+	            setupAccessibleModal(modal);
 	        }
 
 	        function openOutputsModal() {
@@ -1843,6 +1974,9 @@ ${formatInlineMarkdownSafe(content)}
 		                            <span class="material-symbols-outlined">close</span>
 		                        </button>
 		                    </div>
+		                    <div class="ramie-disclaimer-banner" role="note" style="margin: 0 0 1rem;">
+		                        <strong>Educational / Research Draft Only:</strong> AI-generated outputs are unverified drafts and must not be used for medical decisions without independent clinician verification.
+		                    </div>
 		                    <p class="text-muted mb-4">These outputs are generated by the backend and stored in-memory for this session.</p>
 		                    ${planSection}
 		                    ${analysisSection}
@@ -1864,6 +1998,7 @@ ${formatInlineMarkdownSafe(content)}
 	            modal.addEventListener('click', (e) => {
 	                if (e.target === modal) closeModal('outputsModal');
 	            });
+	            setupAccessibleModal(modal);
 	        }
 
         function copyNoteToClipboard() {
@@ -1931,11 +2066,115 @@ ${formatInlineMarkdownSafe(content)}
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeModal('analyticsModal');
             });
+            setupAccessibleModal(modal);
         }
+
+	        function getModalFocusableElements(modal) {
+	            return Array.from(
+	                modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+	            ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+	        }
+
+	        function setupAccessibleModal(modal, options = {}) {
+	            if (!modal || !modal.id) return;
+	            const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+	            if (previousFocus) {
+	                modalFocusReturnMap.set(modal.id, previousFocus);
+	            }
+
+	            const dialogNode = modal.querySelector('.modal-content') || modal;
+	            dialogNode.setAttribute('role', 'dialog');
+	            dialogNode.setAttribute('aria-modal', 'true');
+	            const heading = dialogNode.querySelector('h2, h3');
+	            if (heading) {
+	                if (!heading.id) heading.id = `${modal.id}-title`;
+	                dialogNode.setAttribute('aria-labelledby', heading.id);
+	            } else if (options.ariaLabel) {
+	                dialogNode.setAttribute('aria-label', options.ariaLabel);
+	            }
+
+	            modal.addEventListener('keydown', (e) => {
+	                if (e.key === 'Escape') {
+	                    e.stopPropagation();
+	                    closeModal(modal.id);
+	                    return;
+	                }
+	                if (e.key !== 'Tab') return;
+	                const focusables = getModalFocusableElements(modal);
+	                if (focusables.length === 0) return;
+	                const first = focusables[0];
+	                const last = focusables[focusables.length - 1];
+	                if (e.shiftKey && document.activeElement === first) {
+	                    e.preventDefault();
+	                    last.focus();
+	                } else if (!e.shiftKey && document.activeElement === last) {
+	                    e.preventDefault();
+	                    first.focus();
+	                }
+	            });
+
+	            const initialTarget = options.initialFocusSelector
+	                ? modal.querySelector(options.initialFocusSelector)
+	                : getModalFocusableElements(modal)[0];
+	            if (initialTarget && typeof initialTarget.focus === 'function') {
+	                initialTarget.focus();
+	            }
+	        }
+
+	        function showConfirmDialog({ title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel' }) {
+	            return new Promise((resolve) => {
+	                closeModal('confirmActionModal');
+	                const modal = document.createElement('div');
+	                modal.className = 'modal-backdrop';
+	                modal.id = 'confirmActionModal';
+	                modal.innerHTML = `
+	                    <div class="modal-content" style="max-width: 440px; background: var(--bg-secondary); border-radius: var(--border-radius); padding: 1.5rem;">
+	                        <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+	                            <h2 style="margin: 0; color: var(--text-primary);">${escapeHtml(title)}</h2>
+	                            <button class="btn-modern btn-ghost btn-icon" type="button" data-confirm-choice="cancel" aria-label="Close confirmation">
+	                                <span class="material-symbols-outlined">close</span>
+	                            </button>
+	                        </div>
+	                        <p class="text-muted mb-4">${escapeHtml(message)}</p>
+	                        <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+	                            <button class="btn-modern btn-ghost" type="button" data-confirm-choice="cancel">${escapeHtml(cancelLabel)}</button>
+	                            <button class="btn-modern btn-danger" type="button" data-confirm-choice="confirm">${escapeHtml(confirmLabel)}</button>
+	                        </div>
+	                    </div>
+	                `;
+	                let settled = false;
+	                const finish = (result) => {
+	                    if (settled) return;
+	                    settled = true;
+	                    closeModal('confirmActionModal');
+	                    resolve(result);
+	                };
+	                modal.addEventListener('click', (e) => {
+	                    if (e.target === modal) {
+	                        finish(false);
+	                        return;
+	                    }
+	                    const btn = e.target.closest('[data-confirm-choice]');
+	                    if (btn) {
+	                        finish(btn.getAttribute('data-confirm-choice') === 'confirm');
+	                    }
+	                });
+	                modal.addEventListener('keydown', (e) => {
+	                    if (e.key === 'Escape') finish(false);
+	                });
+	                document.body.appendChild(modal);
+	                setupAccessibleModal(modal, { initialFocusSelector: '[data-confirm-choice="cancel"]' });
+	            });
+	        }
 
 	        function closeModal(modalId) {
 	            const modal = document.getElementById(modalId);
 	            if (modal) modal.remove();
+	            const previousFocus = modalFocusReturnMap.get(modalId);
+	            modalFocusReturnMap.delete(modalId);
+	            if (previousFocus && previousFocus.isConnected && typeof previousFocus.focus === 'function') {
+	                previousFocus.focus();
+	            }
 	        }
 	
 	        function handleDataActionClick(event) {
@@ -1991,6 +2230,27 @@ ${formatInlineMarkdownSafe(content)}
 	                    closeModal(modalId);
 	                    break;
 	                }
+	                case 'open-settings-link': {
+	                    const details = document.getElementById('connectionSettings');
+	                    if (details) {
+	                        details.open = true;
+	                        details.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+	                    }
+	                    document.getElementById('websocketUrlInput')?.focus();
+	                    break;
+	                }
+	                case 'open-help-link': {
+	                    const shellHelpBtn = document.querySelector('.legacy-shell [data-action="help"]');
+	                    if (shellHelpBtn && typeof shellHelpBtn.click === 'function') {
+	                        shellHelpBtn.click();
+	                    } else if (window.LegacyGuidance?.maybeShow) {
+	                        window.LegacyGuidance.maybeShow('dermatology-scribe-legacy', [
+	                            'Configure backend connection settings before starting a mode.',
+	                            'Use Save Session regularly to keep a durable local copy.'
+	                        ]);
+	                    }
+	                    break;
+	                }
 	                default:
 	                    // Unknown action; ignore.
 	                    break;
@@ -2031,6 +2291,7 @@ ${formatInlineMarkdownSafe(content)}
             searchInput.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') closeModal('commandPalette');
             });
+            setupAccessibleModal(modal, { initialFocusSelector: '#commandSearch', ariaLabel: 'Command palette' });
         }
 
 	        function generateCommandList(filter = '') {
@@ -2152,6 +2413,7 @@ ${formatInlineMarkdownSafe(content)}
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeModal('shortcutsModal');
             });
+            setupAccessibleModal(modal);
         }
 
 	        // Global keyboard handler
@@ -2175,7 +2437,10 @@ ${formatInlineMarkdownSafe(content)}
 	                        isRecording ? stopRecording() : startRecording();
 	                        break;
                     case 'closeModals':
-                        document.querySelectorAll('.modal-backdrop').forEach(m => m.remove());
+                        Array.from(document.querySelectorAll('.modal-backdrop')).forEach((m) => {
+                            if (m.id) closeModal(m.id);
+                            else m.remove();
+                        });
                         break;
                 }
             }
@@ -2230,10 +2495,23 @@ ${formatInlineMarkdownSafe(content)}
 
         async function saveSessionToStorage(type, data, options = {}) {
             const silent = options.silent === true;
+            let db = null;
             try {
-                const db = await openDatabase();
+                db = await openDatabase();
                 const tx = db.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
+
+                if (type === 'autosave' || type !== 'autosave') {
+                    // Atomically clear prior autosave drafts within the same transaction so
+                    // neither autosave nor manual save can lose a previous draft on failure.
+                    const index = store.index('type');
+                    const keys = await new Promise((resolve, reject) => {
+                        const request = index.getAllKeys('autosave');
+                        request.onsuccess = () => resolve(request.result || []);
+                        request.onerror = () => reject(request.error);
+                    });
+                    keys.forEach((key) => store.delete(key));
+                }
 
                 const session = {
                     type: type,
@@ -2250,12 +2528,8 @@ ${formatInlineMarkdownSafe(content)}
                 await new Promise((resolve, reject) => {
                     tx.oncomplete = resolve;
                     tx.onerror = () => reject(tx.error);
+                    tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
                 });
-
-                if (type !== 'autosave') {
-                    // Manual save supersedes any autosaved draft; clear it to avoid repeated recovery prompts.
-                    clearAutosaveDrafts();
-                }
 
                 if (!silent) {
                     showNotification('Session saved successfully', 'success');
@@ -2270,16 +2544,21 @@ ${formatInlineMarkdownSafe(content)}
                     showNotification('Failed to save session', 'error');
                 }
                 return false;
+            } finally {
+                if (db) {
+                    try { db.close(); } catch {}
+                }
             }
         }
 
         async function loadSessionFromStorage(sessionId) {
+            let db = null;
             try {
-                const db = await openDatabase();
+                db = await openDatabase();
                 const tx = db.transaction(STORE_NAME, 'readonly');
                 const store = tx.objectStore(STORE_NAME);
 
-                return new Promise((resolve, reject) => {
+                return await new Promise((resolve, reject) => {
                     const request = store.get(sessionId);
                     request.onsuccess = () => resolve(request.result);
                     request.onerror = () => reject(request.error);
@@ -2287,17 +2566,22 @@ ${formatInlineMarkdownSafe(content)}
             } catch (error) {
                 console.error('Error loading session:', error);
                 return null;
+            } finally {
+                if (db) {
+                    try { db.close(); } catch {}
+                }
             }
         }
 
         async function getAllSessions() {
+            let db = null;
             try {
-                const db = await openDatabase();
+                db = await openDatabase();
                 const tx = db.transaction(STORE_NAME, 'readonly');
                 const store = tx.objectStore(STORE_NAME);
                 const index = store.index('timestamp');
 
-                return new Promise((resolve, reject) => {
+                return await new Promise((resolve, reject) => {
                     const request = index.getAll();
                     request.onsuccess = () => resolve(request.result.reverse()); // Newest first
                     request.onerror = () => reject(request.error);
@@ -2305,23 +2589,33 @@ ${formatInlineMarkdownSafe(content)}
             } catch (error) {
                 console.error('Error getting sessions:', error);
                 return [];
+            } finally {
+                if (db) {
+                    try { db.close(); } catch {}
+                }
             }
         }
 
         async function deleteSession(sessionId) {
+            let db = null;
             try {
-                const db = await openDatabase();
+                db = await openDatabase();
                 const tx = db.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
                 store.delete(sessionId);
                 await new Promise((resolve, reject) => {
                     tx.oncomplete = resolve;
                     tx.onerror = () => reject(tx.error);
+                    tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
                 });
                 return true;
             } catch (error) {
                 console.error('Error deleting session:', error);
                 return false;
+            } finally {
+                if (db) {
+                    try { db.close(); } catch {}
+                }
             }
         }
 
@@ -2346,8 +2640,9 @@ ${formatInlineMarkdownSafe(content)}
 	        }
 
 	        async function clearAutosaveDrafts() {
+	            let db = null;
 	            try {
-	                const db = await openDatabase();
+	                db = await openDatabase();
 	                const tx = db.transaction(STORE_NAME, 'readwrite');
 	                const store = tx.objectStore(STORE_NAME);
 	                const index = store.index('type');
@@ -2362,9 +2657,14 @@ ${formatInlineMarkdownSafe(content)}
 	                await new Promise((resolve, reject) => {
 	                    tx.oncomplete = resolve;
 	                    tx.onerror = () => reject(tx.error);
+	                    tx.onabort = () => reject(tx.error || new Error('Transaction aborted'));
 	                });
 	            } catch (error) {
 	                console.warn('Failed to clear autosave drafts:', error);
+	            } finally {
+	                if (db) {
+	                    try { db.close(); } catch {}
+	                }
 	            }
 	        }
 
@@ -2388,8 +2688,7 @@ ${formatInlineMarkdownSafe(content)}
 	                return;
 	            }
 
-	            // Keep only one autosave draft to avoid cluttering the session list.
-	            await clearAutosaveDrafts();
+	            // Atomic single-transaction replacement of prior autosave draft.
 	            const ok = await saveSessionToStorage('autosave', { ...snapshot, autosaveFor: snapshotType }, { silent: true });
 	            if (ok) autosaveDirty = false;
 	        }
@@ -2400,7 +2699,7 @@ ${formatInlineMarkdownSafe(content)}
 	                if (seededRecovery) {
 	                    const parsedSeed = JSON.parse(seededRecovery);
 	                    const whenSeed = parsedSeed?.timestamp ? new Date(parsedSeed.timestamp).toLocaleString() : 'an earlier snapshot';
-	                    setRecoveryBanner(`Recovered from ${whenSeed} snapshot (confidence: High).`);
+	                    setRecoveryBanner(`Recovered from ${escapeHtml(whenSeed)} snapshot (confidence: High).`);
 	                    localStorage.removeItem('legacy_recovery_seed');
 	                }
 
@@ -2417,14 +2716,29 @@ ${formatInlineMarkdownSafe(content)}
 	                sessionStorage.setItem('dermascribe.autosavePrompted', 'true');
 
 	                const when = autosave.timestamp ? new Date(autosave.timestamp).toLocaleString() : 'an earlier session';
-	                const shouldRecover = confirm(`Recover autosaved draft from ${when}?`);
-	                if (shouldRecover) {
+	                const banner = document.getElementById('recovery-banner');
+	                if (!banner) return;
+	                banner.classList.remove('hidden', 'is-success', 'is-error');
+	                banner.innerHTML = `
+	                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+	                        <div>
+	                            <h3 style="margin: 0 0 0.25rem;">Session Recovery</h3>
+	                            <p style="margin: 0;">An autosaved draft from ${escapeHtml(when)} is available.</p>
+	                        </div>
+	                        <div style="display: flex; gap: 0.5rem;">
+	                            <button type="button" class="btn-modern btn-primary" id="recoverAutosaveBtn">Recover draft</button>
+	                            <button type="button" class="btn-modern btn-ghost" id="dismissAutosaveBtn">Dismiss</button>
+	                        </div>
+	                    </div>
+	                `;
+	                document.getElementById('recoverAutosaveBtn')?.addEventListener('click', async () => {
 	                    await loadSavedSession(autosave.id);
 	                    showNotification('Recovered autosaved draft', 'success');
-	                    setRecoveryBanner(`Recovered from ${when} snapshot (confidence: High).`, 'success');
-	                } else {
-	                    setRecoveryBanner(`Recovery available from ${when} snapshot (confidence: Medium).`, 'info');
-	                }
+	                    setRecoveryBanner(`Recovered from ${escapeHtml(when)} snapshot (confidence: High).`, 'success');
+	                });
+	                document.getElementById('dismissAutosaveBtn')?.addEventListener('click', () => {
+	                    hideRecoveryBanner();
+	                });
 	            } catch (error) {
 	                console.warn('Autosave recovery check failed:', error);
 	                setRecoveryBanner('Autosave recovery check failed. Start a new session or load a saved session.', 'error');
@@ -2442,30 +2756,40 @@ ${formatInlineMarkdownSafe(content)}
 	                ? '<p class="text-muted">No saved sessions yet.</p>'
 	                : sessions.map(s => `
 	                    <div class="session-card" style="
+	                        display: flex;
+	                        justify-content: space-between;
+	                        align-items: start;
+	                        gap: 0.75rem;
 	                        background: var(--bg-tertiary);
 	                        border: 1px solid var(--border-primary);
 	                        border-radius: var(--border-radius);
-	                        padding: 1rem;
+	                        padding: 0.75rem 1rem;
 	                        margin-bottom: 0.75rem;
-	                        cursor: pointer;
 	                        transition: background-color 160ms ease, border-color 160ms ease;
-	                    " data-action="load-saved-session" data-session-id="${s.id}">
-	                        <div style="display: flex; justify-content: space-between; align-items: start;">
-	                            <div>
-	                                <h4 style="margin: 0 0 0.5rem; color: var(--text-primary);">
-	                                    ${s.type === 'chat' ? 'Chat Session' : 'Transcription Session'}
-	                                </h4>
-	                                <p class="text-muted" style="font-size: 0.75rem; margin: 0;">
-	                                    ${new Date(s.timestamp).toLocaleString()}
-	                                </p>
-	                                <p class="text-muted" style="font-size: 0.75rem; margin: 0.25rem 0 0;">
-	                                    ${s.transcript ? escapeHtml(s.transcript.substring(0, 100)) + '...' : 'No transcript'}
-	                                </p>
-	                            </div>
-	                            <button class="btn-modern btn-ghost btn-icon" type="button" data-action="delete-saved-session" data-session-id="${s.id}" title="Delete">
-	                                <span class="material-symbols-outlined">delete</span>
-	                            </button>
-	                        </div>
+	                    ">
+	                        <button type="button" data-action="load-saved-session" data-session-id="${s.id}" style="
+	                            flex: 1;
+	                            background: transparent;
+	                            border: none;
+	                            padding: 0;
+	                            text-align: left;
+	                            cursor: pointer;
+	                            color: inherit;
+	                            font: inherit;
+	                        ">
+	                            <span style="display: block; font-weight: 600; margin: 0 0 0.35rem; color: var(--text-primary);">
+	                                ${s.type === 'chat' ? 'Chat Session' : 'Transcription Session'}
+	                            </span>
+	                            <span class="text-muted" style="display: block; font-size: 0.75rem; margin: 0;">
+	                                ${escapeHtml(new Date(s.timestamp).toLocaleString())}
+	                            </span>
+	                            <span class="text-muted" style="display: block; font-size: 0.75rem; margin: 0.25rem 0 0;">
+	                                ${s.transcript ? escapeHtml(s.transcript.substring(0, 100)) + '...' : 'No transcript'}
+	                            </span>
+	                        </button>
+	                        <button class="btn-modern btn-ghost btn-icon" type="button" data-action="delete-saved-session" data-session-id="${s.id}" title="Delete" aria-label="Delete saved session">
+	                            <span class="material-symbols-outlined">delete</span>
+	                        </button>
 	                    </div>
 	                `).join('');
 
@@ -2473,7 +2797,7 @@ ${formatInlineMarkdownSafe(content)}
 	                <div class="modal-content" style="max-width: 600px; max-height: 80vh; overflow-y: auto; background: var(--bg-secondary); border-radius: var(--border-radius); padding: 1.5rem;">
 	                    <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
 	                        <h2 style="margin: 0; color: var(--text-primary);">Saved Sessions</h2>
-	                        <button class="btn-modern btn-ghost btn-icon" type="button" data-action="close-modal" data-modal-id="sessionsModal">
+	                        <button class="btn-modern btn-ghost btn-icon" type="button" data-action="close-modal" data-modal-id="sessionsModal" aria-label="Close saved sessions">
 	                            <span class="material-symbols-outlined">close</span>
 	                        </button>
 	                    </div>
@@ -2488,6 +2812,7 @@ ${formatInlineMarkdownSafe(content)}
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeModal('sessionsModal');
             });
+            setupAccessibleModal(modal);
         }
 
         async function loadSavedSession(sessionId) {
@@ -2536,7 +2861,12 @@ ${formatInlineMarkdownSafe(content)}
         }
 
         async function deleteSavedSession(sessionId) {
-            if (!confirm('Are you sure you want to delete this session?')) return;
+            const confirmed = await showConfirmDialog({
+                title: 'Delete Saved Session',
+                message: 'Are you sure you want to delete this saved session?',
+                confirmLabel: 'Delete'
+            });
+            if (!confirmed) return;
 
             const success = await deleteSession(sessionId);
             if (success) {
@@ -2733,6 +3063,7 @@ ${formatInlineMarkdownSafe(content)}
 	            modal.addEventListener('click', (e) => {
 	                if (e.target === modal) closeModal('imageIntegrationModal');
 	            });
+	            setupAccessibleModal(modal);
 	        }
 
 	        function integrateImageFindingsAndRegenerate() {
@@ -2839,9 +3170,75 @@ ${formatInlineMarkdownSafe(content)}
 		            };
 		
 		            bindClick('saveBackendConfigBtn', saveBackendConfig);
-		            bindCardActivation('startChatModeCard', beginNewChatSession);
-		            bindCardActivation('startTranscriptionModeCard', beginNewTranscriptionSession);
-		            bindCardActivation('viewSavedSessionsCard', viewSavedSessions);
+		            bindClick('startChatModeCard', beginNewChatSession);
+		            bindClick('startTranscriptionModeCard', beginNewTranscriptionSession);
+		            bindClick('viewSavedSessionsCard', viewSavedSessions);
+
+		            const commandInput = document.getElementById('ramieCommandInput');
+		            if (commandInput) {
+		                const RECENT_CMD_KEY = 'dermascribe.recentCommand';
+		                commandInput.addEventListener('keydown', (e) => {
+		                    if (e.key === '/' && !commandInput.value.trim()) {
+		                        e.preventDefault();
+		                        openCommandPalette();
+		                        return;
+		                    }
+		                    if (e.key === 'ArrowUp' && !commandInput.value.trim()) {
+		                        const recent = sessionStorage.getItem(RECENT_CMD_KEY) || '';
+		                        if (recent) {
+		                            e.preventDefault();
+		                            commandInput.value = recent;
+		                        }
+		                        return;
+		                    }
+		                    if (e.key === 'Enter') {
+		                        e.preventDefault();
+		                        const raw = commandInput.value.trim();
+		                        if (!raw) return;
+		                        sessionStorage.setItem(RECENT_CMD_KEY, raw);
+		                        commandInput.value = '';
+		                        if (raw.startsWith('/')) {
+		                            const cmd = raw.slice(1).toLowerCase();
+		                            if (cmd.startsWith('transcrib') || cmd.startsWith('record')) beginNewTranscriptionSession();
+		                            else if (cmd.startsWith('chat')) beginNewChatSession();
+		                            else if (cmd.startsWith('session') || cmd.startsWith('resum')) viewSavedSessions();
+		                            else if (cmd.startsWith('setting')) {
+		                                const details = document.getElementById('connectionSettings');
+		                                if (details) details.open = true;
+		                                document.getElementById('websocketUrlInput')?.focus();
+		                            } else if (cmd.startsWith('help')) {
+		                                document.querySelector('.legacy-shell [data-action="help"]')?.click();
+		                            } else {
+		                                openCommandPalette();
+		                            }
+		                            return;
+		                        }
+		                        beginNewChatSession();
+		                        const chatInput = document.getElementById('chatInput');
+		                        if (chatInput) {
+		                            chatInput.value = raw;
+		                            if (wsConnected) {
+		                                sendChatMessage();
+		                            } else {
+		                                chatInput.focus();
+		                            }
+		                        }
+		                    }
+		                });
+		            }
+
+		            window.addEventListener('pagehide', () => {
+		                stopSpeechRecognition({ abort: true });
+		                stopAutosave();
+		                if (websocket) {
+		                    try {
+		                        websocket.close(1000, 'Page unload');
+		                    } catch {
+		                        // ignore
+		                    }
+		                    websocket = null;
+		                }
+		            });
 		
 		            bindClick('saveSessionBtn', saveCurrentSession);
 		            bindClick('backToHomeBtn', backToHome);

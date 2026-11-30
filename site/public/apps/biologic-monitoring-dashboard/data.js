@@ -1409,11 +1409,11 @@ export const monitoringEntries = [
     conditions: ['plaque-psoriasis'],
     monitoringFrequency: 'moderate',
     riskLevel: 'high',
-    warningFlags: ['teratogenic', 'rems'],
+    warningFlags: ['teratogenic'],
     tags: ['pregnancy-monitoring', 'lipid-panel', 'cbc-lft', 'renal-function', 'blood-glucose'],
     baseline: 'Two negative pregnancy tests (within 2 weeks), CBC, liver enzymes (AST, ALT, alkaline phosphatase, gamma-GT), serum creatinine, fasting glucose, fasting lipids (triglycerides, cholesterol, HDL); counsel on strict contraception and alcohol avoidance.',
     monitoring: 'Repeat LFTs and lipid panel at weeks 4 and 8, then every 12 weeks; continue monthly pregnancy tests during therapy and every 3 months for 3 years post-therapy.',
-    cautions: 'Teratogenic with 3-year contraception requirement; avoid alcohol to prevent etretinate formation.',
+    cautions: 'Teratogenic with 3-year contraception requirement (counsel under non-REMS Do Your P.A.R.T. program; acitretin has no FDA REMS); avoid alcohol to prevent etretinate formation.',
     baselineTasks: [
       task('pregnancy', 'Two negative pregnancy tests prior to start', true),
       task('cbc', 'CBC baseline', true),
