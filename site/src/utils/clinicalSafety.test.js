@@ -44,8 +44,34 @@ describe('clinical reference contract (not clinical validation)', () => {
   });
   it('does not invent a complete review for unchanged entries', () => {
     expect(entry('acitretin').safetyReview).toBeUndefined();
+    expect(entry('acitretin').warningFlags).not.toContain('rems');
+    expect(entry('acitretin').warningFlags).toContain('teratogenic');
+    expect(entry('acitretin').references.some((ref) => /draft/i.test(ref.label) || /2024-draft/i.test(ref.url))).toBe(false);
+    expect(entry('acitretin').references.some((ref) => ref.url === 'https://doi.org/10.1016/j.jaad.2020.02.044')).toBe(true);
+    for (const jakId of ['upadacitinib', 'abrocitinib', 'baricitinib', 'ritlecitinib']) {
+      expect(entry(jakId).warningFlags).toContain('thrombosis');
+      expect(entry(jakId).warningFlagNotes?.thrombosis).toBeTruthy();
+      expect(entry(jakId).warningFlagNotes?.thrombosis).not.toMatch(/infusion/i);
+    }
+    expect(entry('thalidomide').warningFlags).toEqual(
+      expect.arrayContaining(['boxed-warning', 'teratogenic', 'rems', 'thrombosis'])
+    );
+    expect(entry('thalidomide').warningFlagNotes?.thrombosis).toBeTruthy();
+    expect(entry('thalidomide').warningFlagNotes?.thrombosis).not.toMatch(/infusion/i);
+    expect(entry('ivig').warningFlagNotes?.thrombosis).toMatch(/infusion/i);
     expect(reviewSummary(entry('acitretin'), data.dataVersion)).toContain('has not received a complete current-label validation');
     expect(reviewSummary(entry('il17-inhibitors'), data.dataVersion)).toContain('not a complete monograph validation');
+    const unreviewedIds = data.monitoringEntries.filter((item) => item.safetyReview === undefined).map((item) => item.id).sort();
+    expect(unreviewedIds).toEqual([
+      'acitretin',
+      'anifrolumab',
+      'deucravacitinib',
+      'il31-antagonist',
+      'omalizumab',
+      'ritlecitinib',
+      'thalidomide',
+      'upadacitinib',
+    ]);
   });
   it('accepts review dates up to today and keeps the ten-year timing ceiling inclusive', () => {
     const changed = copy();

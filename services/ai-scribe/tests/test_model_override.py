@@ -110,7 +110,10 @@ async def test_handler_never_forwards_an_unlisted_client_model(allowlist, monkey
 
     class Socket:
         remote_address = ("127.0.0.1", 0)
-        request = NS(path="/", headers={"Authorization": "Bearer " + app.issue_jwt("model-override-" + message_type)})
+        request = NS(path="/", headers={
+            "Authorization": "Bearer " + app.issue_jwt("model-override-" + message_type),
+            "Origin": "http://localhost:8765",
+        })
 
         async def send(self, text):
             messages.append(json.loads(text))

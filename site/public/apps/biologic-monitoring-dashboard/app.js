@@ -56,7 +56,7 @@ const riskBadgeDescriptions = {
   infection:
     'Elevated serious infection risk – ensure screening, vaccination, and patient counseling on early symptom reporting.',
   thrombosis:
-    'Thrombosis risk – assess thrombotic risk factors, hydration and infusion rate per the product label before each course.',
+    'Thrombosis risk – assess venous and arterial thromboembolic risk factors and monitor per the product label.',
   renal:
     'Renal dysfunction / acute renal failure risk – check renal function, ensure hydration and use the minimum practicable infusion rate.',
   psychiatric:
@@ -92,6 +92,7 @@ const state = {
   expanded: new Set(),
   activeTabs: new Map(),
   comparison: new Set(),
+  favoritesOnly: false,
   viewMode: 'cards'
 };
 
@@ -103,17 +104,20 @@ const dom = {
   riskFilters: document.querySelector('#risk-filters'),
   intensityFilters: document.querySelector('#intensity-filters'),
   viewToggle: document.querySelector('#view-toggle'),
+  favoritesOnlyButton: document.querySelector('#favorites-only-btn'),
   resetButton: document.querySelector('#reset-filters'),
   exportCsvButton: document.querySelector('#export-csv'),
   resultsContainer: document.querySelector('#results'),
   resultCount: document.querySelector('#result-count'),
+  srAnnouncer: document.querySelector('#sr-announcer'),
   favoritesList: document.querySelector('#favorites-list'),
   recentList: document.querySelector('#recent-list'),
   comparisonView: document.querySelector('#comparison-view'),
   modalRoot: document.querySelector('#modal-root'),
   panelCloseButtons: document.querySelectorAll('.panel-close'),
   favoritesPanel: document.querySelector('#favorites-panel'),
-  recentPanel: document.querySelector('#recent-panel')
+  recentPanel: document.querySelector('#recent-panel'),
+  mobileActions: document.querySelector('#mobile-actions')
 };
 
 let dropdownOutsideListenerAttached = false;
@@ -265,7 +269,8 @@ function filterEntries() {
     const riskMatch = state.riskLevels.size === 0 || state.riskLevels.has(entry.riskLevel);
     const intensityMatch =
       state.monitoringIntensity.size === 0 || state.monitoringIntensity.has(entry.monitoringFrequency);
-    return categoryMatch && searchMatch && conditionMatch && requirementMatch && riskMatch && intensityMatch;
+    const favoritesMatch = !state.favoritesOnly || userPreferences.favorites.has(entry.id);
+    return categoryMatch && searchMatch && conditionMatch && requirementMatch && riskMatch && intensityMatch && favoritesMatch;
   });
 }
 
@@ -329,6 +334,14 @@ function setupDropdowns() {
         closeAllDropdowns();
       }
     });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      const openDropdown = document.querySelector('[data-dropdown].is-open');
+      if (!openDropdown) return;
+      const toggle = openDropdown.querySelector('[data-dropdown-toggle]');
+      closeAllDropdowns();
+      toggle?.focus();
+    });
     dropdownOutsideListenerAttached = true;
   }
 }
@@ -351,22 +364,29 @@ function buildRiskIndicators(entry) {
       const label = RISK_BADGE_LABELS[flag] || toTitleCase(flag);
       // A record may narrow a class-level badge to the agent it actually applies to.
       const description = entry.warningFlagNotes?.[flag] || riskBadgeDescriptions[flag] || 'Review prescribing information for additional safety guidance.';
-      return `<span class="risk-badge ${config.className}" tabindex="0" data-tooltip="${escapeAttribute(
+      return `<span class="risk-badge ${escapeAttribute(config.className)}" tabindex="0" data-tooltip="${escapeAttribute(
         description
-      )}" aria-label="${escapeAttribute(`${label}. ${description}`)}">${config.icon} <span class="risk-badge__text">${label}</span></span>`;
+      )}" aria-label="${escapeAttribute(`${label}. ${description}`)}">${escapeHtml(config.icon)} <span class="risk-badge__text">${escapeHtml(label)}</span></span>`;
     })
     .join('');
   return `<div class="risk-indicators">${badges}</div>`;
 }
 
+function buildReviewStatusBadge(entry) {
+  if (entry.safetyReview) {
+    return `<span class="review-status-badge review-status-badge--targeted">Targeted correction (${escapeHtml(entry.safetyReview.date)})</span>`;
+  }
+  return `<span class="review-status-badge review-status-badge--unreviewed">Unreviewed (${escapeHtml(dataVersion)} baseline)</span>`;
+}
+
 function buildMetaChips(entry) {
   const conditions = (entry.conditions || [])
     .map((id) => CONDITION_LABELS[id] || toTitleCase(id))
-    .map((label) => `<span class="meta-chip">${label}</span>`)
+    .map((label) => `<span class="meta-chip">${escapeHtml(label)}</span>`)
     .join('');
   const requirements = (entry.tags || [])
     .map((id) => REQUIREMENT_LABELS[id] || toTitleCase(id))
-    .map((label) => `<span class="meta-chip meta-chip--muted">${label}</span>`)
+    .map((label) => `<span class="meta-chip meta-chip--muted">${escapeHtml(label)}</span>`)
     .join('');
   return `
     <div class="meta-group">
@@ -474,34 +494,34 @@ function renderEntryCard(entry, query) {
   };
 
   return `
-    <article class="entry-card" data-entry-id="${entry.id}">
+    <article class="entry-card" data-entry-id="${escapeAttribute(entry.id)}">
       <header class="entry-header">
         <div class="entry-header__titles">
-          <p class="entry-category">${entry.category}</p>
+          <p class="entry-category">${escapeHtml(entry.category)}</p>
           <h2>${highlightText(entry.name, query)}</h2>
           <p class="entry-summary">${summary}</p>
           ${buildRiskIndicators(entry)}
         </div>
         <div class="entry-header__meta">
           <span class="agent-count">${entry.agents.length} agent${entry.agents.length > 1 ? 's' : ''}</span>
-          <span class="meta-pill">${RISK_LEVEL_LABELS[entry.riskLevel] || 'Risk profile'}</span>
-          <span class="meta-pill">${
+          <span class="meta-pill">${escapeHtml(RISK_LEVEL_LABELS[entry.riskLevel] || 'Risk profile')}</span>
+          <span class="meta-pill">${escapeHtml(
             MONITORING_FREQUENCY_LABELS[entry.monitoringFrequency] || 'Monitoring'
-          }</span>
+          )}</span>
           <div class="meta-actions">
-            <button type="button" class="icon-btn favorite-btn ${isFavorite ? 'is-active' : ''}" data-action="toggle-favorite" data-entry-id="${entry.id}" aria-pressed="${isFavorite}" aria-label="${favoriteLabel}" title="${favoriteLabel}">
+            <button type="button" class="icon-btn favorite-btn ${isFavorite ? 'is-active' : ''}" data-action="toggle-favorite" data-entry-id="${escapeAttribute(entry.id)}" aria-pressed="${isFavorite}" aria-label="${escapeAttribute(favoriteLabel)}" title="${escapeAttribute(favoriteLabel)}">
               <span class="icon-btn__icon" aria-hidden="true">${favoriteIcon}</span>
               <span class="sr-only">${isFavorite ? 'Remove from favorites' : 'Add to favorites'}</span>
             </button>
-            <button type="button" class="icon-btn compare-btn ${isCompared ? 'is-active' : ''}" data-action="toggle-compare" data-entry-id="${entry.id}" aria-pressed="${isCompared}">
+            <button type="button" class="icon-btn compare-btn ${isCompared ? 'is-active' : ''}" data-action="toggle-compare" data-entry-id="${escapeAttribute(entry.id)}" aria-pressed="${isCompared}">
               <span aria-hidden="true">⇄</span>
               <span class="sr-only">${isCompared ? 'Remove from comparison' : 'Add to comparison'}</span>
             </button>
-            <button class="secondary-btn export-btn" type="button" data-action="export-checklist" data-entry-id="${entry.id}">Export checklist</button>
+            <button class="secondary-btn export-btn" type="button" data-action="export-checklist" data-entry-id="${escapeAttribute(entry.id)}">Export checklist</button>
           </div>
         </div>
       </header>
-      <p class="entry-review muted">${escapeHtml(reviewSummary(entry, dataVersion))}</p>
+      <p class="entry-review muted">${buildReviewStatusBadge(entry)} <span>${escapeHtml(reviewSummary(entry, dataVersion))}</span></p>
       <div class="entry-meta-block">
         <div>
           <h3>Agents</h3>
@@ -510,13 +530,13 @@ function renderEntryCard(entry, query) {
         ${buildMetaChips(entry)}
       </div>
       <div class="entry-toggle">
-        <button class="expand-btn" type="button" data-action="toggle-details" data-entry-id="${entry.id}" aria-expanded="${isExpanded}">
+        <button class="expand-btn" type="button" data-action="toggle-details" data-entry-id="${escapeAttribute(entry.id)}" aria-expanded="${isExpanded}">
           <span class="expand-btn__label">${isExpanded ? 'Hide monitoring details' : 'View monitoring details'}</span>
           <span class="expand-btn__icon" aria-hidden="true">${isExpanded ? '▴' : '▾'}</span>
         </button>
       </div>
-      <div class="entry-details ${isExpanded ? 'is-open' : ''}" data-entry-details="${entry.id}" aria-hidden="${!isExpanded}">
-        <div class="detail-tabs" role="tablist">
+      <div class="entry-details ${isExpanded ? 'is-open' : ''}" data-entry-details="${escapeAttribute(entry.id)}" aria-hidden="${!isExpanded}">
+        <div class="detail-tabs" role="tablist" aria-label="${escapeAttribute(`${entry.name} sections`)}">
           ${['monitoring', 'contraindications', 'interactions', 'dosing']
             .map((tab) => {
               const label =
@@ -528,13 +548,20 @@ function renderEntryCard(entry, query) {
                   ? 'Drug interactions'
                   : 'Dosing notes';
               const isActive = activeTab === tab;
-              return `<button type="button" class="tab-btn ${isActive ? 'is-active' : ''}" data-action="switch-tab" data-entry-id="${entry.id}" data-tab="${tab}" role="tab" aria-selected="${isActive}">${label}</button>`;
+              const safeId = escapeAttribute(entry.id);
+              const safeTab = escapeAttribute(tab);
+              return `<button type="button" id="tab-${safeId}-${safeTab}" class="tab-btn ${isActive ? 'is-active' : ''}" data-action="switch-tab" data-entry-id="${safeId}" data-tab="${safeTab}" role="tab" aria-selected="${isActive}" aria-controls="panel-${safeId}-${safeTab}" tabindex="${isActive ? '0' : '-1'}">${escapeHtml(label)}</button>`;
             })
             .join('')}
         </div>
         <div class="tab-panels">
           ${['monitoring', 'contraindications', 'interactions', 'dosing']
-            .map((tab) => `<section class="tab-panel ${activeTab === tab ? 'is-active' : ''}" role="tabpanel" data-tab-panel="${tab}" data-entry-id="${entry.id}">${tabPanels[tab]}</section>`)
+            .map((tab) => {
+              const isActive = activeTab === tab;
+              const safeId = escapeAttribute(entry.id);
+              const safeTab = escapeAttribute(tab);
+              return `<section id="panel-${safeId}-${safeTab}" class="tab-panel ${isActive ? 'is-active' : ''}" role="tabpanel" aria-labelledby="tab-${safeId}-${safeTab}" data-tab-panel="${safeTab}" data-entry-id="${safeId}" ${isActive ? '' : 'hidden'}>${tabPanels[tab]}</section>`;
+            })
             .join('')}
         </div>
         <div class="entry-footer">
@@ -544,7 +571,7 @@ function renderEntryCard(entry, query) {
           </div>
           ${buildReferences(entry)}
           <div class="entry-actions">
-            <button class="copy-btn" type="button" data-action="copy" data-entry-id="${entry.id}">${COPY_BUTTON_LABEL}</button>
+            <button class="copy-btn" type="button" data-action="copy" data-entry-id="${escapeAttribute(entry.id)}">${COPY_BUTTON_LABEL}</button>
           </div>
         </div>
       </div>
@@ -582,7 +609,8 @@ function renderTable(entries) {
                 <th scope="row">
                   <div class="table-class">${highlightText(entry.name, query)}</div>
                   <div class="table-agents">${highlightText(entry.agents.join(', '), query)}</div>
-                  <span class="table-pill">${entry.category}</span>
+                  <span class="table-pill">${escapeHtml(entry.category)}</span>
+                  <div style="margin-top: 6px;">${buildReviewStatusBadge(entry)}</div>
                 </th>
                 <td>${highlightText(entry.summary, query)}</td>
                 <td>${baseline || '<span class="muted">Refer to detailed view</span>'}</td>
@@ -606,9 +634,9 @@ function renderFavoritesList() {
     ? favorites
         .map(
           (entry) => `
-            <button class="panel-item" type="button" data-action="jump" data-entry-id="${entry.id}">
-              <span>${entry.name}</span>
-              <small>${entry.agents.join(', ')}</small>
+            <button class="panel-item" type="button" data-action="jump" data-entry-id="${escapeAttribute(entry.id)}">
+              <span>${escapeHtml(entry.name)}</span>
+              <small>${escapeHtml(entry.agents.join(', '))}</small>
             </button>
           `
         )
@@ -625,8 +653,8 @@ function renderRecentList() {
     ? recent
         .map(
           (entry) => `
-            <button class="panel-item" type="button" data-action="jump" data-entry-id="${entry.id}">
-              <span>${entry.name}</span>
+            <button class="panel-item" type="button" data-action="jump" data-entry-id="${escapeAttribute(entry.id)}">
+              <span>${escapeHtml(entry.name)}</span>
               <small>Viewed ${entry.agents.length} agent${entry.agents.length > 1 ? 's' : ''}</small>
             </button>
           `
@@ -652,18 +680,23 @@ function renderComparison() {
       ${entries
         .map((entry) => {
           const monitoringItems = (entry.monitoringSchedule || [])
-            .map((item) => `<li><strong>${item.timing}:</strong> ${item.description}</li>`)
+            .map((item) => `<li><strong>${escapeHtml(item.timing)}:</strong> ${escapeHtml(item.description)}</li>`)
+            .join('');
+          const holdItems = (entry.holdCriteria || [])
+            .map((item) => `<li>${escapeHtml(item)}</li>`)
             .join('');
           return `
-            <article class="comparison-card" data-entry-id="${entry.id}">
+            <article class="comparison-card" data-entry-id="${escapeAttribute(entry.id)}">
               <header>
-                <h3>${entry.name}</h3>
-                <p>${entry.summary}</p>
+                <h3>${escapeHtml(entry.name)}</h3>
+                <p>${buildReviewStatusBadge(entry)}</p>
+                <p class="muted">${escapeHtml(reviewSummary(entry, dataVersion))}</p>
+                <p>${escapeHtml(entry.summary)}</p>
               </header>
               <section>
                 <h4>Baseline</h4>
                 <ul>
-                  ${(entry.baselineTasks || []).map((task) => `<li>${task.label}</li>`).join('')}
+                  ${(entry.baselineTasks || []).map((task) => `<li>${escapeHtml(task.label)}</li>`).join('')}
                 </ul>
               </section>
               <section>
@@ -671,9 +704,18 @@ function renderComparison() {
                 <ul>${monitoringItems}</ul>
               </section>
               <section>
-                <h4>Cautions</h4>
-                <p>${entry.cautions}</p>
+                <h4>Hold / adjustment considerations</h4>
+                ${holdItems ? `<ul>${holdItems}</ul>` : '<p class="muted">No hold parameters recorded.</p>'}
               </section>
+              <section>
+                <h4>Contraindications / precautions</h4>
+                <p>${escapeHtml(entry.contraindications || 'No contraindications documented.')}</p>
+              </section>
+              <section>
+                <h4>Cautions</h4>
+                <p>${escapeHtml(entry.cautions || 'No cautions documented.')}</p>
+              </section>
+              ${buildReferences(entry)}
             </article>
           `;
         })
@@ -863,7 +905,7 @@ function exportCurrentViewAsCSV() {
   const csv = [headers, ...rows]
     .map((row) => row.map(csvCell).join(','))
     .join('\n');
-  downloadFile(csv, 'biologic-monitoring-dashboard.csv', 'text/csv');
+  downloadFile('\uFEFF' + csv, 'biologic-monitoring-dashboard.csv', 'text/csv;charset=utf-8;');
   showToast(`Exported ${rows.length} regimen${rows.length === 1 ? '' : 's'} as CSV.`);
 }
 
@@ -887,6 +929,7 @@ async function copyToClipboard(text, button) {
       button.textContent = 'Copied!';
       button.classList.add('copied');
       setTimeout(() => {
+        if (!button.isConnected) return;
         button.textContent = COPY_BUTTON_LABEL;
         button.classList.remove('copied');
       }, 1600);
@@ -896,7 +939,10 @@ async function copyToClipboard(text, button) {
   } catch {
     if (button) {
       button.textContent = 'Copy failed';
-      setTimeout(() => { button.textContent = COPY_BUTTON_LABEL; }, 1600);
+      setTimeout(() => {
+        if (!button.isConnected) return;
+        button.textContent = COPY_BUTTON_LABEL;
+      }, 1600);
     }
     showToast('Copy failed. Nothing was copied; use CSV export instead.', true);
     return false;
@@ -905,11 +951,21 @@ async function copyToClipboard(text, button) {
 
 function announce(message) {
   if (!message) return;
-  dom.resultCount.setAttribute('data-status', message);
-  setTimeout(() => dom.resultCount.removeAttribute('data-status'), 1200);
+  if (dom.srAnnouncer) {
+    dom.srAnnouncer.textContent = '';
+    requestAnimationFrame(() => {
+      if (dom.srAnnouncer) dom.srAnnouncer.textContent = message;
+    });
+  }
+  if (dom.resultCount) {
+    dom.resultCount.setAttribute('data-status', message);
+    setTimeout(() => dom.resultCount?.removeAttribute('data-status'), 1200);
+  }
 }
 
 function showToast(message, isError = false) {
+  if (!dom.modalRoot) return;
+  dom.modalRoot.querySelectorAll('.toast').forEach((existing) => existing.remove());
   const toast = document.createElement('div');
   toast.className = `toast ${isError ? 'is-error' : ''}`;
   toast.setAttribute('role', isError ? 'alert' : 'status');
@@ -994,7 +1050,13 @@ function handleGlobalKeydown(event) {
 
 function togglePanel(panel) {
   if (!panel) return;
-  panel.classList.toggle('is-collapsed');
+  const collapsed = panel.classList.toggle('is-collapsed');
+  const panelType = panel.id === 'favorites-panel' ? 'favorites' : 'recent';
+  const btn = document.querySelector(`.panel-close[data-panel="${panelType}"]`);
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    btn.textContent = collapsed ? 'Show' : 'Hide';
+  }
 }
 
 function handleMobileAction(event) {
@@ -1002,10 +1064,12 @@ function handleMobileAction(event) {
   if (!button) return;
   const action = button.dataset.mobileAction;
   if (action === 'favorites' && dom.favoritesPanel) {
-    dom.favoritesPanel.classList.remove('is-collapsed');
+    if (dom.favoritesPanel.classList.contains('is-collapsed')) {
+      togglePanel(dom.favoritesPanel);
+    }
     dom.favoritesPanel.scrollIntoView({ behavior: 'smooth' });
   } else if (action === 'filters') {
-    document.querySelector('.controls').scrollIntoView({ behavior: 'smooth' });
+    document.querySelector('.controls')?.scrollIntoView({ behavior: 'smooth' });
   } else if (action === 'top') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1045,11 +1109,48 @@ function attachListeners() {
     render();
   });
 
+  if (dom.favoritesOnlyButton) {
+    dom.favoritesOnlyButton.addEventListener('click', () => {
+      state.favoritesOnly = !state.favoritesOnly;
+      dom.favoritesOnlyButton.classList.toggle('is-active', state.favoritesOnly);
+      dom.favoritesOnlyButton.setAttribute('aria-pressed', String(state.favoritesOnly));
+      announce(state.favoritesOnly ? 'Showing favorites only' : 'Showing all regimens');
+      render();
+    });
+  }
+
   dom.resetButton.addEventListener('click', () => resetAll());
   dom.exportCsvButton.addEventListener('click', () => exportCurrentViewAsCSV());
 
   dom.resultsContainer.addEventListener('click', handleCardInteraction);
   dom.resultsContainer.addEventListener('change', handleChecklistChange);
+  dom.resultsContainer.addEventListener('keydown', (event) => {
+    const tab = event.target.closest('[role="tab"][data-action="switch-tab"]');
+    if (tab) {
+      const tablist = tab.closest('[role="tablist"]');
+      const tabs = tablist ? Array.from(tablist.querySelectorAll('[role="tab"]')) : [];
+      const currentIdx = tabs.indexOf(tab);
+      if (currentIdx === -1 || !tabs.length) return;
+      let nextIdx = null;
+      if (event.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIdx = 0;
+      else if (event.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx !== null) {
+        event.preventDefault();
+        const nextTab = tabs[nextIdx];
+        const { entryId, tab: tabName } = nextTab.dataset;
+        state.activeTabs.set(entryId, tabName);
+        state.expanded.add(entryId);
+        render();
+        document.getElementById(nextTab.id)?.focus();
+      }
+      return;
+    }
+    if (event.key === 'Escape' && event.target.classList?.contains('risk-badge')) {
+      event.target.blur();
+    }
+  });
 
   if (dom.favoritesList) {
     dom.favoritesList.addEventListener('click', (event) => {
@@ -1088,30 +1189,6 @@ function attachListeners() {
   document.addEventListener('keydown', handleGlobalKeydown);
 
   setupDropdowns();
-
-  let touchStartX = 0;
-  let touchEndX = 0;
-  document.addEventListener('touchstart', (event) => {
-    if (event.changedTouches.length) touchStartX = event.changedTouches[0].screenX;
-  });
-  document.addEventListener('touchend', (event) => {
-    if (!dom.favoritesPanel || !event.changedTouches.length) return;
-    touchEndX = event.changedTouches[0].screenX;
-    const diff = touchEndX - touchStartX;
-    if (Math.abs(diff) > 60) {
-      if (diff > 0) {
-        dom.favoritesPanel.classList.remove('is-collapsed');
-        dom.favoritesPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        dom.favoritesPanel.classList.add('is-collapsed');
-        const filtersSection = document.querySelector('.controls');
-        if (filtersSection) {
-          filtersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          showToast('Filter controls ready', false);
-        }
-      }
-    }
-  });
 }
 
 function jumpToEntry(entryId) {
@@ -1136,6 +1213,11 @@ function resetAll() {
   state.expanded.clear();
   state.activeTabs.clear();
   state.comparison.clear();
+  state.favoritesOnly = false;
+  if (dom.favoritesOnlyButton) {
+    dom.favoritesOnlyButton.classList.remove('is-active');
+    dom.favoritesOnlyButton.setAttribute('aria-pressed', 'false');
+  }
   state.viewMode = 'cards';
   dom.searchInput.value = '';
   dom.categoryButtons.forEach((btn) => btn.classList.add('is-active'));

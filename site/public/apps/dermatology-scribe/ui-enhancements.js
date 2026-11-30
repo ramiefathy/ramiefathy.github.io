@@ -304,34 +304,9 @@ class QuickActionsBar {
 
   setupKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
-      if (e.ctrlKey) {
-        switch(e.key.toLowerCase()) {
-          case 'i':
-            e.preventDefault();
-            this.handleAction('capture-image');
-            break;
-          case 'd':
-            e.preventDefault();
-            this.handleAction('add-diagnosis');
-            break;
-          case 'l':
-            e.preventDefault();
-            this.handleAction('order-labs');
-            break;
-          case 'p':
-            e.preventDefault();
-            this.handleAction('prescribe');
-            break;
-          case 'f':
-            if (e.shiftKey) {
-              e.preventDefault();
-              this.handleAction('toggle-focus');
-            } else {
-              e.preventDefault();
-              this.handleAction('schedule-followup');
-            }
-            break;
-        }
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        this.handleAction('toggle-focus');
       }
     });
   }
