@@ -3,9 +3,10 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import Header from '../../components/Header.jsx';
 import apps from '../../data/apps.json';
 
-// Map slugs to catalogue categories (clinical / learning / reference / productivity / external).
-const CATEGORY_BY_SLUG: Record<string, 'clinical' | 'learning' | 'reference' | 'productivity' | 'external'> = {
+// Map slugs to catalogue categories (clinical / learning / reference / productivity).
+const CATEGORY_BY_SLUG: Record<string, 'clinical' | 'learning' | 'reference' | 'productivity'> = {
   'dermatology-scribe': 'clinical',
+  'diloti': 'learning',
   'skinoculars': 'clinical',
   'dermpath-kodachromes': 'learning',
   'dermatopathology-navigator': 'learning',
@@ -15,6 +16,7 @@ const CATEGORY_BY_SLUG: Record<string, 'clinical' | 'learning' | 'reference' | '
   'rheum-derm-clinical-trials': 'reference',
   'rheum-derm-medication-dashboard': 'reference',
   'dermoscopy-llm-dashboard': 'reference',
+  'ksa-sovereign-credit-analytics': 'reference',
   'biologic-monitoring': 'reference',
   'skinscores': 'reference',
   'pdf-tools': 'productivity',
@@ -23,25 +25,23 @@ const CATEGORY_BY_SLUG: Record<string, 'clinical' | 'learning' | 'reference' | '
   'dermascribe-legacy': 'clinical'
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  all: 'All',
-  clinical: 'Clinical',
-  learning: 'Learning',
-  reference: 'Reference',
-  productivity: 'Productivity'
-};
-
 // Filter to active apps that are also publicly listed.
 // Set `"listed": false` on an apps.json entry to keep the data record but hide it
 // from the catalog (e.g., private dashboards still hosted at a subdomain but not
 // advertised on the public site).
 const active = apps.filter((app) => app.status === 'active' && app.listed !== false);
-const enriched = active.map((app, idx) => ({
-  ...app,
-  indexNumber: String(idx + 1).padStart(2, "0"),
-  category: CATEGORY_BY_SLUG[app.slug] ?? 'clinical',
-  isExternal: typeof app.href === 'string' && app.href.startsWith('http')
-}));
+const enriched = active.map((app, idx) => {
+  const category = CATEGORY_BY_SLUG[app.slug];
+  if (!category) {
+    throw new Error(`Unmapped app category in site/src/pages/apps/index.astro for slug "${app.slug}"`);
+  }
+  return {
+    ...app,
+    indexNumber: String(idx + 1).padStart(2, "0"),
+    category,
+    isExternal: typeof app.href === 'string' && app.href.startsWith('http')
+  };
+});
 
 const totalCount = enriched.length;
 const counts: Record<string, number> = {
@@ -74,19 +74,21 @@ const counts: Record<string, number> = {
       <p class="lede">Applications for resident clinics, dermatology education, and research workflows.</p>
 
       <div class="apps-toolbar" style="margin-top:48px">
-        <div class="left" id="apps-filters">
-          <button class="active" data-filter="all">All <span class="c">{counts.all}</span></button>
-          <button data-filter="featured">Featured <span class="c">{counts.featured}</span></button>
-          <button data-filter="clinical">Clinical <span class="c">{counts.clinical}</span></button>
-          <button data-filter="learning">Learning <span class="c">{counts.learning}</span></button>
-          <button data-filter="reference">Reference <span class="c">{counts.reference}</span></button>
-          <button data-filter="productivity">Productivity <span class="c">{counts.productivity}</span></button>
+        <div class="left" id="apps-filters" role="group" aria-label="Filter applications by category">
+          <button class="active" data-filter="all" aria-pressed="true">All <span class="c">{counts.all}</span></button>
+          <button data-filter="featured" aria-pressed="false">Featured <span class="c">{counts.featured}</span></button>
+          <button data-filter="clinical" aria-pressed="false">Clinical <span class="c">{counts.clinical}</span></button>
+          <button data-filter="learning" aria-pressed="false">Learning <span class="c">{counts.learning}</span></button>
+          <button data-filter="reference" aria-pressed="false">Reference <span class="c">{counts.reference}</span></button>
+          <button data-filter="productivity" aria-pressed="false">Productivity <span class="c">{counts.productivity}</span></button>
         </div>
         <div class="right" style="display:flex;align-items:center;gap:10px">
-          <span>›</span>
-          <input id="apps-search" type="search" placeholder="filter by name, stack, or tag…" />
+          <span aria-hidden="true">›</span>
+          <input id="apps-search" type="search" aria-label="Filter applications by name, topic, category, or stack" placeholder="filter by name, topic, category, or stack…" />
         </div>
       </div>
+
+      <p id="apps-status" class="sr-only" role="status" aria-live="polite">{totalCount} of {totalCount} applications shown.</p>
 
       <div class="apps-plates" id="apps-grid">
         {enriched.map((app) => (
@@ -94,24 +96,29 @@ const counts: Record<string, number> = {
             class={`app-plate cat-${app.category}`}
             href={app.href}
             target={app.isExternal ? '_blank' : undefined}
-            rel={app.isExternal ? 'noreferrer' : undefined}
+            rel={app.isExternal ? 'noopener noreferrer' : undefined}
             data-name={app.name.toLowerCase()}
+            data-slug={app.slug.toLowerCase()}
+            data-description={app.description.toLowerCase()}
             data-stack={(app.stack || []).join(' ').toLowerCase()}
             data-category={app.category}
             data-featured={app.featured ? 'true' : 'false'}
           >
             <span class="swatch"></span>
             <div class="stamp">
-              <span class="pn">{app.indexNumber}</span>
+              <span class="pn">{app.indexNumber} · {app.category}</span>
               <span class={`st ${app.featured ? 'featured' : ''}`}>{app.featured ? 'Featured' : (app.isExternal ? 'External' : 'Active')}</span>
             </div>
-            <h4>{app.name.replace(/^RAMIE - /, 'RAMIE — ')}</h4>
+            <h4>{app.name.replace(/^RAMIE\s*[-—]\s*/, 'RAMIE — ')}</h4>
             <p>{app.description}</p>
             <div class="stack">
-              {(app.stack || []).slice(0, 3).map((tag) => <span>{tag}</span>)}
+              {(app.stack || []).map((tag) => <span>{tag}</span>)}
             </div>
           </a>
         ))}
+      </div>
+      <div id="apps-empty" hidden style="padding:48px 24px;border:2px solid var(--rule);border-top:0;background:var(--plate-bg);text-align:center;color:var(--ink-soft);font-family:var(--font-mono);font-size:12px">
+        No applications match the current filter or search query.
       </div>
     </section>
   </main>
@@ -121,6 +128,8 @@ const counts: Record<string, number> = {
       const filterButtons = document.querySelectorAll('#apps-filters button');
       const searchInput = document.getElementById('apps-search') as HTMLInputElement | null;
       const grid = document.getElementById('apps-grid');
+      const emptyState = document.getElementById('apps-empty');
+      const statusEl = document.getElementById('apps-status');
       if (!grid) return;
       const cards = Array.from(grid.querySelectorAll<HTMLElement>('.app-plate'));
 
@@ -128,20 +137,29 @@ const counts: Record<string, number> = {
       let activeSearch = '';
 
       const applyFilters = () => {
+        let visibleCount = 0;
         for (const card of cards) {
           const matchesFilter =
             activeFilter === 'all' ||
             (activeFilter === 'featured' ? card.dataset.featured === 'true' : card.dataset.category === activeFilter);
-          const haystack = `${card.dataset.name || ''} ${card.dataset.stack || ''}`;
+          const haystack = `${card.dataset.name || ''} ${card.dataset.slug || ''} ${card.dataset.category || ''} ${card.dataset.description || ''} ${card.dataset.stack || ''}`;
           const matchesSearch = !activeSearch || haystack.includes(activeSearch);
-          card.style.display = matchesFilter && matchesSearch ? '' : 'none';
+          const visible = matchesFilter && matchesSearch;
+          card.style.display = visible ? '' : 'none';
+          if (visible) visibleCount += 1;
         }
+        if (emptyState) emptyState.hidden = visibleCount > 0;
+        if (statusEl) statusEl.textContent = `${visibleCount} of ${cards.length} applications shown.`;
       };
 
       filterButtons.forEach((button) => {
         button.addEventListener('click', () => {
-          filterButtons.forEach((other) => other.classList.remove('active'));
+          filterButtons.forEach((other) => {
+            other.classList.remove('active');
+            other.setAttribute('aria-pressed', 'false');
+          });
           button.classList.add('active');
+          button.setAttribute('aria-pressed', 'true');
           activeFilter = (button as HTMLButtonElement).dataset.filter || 'all';
           applyFilters();
         });
