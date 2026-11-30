@@ -257,13 +257,21 @@ def test_rate_limiter_prunes_and_keys_legacy_clients_by_ip(monkeypatch):
     ipv6_zone = app.build_client_key("legacy-client", "session-c", ("fe80::1%eth0", 9000))
     assert ipv6_zone == "legacy-client:fe80::1"
     monkeypatch.setattr(app.config, "TRUSTED_PROXY_HOPS", 1)
-    proxied = app.build_client_key(
+    proxied_one_hop = app.build_client_key(
         "legacy-client",
         "session-d",
         ("10.0.0.1", 80),
-        {"X-Forwarded-For": "198.51.100.42, 10.0.0.1"},
+        {"X-Forwarded-For": "203.0.113.9, 198.51.100.42"},
     )
-    assert proxied == "legacy-client:198.51.100.42"
+    assert proxied_one_hop == "legacy-client:198.51.100.42"
+    monkeypatch.setattr(app.config, "TRUSTED_PROXY_HOPS", 2)
+    proxied_two_hops = app.build_client_key(
+        "legacy-client",
+        "session-e",
+        ("10.0.0.1", 80),
+        {"X-Forwarded-For": "203.0.113.9, 198.51.100.42, 10.0.0.2"},
+    )
+    assert proxied_two_hops == "legacy-client:198.51.100.42"
     limiter = app.RateLimiter(max_requests=2, window_seconds=10, max_keys=2, ttl_seconds=0)
     assert limiter.allow("k1")[0] is True
     assert limiter.allow("k2")[0] is True

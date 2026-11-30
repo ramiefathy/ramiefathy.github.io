@@ -194,6 +194,16 @@ def _normalize_client_ip(remote_address) -> str | None:
     return extract_client_ip(remote_address, None)
 
 
+def _is_websocket_closed(websocket) -> bool:
+    """Detect closed WebSocket connections without breaking open finite-iterator test doubles."""
+    if getattr(websocket, "closed", False):
+        return True
+    if getattr(websocket, "close_code", None) is not None:
+        return True
+    state = getattr(websocket, "state", None)
+    return getattr(state, "name", None) in {"CLOSING", "CLOSED"}
+
+
 def build_client_key(claims_sub: str | None, session_id: str | None = None, remote_address=None, request_headers=None):
     """
     Generate a normalized rate-limit bucket key without client-controlled bypasses.
@@ -935,7 +945,10 @@ async def handler(websocket):
             )
 
         if generation_tasks:
-            await asyncio.gather(*tuple(generation_tasks), return_exceptions=True)
+            if _is_websocket_closed(websocket):
+                await cancel_generations()
+            else:
+                await asyncio.gather(*tuple(generation_tasks), return_exceptions=True)
 
     except websockets.exceptions.ConnectionClosedOK:
         logger.info(f"Client disconnected: {websocket.remote_address}, Session ID: {session_id}")

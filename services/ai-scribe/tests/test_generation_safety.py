@@ -344,3 +344,42 @@ async def test_handler_invalidates_before_cancellation_can_return_a_result(monke
     assert "SYNTHETIC_STALE_ENCOUNTER" not in json.dumps(messages)
     session_id = next(message["sessionId"] for message in messages if message["type"] == "connection_ack")
     assert app.session_manager.get_session(session_id) is None
+
+
+@pytest.mark.asyncio
+async def test_disconnect_cancels_inflight_generation_without_blocking(monkeypatch):
+    started = asyncio.Event()
+    cancelled = []
+
+    async def slow_call(*args, **kwargs):
+        started.set()
+        try:
+            await asyncio.sleep(60)
+        except asyncio.CancelledError:
+            cancelled.append(True)
+            raise
+
+    monkeypatch.setattr(app, "gemini_service", NS(call_gemini_api=slow_call))
+
+    class ClosingSocket:
+        remote_address = ("127.0.0.1", 0)
+        close_code = None
+        request = NS(path="/", headers={
+            "Authorization": "Bearer " + app.issue_jwt("disconnect-cancel"),
+            "Origin": "http://localhost:8765",
+        })
+
+        async def send(self, text):
+            pass
+
+        async def close(self, **kwargs):
+            raise AssertionError("Unexpected close rejection")
+
+        async def __aiter__(self):
+            yield json.dumps({"type": "stop_finalize_recording", "data": {"transcript": "Synthetic consultation."}})
+            await asyncio.wait_for(started.wait(), timeout=2)
+            # Simulate clean WebSocket EOF after client disconnect.
+            self.close_code = 1000
+
+    await asyncio.wait_for(app.handler(ClosingSocket()), timeout=1.0)
+    assert cancelled == [True]
