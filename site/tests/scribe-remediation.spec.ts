@@ -285,4 +285,44 @@ test.describe('RAMIE Scribe remediation regressions', () => {
     expect(inlineScripts).toBe(0);
     expect(errors).toEqual([]);
   });
+
+  test('preserves late speech results >1s after Stop via clock and ignores stale lower noteSeq', async ({ page }) => {
+    await installScribeMocks(page);
+    await page.clock.install();
+    await enterTranscriptionMode(page);
+
+    await page.click('#startBtn');
+    await page.evaluate(() => {
+      (window as any).__recognitions.at(-1).emitResult('Initial erythematous plaque on', true);
+    });
+    await page.click('#stopBtn');
+
+    // Advance clock ~1s (well beyond 300ms): late final utterance before 3s timeout / onend must survive.
+    await page.clock.runFor(1000);
+    await page.evaluate(() => {
+      const rec = (window as any).__recognitions.at(-1);
+      rec.emitResult('dorsal hands with fine scale for six months.', true);
+      rec.emitEnd();
+    });
+
+    await expect(page.locator('#transcriptionOutput')).toContainText(
+      'Initial erythematous plaque on dorsal hands with fine scale for six months.'
+    );
+    const finalizeMessages = await page.evaluate(() =>
+      (window as any).__sent.filter((m: any) => m.type === 'stop_finalize_recording')
+    );
+    expect(finalizeMessages.length).toBe(1);
+    expect(finalizeMessages[0].data.transcript).toContain('fine scale for six months.');
+
+    // Newer noteSeq=2 cannot be overwritten by stale noteSeq=1 arrival.
+    await page.evaluate(() => {
+      const sock = (window as any).__sockets.at(-1);
+      sock.emit({ type: 'initial_generation_complete', noteSeq: 2, draftNote: 'NEWER_NOTE_V2', aiAnalysis: 'NEWER_DDX_V2' });
+      sock.emit({ type: 'initial_generation_complete', noteSeq: 1, draftNote: 'STALE_NOTE_V1', aiAnalysis: 'STALE_DDX_V1' });
+      sock.emit({ type: 'note_updated', noteSeq: 1, draftNote: 'STALE_REFINEMENT_V1' });
+    });
+    await expect(page.locator('#soapNoteOutput')).toContainText('NEWER_NOTE_V2');
+    await expect(page.locator('#soapNoteOutput')).not.toContainText('STALE_');
+    await expect(page.locator('#differentialOutput')).toContainText('NEWER_DDX_V2');
+  });
 });

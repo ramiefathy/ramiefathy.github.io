@@ -1657,6 +1657,8 @@ function PerformanceTab({ data, selectedModels }) {
     return { axis, rows };
   }, [data.modelArmTradeoffs, data.modelSummary, selectedModels, tradeoffArm, tradeoffAxis]);
 
+  const formatAxisPercent = (tick, decimals = 2) => `${(tick * 100).toFixed(Math.max(0, decimals - 2))}%`;
+
   const tradeoffFigures = useMemo(
     () => [
       {
@@ -1670,7 +1672,7 @@ function PerformanceTab({ data, selectedModels }) {
               xLabel="Cost per trial (¢)"
               yLabel="Accuracy"
               xFormatter={(tick, decimals = 1) => `${tick.toFixed(decimals)}¢`}
-              yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+              yFormatter={formatAxisPercent}
               xTooltipLabel="Cost"
               yTooltipLabel="Accuracy"
               xTooltipFormatter={(value) => `${value.toFixed(2)}¢/trial`}
@@ -1697,7 +1699,7 @@ function PerformanceTab({ data, selectedModels }) {
             xLabel="Mean latency (s)"
             yLabel="Accuracy"
             xFormatter={(tick, decimals = 1) => `${tick.toFixed(decimals)}s`}
-            yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+            yFormatter={formatAxisPercent}
             xTooltipLabel="Latency"
             yTooltipLabel="Accuracy"
             xTooltipFormatter={(value) => `${value.toFixed(2)}s`}
@@ -1715,7 +1717,7 @@ function PerformanceTab({ data, selectedModels }) {
             xLabel="Mean tokens"
             yLabel="Accuracy"
             xFormatter={(tick) => String(Math.round(tick))}
-            yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+            yFormatter={formatAxisPercent}
             xTooltipLabel="Tokens"
             yTooltipLabel="Accuracy"
             xTooltipFormatter={(value) => `${Math.round(value)} tokens`}
@@ -1755,7 +1757,7 @@ function PerformanceTab({ data, selectedModels }) {
               xLabel={armTradeoffPoints.axis.label}
               yLabel="Accuracy"
               xFormatter={(tick, decimals = 1) => (tradeoffAxis === 'tokens' ? String(Math.round(tick)) : tick.toFixed(decimals))}
-              yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+              yFormatter={formatAxisPercent}
               xTooltipLabel={armTradeoffPoints.axis.tooltip}
               yTooltipLabel="Accuracy"
               xTooltipFormatter={(value) => armTradeoffPoints.axis.formatter(value)}
@@ -1774,8 +1776,8 @@ function PerformanceTab({ data, selectedModels }) {
               points={clinicalPoints}
               xLabel="Sensitivity"
               yLabel="Specificity"
-              xFormatter={(tick) => `${Math.round(tick * 100)}%`}
-              yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+              xFormatter={formatAxisPercent}
+              yFormatter={formatAxisPercent}
               xTooltipLabel="Sensitivity"
               yTooltipLabel="Specificity"
               xTooltipFormatter={(value) => formatPercent(value, 1)}

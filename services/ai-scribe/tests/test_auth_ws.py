@@ -272,6 +272,13 @@ def test_rate_limiter_prunes_and_keys_legacy_clients_by_ip(monkeypatch):
         {"X-Forwarded-For": "203.0.113.9, 198.51.100.42, 10.0.0.2"},
     )
     assert proxied_two_hops == "legacy-client:198.51.100.42"
+    short_chain = app.build_client_key(
+        "legacy-client",
+        "session-f",
+        ("192.0.2.88", 80),
+        {"X-Forwarded-For": "203.0.113.9"},
+    )
+    assert short_chain == "legacy-client:192.0.2.88"
     limiter = app.RateLimiter(max_requests=2, window_seconds=10, max_keys=2, ttl_seconds=0)
     assert limiter.allow("k1")[0] is True
     assert limiter.allow("k2")[0] is True

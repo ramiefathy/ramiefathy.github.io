@@ -383,3 +383,51 @@ async def test_disconnect_cancels_inflight_generation_without_blocking(monkeypat
 
     await asyncio.wait_for(app.handler(ClosingSocket()), timeout=1.0)
     assert cancelled == [True]
+
+
+@pytest.mark.asyncio
+async def test_stale_note_generation_cannot_overwrite_newer_note(monkeypatch):
+    first_release = asyncio.Event()
+    first_started = asyncio.Event()
+    messages = []
+
+    sep = "AI_ANALYSIS_SEPARATOR_V2"
+
+    async def sequenced_call(prompt, model_name=None, **kwargs):
+        if "Erythematous plaque" in prompt:
+            return "NEW_IMAGE_NOTE" + sep + "NEW_IMAGE_ANALYSIS"
+        first_started.set()
+        try:
+            await asyncio.wait_for(first_release.wait(), timeout=2)
+        except asyncio.CancelledError:
+            # Simulate a provider wrapper returning stale output during cancellation.
+            pass
+        return "OLD_STALE_NOTE" + sep + "OLD_STALE_ANALYSIS"
+
+    from gemini_service import GeminiService
+    parser = GeminiService.parse_initial_generation.__get__(object(), GeminiService)
+    monkeypatch.setattr(app, "gemini_service", NS(call_gemini_api=sequenced_call, parse_initial_generation=parser))
+
+    class RaceSocket:
+        remote_address = ("127.0.0.1", 0)
+        request = NS(path="/", headers={
+            "Authorization": "Bearer " + app.issue_jwt("note-seq-race"),
+            "Origin": "http://localhost:8765",
+        })
+
+        async def send(self, text):
+            messages.append(json.loads(text))
+
+        async def close(self, **kwargs):
+            raise AssertionError("Unexpected close rejection")
+
+        async def __aiter__(self):
+            yield json.dumps({"type": "stop_finalize_recording", "data": {"transcript": "Initial consultation."}})
+            await asyncio.wait_for(first_started.wait(), timeout=2)
+            yield json.dumps({"type": "integrate_image_description", "data": {"description": "Erythematous plaque."}})
+            first_release.set()
+
+    await asyncio.wait_for(app.handler(RaceSocket()), timeout=5)
+    notes = [m.get("draftNote") for m in messages if m.get("type") == "initial_generation_complete"]
+    assert notes == ["NEW_IMAGE_NOTE"]
+    assert "OLD_STALE_NOTE" not in json.dumps(messages)

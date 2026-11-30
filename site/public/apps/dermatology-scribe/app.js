@@ -81,6 +81,7 @@
 	        let fullTranscript = '';
 	        let currentDraftNote = '';
 	        let currentAiAnalysis = '';
+	        let latestNoteSeq = 0;
 	        let pendingSaveRequest = null;
 	        let currentManagementPlan = '';
 
@@ -431,6 +432,10 @@
                     break;
 
 		                case 'initial_generation_complete':
+		                    if (typeof message.noteSeq === 'number') {
+		                        if (message.noteSeq < latestNoteSeq) break;
+		                        latestNoteSeq = message.noteSeq;
+		                    }
 		                    currentDraftNote = message.draftNote || '';
 		                    currentAiAnalysis = message.aiAnalysis || '';
 		                    displayDifferentialDiagnosis(currentAiAnalysis);
@@ -448,6 +453,10 @@
                     // Handle streaming text chunks
                     isStreaming = true;
                     const streamType = message.streamType || 'note';
+                    if (streamType === 'note' && typeof message.noteSeq === 'number') {
+                        if (message.noteSeq < latestNoteSeq) break;
+                        latestNoteSeq = message.noteSeq;
+                    }
                     if (!Object.prototype.hasOwnProperty.call(streamBuffers, streamType) || typeof message.text !== 'string') break;
                     streamBuffers[streamType] += message.text;
 
@@ -466,6 +475,13 @@
 	                    const completeType = message.streamType || 'note';
 
 		                    if (completeType === 'note') {
+	                        if (typeof message.noteSeq === 'number') {
+	                            if (message.noteSeq < latestNoteSeq) {
+	                                streamBuffers.note = '';
+	                                break;
+	                            }
+	                            latestNoteSeq = message.noteSeq;
+	                        }
 	                        if (
 	                            typeof message.noteText === 'string' && message.noteText.trim() &&
 	                            typeof message.analysisText === 'string' && message.analysisText.trim()
@@ -496,6 +512,10 @@
                     break;
 
 		                case 'note_updated':
+		                    if (typeof message.noteSeq === 'number') {
+		                        if (message.noteSeq < latestNoteSeq) break;
+		                        latestNoteSeq = message.noteSeq;
+		                    }
 		                    currentDraftNote = message.draftNote || '';
 		                    displaySOAPNote(currentDraftNote);
 		                    markAutosaveDirty();
@@ -968,6 +988,7 @@ Atopic dermatitis, [mild/moderate/severe]
 		            fullTranscript = '';
 		            currentDraftNote = '';
 		            currentAiAnalysis = '';
+		            latestNoteSeq = 0;
 		            currentManagementPlan = '';
 		            chatHistory = [];
 		            pendingSaveRequest = null;
@@ -1210,6 +1231,10 @@ Atopic dermatitis, [mild/moderate/severe]
 
 	            recognition.onerror = (event) => {
 	                if (token !== activeRecognitionToken) return;
+	                if (pendingUserStopToken === token) {
+	                    finalizeUserStop(token);
+	                    return;
+	                }
 	                const errCode = event?.error || 'unknown';
 	                const messageMap = {
 	                    'not-allowed': 'Microphone access denied. Enable microphone permissions to dictate.',
@@ -1264,13 +1289,13 @@ Atopic dermatitis, [mild/moderate/severe]
 	                return;
 	            }
 
-	            // Wait briefly for browser final onresult/onend before finalizing, without hanging mocks.
+	            // Wait up to 3s for late browser final results/onend before fallback finalization.
 	            clearPendingStopTimer();
 	            pendingStopTimer = setTimeout(() => {
 	                if (token === activeRecognitionToken && pendingUserStopToken === token) {
 	                    finalizeUserStop(token);
 	                }
-	            }, 300);
+	            }, 3000);
 	        }
 
 	        function performClearTranscript() {

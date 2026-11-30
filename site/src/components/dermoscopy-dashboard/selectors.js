@@ -21,8 +21,7 @@ export function computeNiceTicks(min, max, targetCount = 5) {
   let niceFactor = 1;
   if (residual >= 7.5) niceFactor = 10;
   else if (residual >= 3.5) niceFactor = 5;
-  else if (residual >= 1.75) niceFactor = 2;
-  else if (residual >= 1.25) niceFactor = 1.5;
+  else if (residual >= 1.5) niceFactor = 2;
 
   const step = niceFactor * magnitude;
   const start = Math.ceil((min - step * 1e-9) / step) * step;
@@ -37,10 +36,10 @@ export function computeNiceTicks(min, max, targetCount = 5) {
     return {
       ticks: [Number(min.toPrecision(4)), Number(max.toPrecision(4))],
       step: span,
-      decimals: span < 1 ? 2 : span < 10 ? 1 : 0
+      decimals: span >= 1 ? 0 : Math.min(4, Math.max(1, -Math.floor(Math.log10(span) + 1e-9) + 1))
     };
   }
-  const decimals = step < 0.1 ? 2 : (step < 1 || niceFactor === 1.5 || niceFactor === 2.5) ? 1 : 0;
+  const decimals = step >= 1 ? 0 : Math.min(4, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
   return { ticks, step, decimals };
 }
 

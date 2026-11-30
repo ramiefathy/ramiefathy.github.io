@@ -234,6 +234,22 @@ describe('dashboard selectors & statistical reconciliation regressions', () => {
     const narrowLabels = narrowSpan.ticks.map((t) => t.toFixed(narrowSpan.decimals));
     expect(narrowSpan.ticks.length).toBeGreaterThanOrEqual(3);
     expect(new Set(narrowLabels).size).toBe(narrowLabels.length);
+
+    // Ensure [0.40, 1.00] and [0.70, 0.76] (and [0.70, 0.72]) use exact 1/2/5/10 steps and precision.
+    for (const [lo, hi] of [
+      [0.4, 1.0],
+      [0.7, 0.76],
+      [0.7, 0.72]
+    ]) {
+      const res = computeNiceTicks(lo, hi, 5);
+      for (const t of res.ticks) {
+        expect(Number(t.toFixed(res.decimals))).toBeCloseTo(t, 9);
+        const pctDecimals = Math.max(0, res.decimals - 2);
+        expect(Number(((t * 100).toFixed(pctDecimals)))).toBeCloseTo(t * 100, 6);
+      }
+      const resLabels = res.ticks.map((t) => t.toFixed(res.decimals));
+      expect(new Set(resLabels).size).toBe(resLabels.length);
+    }
   });
 
   it('reconciles dynamic AK-rule counts, subset non-diagnostic rates, and diagnosis-filtered leaderboard ranking', () => {

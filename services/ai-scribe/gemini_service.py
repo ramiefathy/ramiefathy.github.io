@@ -132,6 +132,8 @@ class GeminiService:
             model = self._model_name(model_name)
             contents = self._content(prompt_text, image_base64, image_mime_type)
             timeout_seconds = getattr(config, "GEMINI_TIMEOUT_SECONDS", 60.0)
+            loop = asyncio.get_running_loop()
+            deadline = loop.time() + timeout_seconds
             has_text = False
             stopped = False
             with genai.Client(api_key=self._api_key) as owner:
@@ -142,8 +144,11 @@ class GeminiService:
                     )
                     iterator = response.__aiter__()
                     while True:
+                        remaining = deadline - loop.time()
+                        if remaining <= 0:
+                            raise asyncio.TimeoutError()
                         try:
-                            chunk = await asyncio.wait_for(iterator.__anext__(), timeout=timeout_seconds)
+                            chunk = await asyncio.wait_for(iterator.__anext__(), timeout=remaining)
                         except StopAsyncIteration:
                             break
                         if stopped and _is_trailing_metadata_chunk(chunk):

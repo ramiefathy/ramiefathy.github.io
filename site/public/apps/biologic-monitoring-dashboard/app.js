@@ -56,7 +56,7 @@ const riskBadgeDescriptions = {
   infection:
     'Elevated serious infection risk – ensure screening, vaccination, and patient counseling on early symptom reporting.',
   thrombosis:
-    'Thrombosis risk – assess thrombotic risk factors, hydration and infusion rate per the product label before each course.',
+    'Thrombosis risk – assess venous and arterial thromboembolic risk factors and monitor per the product label.',
   renal:
     'Renal dysfunction / acute renal failure risk – check renal function, ensure hydration and use the minimum practicable infusion rate.',
   psychiatric:

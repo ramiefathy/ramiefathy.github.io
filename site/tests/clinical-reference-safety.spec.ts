@@ -256,6 +256,18 @@ test('acitretin has no REMS badge, unreviewed entries show review-status badge, 
   await mtxCard.locator('.compare-btn').click();
   await expect(page.locator('#comparison-view')).toContainText('<50 mL/min');
   await expect(page.locator('#comparison-view')).toContainText('Contraindications / precautions');
+
+  // Oral thrombosis badges must never display IVIG hydration/infusion text.
+  for (const oralName of ['Upadacitinib', 'Thalidomide']) {
+    await page.fill('#search-input', oralName);
+    const badge = page.locator(cards, { hasText: oralName }).first().locator('.risk-badge', { hasText: 'Thrombosis risk' });
+    await expect(badge).toBeVisible();
+    await expect(badge).not.toHaveAttribute('data-tooltip', /infusion/i);
+    await expect(badge).not.toHaveAttribute('aria-label', /infusion/i);
+  }
+  await page.fill('#search-input', 'IVIG');
+  const ivigBadge = page.locator(cards, { hasText: 'IVIG' }).first().locator('.risk-badge', { hasText: 'Thrombosis risk' });
+  await expect(ivigBadge).toHaveAttribute('data-tooltip', /infusion/i);
 });
 
 test.describe('Biologic monitoring XSS escaping and keyboard/export regressions', () => {

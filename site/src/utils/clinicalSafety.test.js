@@ -50,10 +50,15 @@ describe('clinical reference contract (not clinical validation)', () => {
     expect(entry('acitretin').references.some((ref) => ref.url === 'https://doi.org/10.1016/j.jaad.2020.02.044')).toBe(true);
     for (const jakId of ['upadacitinib', 'abrocitinib', 'baricitinib', 'ritlecitinib']) {
       expect(entry(jakId).warningFlags).toContain('thrombosis');
+      expect(entry(jakId).warningFlagNotes?.thrombosis).toBeTruthy();
+      expect(entry(jakId).warningFlagNotes?.thrombosis).not.toMatch(/infusion/i);
     }
     expect(entry('thalidomide').warningFlags).toEqual(
       expect.arrayContaining(['boxed-warning', 'teratogenic', 'rems', 'thrombosis'])
     );
+    expect(entry('thalidomide').warningFlagNotes?.thrombosis).toBeTruthy();
+    expect(entry('thalidomide').warningFlagNotes?.thrombosis).not.toMatch(/infusion/i);
+    expect(entry('ivig').warningFlagNotes?.thrombosis).toMatch(/infusion/i);
     expect(reviewSummary(entry('acitretin'), data.dataVersion)).toContain('has not received a complete current-label validation');
     expect(reviewSummary(entry('il17-inhibitors'), data.dataVersion)).toContain('not a complete monograph validation');
     const unreviewedIds = data.monitoringEntries.filter((item) => item.safetyReview === undefined).map((item) => item.id).sort();

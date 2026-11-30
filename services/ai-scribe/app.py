@@ -123,6 +123,7 @@ LEGACY_SUBJECT = "legacy-client"
 MAX_SYNC_TRANSCRIPT_CHARS = 100_000
 MAX_SYNC_FIELD_CHARS = 50_000
 MAX_SYNC_HISTORY_ITEM_CHARS = 4_000
+MAX_DISCUSSION_TEXT_CHARS = 8_000
 
 
 def issue_jwt(subject: str) -> str:
@@ -178,8 +179,8 @@ def extract_client_ip(remote_address, request_headers=None) -> str | None:
         xff = request_headers.get("X-Forwarded-For") or request_headers.get("x-forwarded-for")
         if isinstance(xff, str) and xff.strip():
             chain = [part.strip() for part in xff.split(",") if part.strip()]
-            if chain:
-                idx = max(0, len(chain) - trusted_hops)
+            if chain and len(chain) >= trusted_hops:
+                idx = len(chain) - trusted_hops
                 parsed = _normalize_ip_token(chain[idx])
                 if parsed:
                     return parsed
@@ -288,6 +289,7 @@ async def handler(websocket):
     connection_counted = False
     suggestion_tasks = set()
     generation_tasks = set()
+    note_generation_tasks = set()
 
     async def cancel_tasks(task_set):
         tasks = tuple(task_set)
@@ -300,12 +302,25 @@ async def handler(websocket):
     async def cancel_suggestions():
         await cancel_tasks(suggestion_tasks)
 
+    def cancel_note_generations_nonblocking():
+        for task in tuple(note_generation_tasks):
+            task.cancel()
+
     async def cancel_generations():
         await cancel_tasks(generation_tasks)
+        note_generation_tasks.clear()
 
     def spawn_generation_task(coro):
         task = asyncio.create_task(coro)
         generation_tasks.add(task)
+        task.add_done_callback(generation_tasks.discard)
+        return task
+
+    def spawn_note_generation_task(coro):
+        task = asyncio.create_task(coro)
+        note_generation_tasks.add(task)
+        generation_tasks.add(task)
+        task.add_done_callback(note_generation_tasks.discard)
         task.add_done_callback(generation_tasks.discard)
         return task
 
@@ -483,17 +498,22 @@ async def handler(websocket):
                     await websocket.send(json.dumps({"type": "error", "message": "Invalid transcript segment."}))
                     continue
 
+                segment = segment[:MAX_SYNC_FIELD_CHARS]
                 is_discussion = bool(data.get("is_discussion", data.get("isDiscussion", False)))
                 if is_discussion:
                     # Do not pollute the encounter transcript with "discussion" microphone input.
-                    if isinstance(segment, str) and segment.strip():
-                        session.add_discussion_entry("physician", segment.strip())
+                    if segment.strip():
+                        session.add_discussion_entry("physician", segment.strip()[:MAX_SYNC_HISTORY_ITEM_CHARS])
                     continue
 
                 session.add_transcript_segment(segment, is_final)
                 current_word_count = len(session.full_transcript.split())
                 suggestion_trigger_threshold = 20
                 if is_final and current_word_count > session.last_suggestion_word_count + suggestion_trigger_threshold:
+                    ai_allowed, _ = ai_rate_limiter.allow(client_key)
+                    if not ai_allowed:
+                        logger.debug("Skipping realtime suggestions due to AI rate limit for %s", client_key)
+                        continue
                     session.last_suggestion_word_count = current_word_count
                     session.generation += 1  # Invalidate superseded suggestion context before awaiting.
                     await cancel_suggestions()
@@ -518,18 +538,26 @@ async def handler(websocket):
 
                 prompt = INITIAL_GENERATION_PROMPT_TEMPLATE(session.full_transcript)
                 model_pref = resolve_model_override(data.get("modelName"))
+                session.note_seq += 1
+                cancel_note_generations_nonblocking()
                 generation = session.generation
+                note_seq = session.note_seq
 
-                async def _run_finalize(gen=generation, prompt_arg=prompt, model_arg=model_pref):
+                async def _run_finalize(gen=generation, nseq=note_seq, prompt_arg=prompt, model_arg=model_pref):
                     try:
                         response_text = await service.call_gemini_api(prompt_arg, model_name=model_arg)
-                        if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
+                        if (
+                            session_manager.get_session(current_session_id_to_use) is not session
+                            or session.generation != gen
+                            or session.note_seq != nseq
+                        ):
                             return
                         note_text, analysis_text = service.parse_initial_generation(response_text)
                         session.update_draft_note(note_text)
                         session.update_ai_analysis(analysis_text)
                         await websocket.send(json.dumps({
                             "type": "initial_generation_complete",
+                            "noteSeq": nseq,
                             "draftNote": note_text,
                             "aiAnalysis": analysis_text
                         }))
@@ -538,7 +566,11 @@ async def handler(websocket):
                     except websockets.exceptions.ConnectionClosed:
                         return
                     except Exception as e:
-                        if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
+                        if (
+                            session_manager.get_session(current_session_id_to_use) is not session
+                            or session.generation != gen
+                            or session.note_seq != nseq
+                        ):
                             return
                         logger.error("Request failed (%s)", type(e).__name__)
                         try:
@@ -546,7 +578,7 @@ async def handler(websocket):
                         except websockets.exceptions.ConnectionClosed:
                             return
 
-                spawn_generation_task(_run_finalize())
+                spawn_note_generation_task(_run_finalize())
 
             elif message_type == "sync_session_state":
                 # Restore encounter state after a transparent reconnect / JWT renewal if the
@@ -618,14 +650,18 @@ async def handler(websocket):
 
                 if stream_type == "note":
                     prompt = INITIAL_GENERATION_PROMPT_TEMPLATE(session.full_transcript)
+                    session.note_seq += 1
+                    cancel_note_generations_nonblocking()
+                    note_seq = session.note_seq
                 else:
-                    physician_input = data.get("text", "")
+                    raw_input = data.get("text", "")
+                    physician_input = raw_input.strip()[:MAX_DISCUSSION_TEXT_CHARS] if isinstance(raw_input, str) else ""
                     discussion_history_text = "\n".join(
                         f"{entry.get('speaker', 'unknown')}: {entry.get('text', '')}"
                         for entry in session.discussion_history[-20:]
                     )
-                    if isinstance(physician_input, str) and physician_input.strip():
-                        session.add_discussion_entry("physician", physician_input.strip())
+                    if physician_input:
+                        session.add_discussion_entry("physician", physician_input[:MAX_SYNC_HISTORY_ITEM_CHARS])
                     prompt = CONVERSATIONAL_CASE_DISCUSSION_PROMPT_TEMPLATE(
                         session.full_transcript,
                         session.current_draft_note,
@@ -633,23 +669,29 @@ async def handler(websocket):
                         physician_input,
                         discussion_history_text
                     )
+                    note_seq = None
 
                 generation = session.generation
 
-                async def _run_stream(gen=generation, stype=stream_type, prompt_arg=prompt, model_arg=model_name_pref):
+                async def _run_stream(gen=generation, nseq=note_seq, stype=stream_type, prompt_arg=prompt, model_arg=model_name_pref):
                     try:
                         full_response = ""
                         async for chunk_text, is_done in service.stream_gemini_api(prompt_arg, model_name=model_arg):
                             if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
                                 return
+                            if stype == "note" and session.note_seq != nseq:
+                                return
                             if chunk_text:
                                 full_response += chunk_text
-                                await websocket.send(json.dumps({
+                                chunk_payload = {
                                     "type": "stream_chunk",
                                     "text": chunk_text,
                                     "done": bool(is_done),
                                     "streamType": stype
-                                }))
+                                }
+                                if nseq is not None:
+                                    chunk_payload["noteSeq"] = nseq
+                                await websocket.send(json.dumps(chunk_payload))
 
                             if is_done:
                                 complete_payload = {
@@ -657,6 +699,8 @@ async def handler(websocket):
                                     "fullText": full_response,
                                     "streamType": stype
                                 }
+                                if nseq is not None:
+                                    complete_payload["noteSeq"] = nseq
 
                                 if stype == "note":
                                     note_text, analysis_text = service.parse_initial_generation(full_response)
@@ -676,13 +720,18 @@ async def handler(websocket):
                     except Exception as e:
                         if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
                             return
+                        if stype == "note" and session.note_seq != nseq:
+                            return
                         logger.error("Request failed (%s)", type(e).__name__)
                         try:
                             await websocket.send(json.dumps({"type": "error", "area": "stream", "streamType": stype, "message": "Generation failed; provisional output was not saved. Please retry."}))
                         except websockets.exceptions.ConnectionClosed:
                             return
 
-                spawn_generation_task(_run_stream())
+                if stream_type == "note":
+                    spawn_note_generation_task(_run_stream())
+                else:
+                    spawn_generation_task(_run_stream())
 
             elif message_type == "analyze_image":
                 image_base64 = data.get("imageBase64")
@@ -733,7 +782,8 @@ async def handler(websocket):
                 spawn_generation_task(_run_image())
 
             elif message_type == "integrate_image_description":
-                description = data.get("description", "")
+                raw_description = data.get("description", "")
+                description = raw_description.strip()[:MAX_SYNC_FIELD_CHARS] if isinstance(raw_description, str) else ""
                 if description:
                     session.add_image_description_to_transcript(description)
                     logger.info(f"Image description integrated for session {current_session_id_to_use}. Triggering regeneration.")
@@ -744,18 +794,26 @@ async def handler(websocket):
 
                     prompt = INITIAL_GENERATION_PROMPT_TEMPLATE(session.full_transcript)
                     model_pref = resolve_model_override(data.get("modelName"))
+                    session.note_seq += 1
+                    cancel_note_generations_nonblocking()
                     generation = session.generation
+                    note_seq = session.note_seq
 
-                    async def _run_integrate(gen=generation, prompt_arg=prompt, model_arg=model_pref):
+                    async def _run_integrate(gen=generation, nseq=note_seq, prompt_arg=prompt, model_arg=model_pref):
                         try:
                             response_text = await service.call_gemini_api(prompt_arg, model_name=model_arg)
-                            if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
+                            if (
+                                session_manager.get_session(current_session_id_to_use) is not session
+                                or session.generation != gen
+                                or session.note_seq != nseq
+                            ):
                                 return
                             note_text, analysis_text = service.parse_initial_generation(response_text)
                             session.update_draft_note(note_text)
                             session.update_ai_analysis(analysis_text)
                             await websocket.send(json.dumps({
-                                "type": "initial_generation_complete", 
+                                "type": "initial_generation_complete",
+                                "noteSeq": nseq,
                                 "draftNote": note_text,
                                 "aiAnalysis": analysis_text,
                                 "message": "Note and analysis updated with image findings."
@@ -765,7 +823,11 @@ async def handler(websocket):
                         except websockets.exceptions.ConnectionClosed:
                             return
                         except Exception as e:
-                            if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
+                            if (
+                                session_manager.get_session(current_session_id_to_use) is not session
+                                or session.generation != gen
+                                or session.note_seq != nseq
+                            ):
                                 return
                             logger.error("Request failed (%s)", type(e).__name__)
                             try:
@@ -773,10 +835,11 @@ async def handler(websocket):
                             except websockets.exceptions.ConnectionClosed:
                                 return
 
-                    spawn_generation_task(_run_integrate())
+                    spawn_note_generation_task(_run_integrate())
 
             elif message_type == "discussion_input":
-                physician_input = data.get("text", "")
+                raw_input = data.get("text", "")
+                physician_input = raw_input.strip()[:MAX_DISCUSSION_TEXT_CHARS] if isinstance(raw_input, str) else ""
                 model_name_pref = resolve_model_override(data.get("modelName"))
                 transcript_override = data.get("transcript")
                 intent = data.get("intent")
@@ -790,8 +853,8 @@ async def handler(websocket):
                     for entry in session.discussion_history[-20:]
                 )
 
-                if isinstance(physician_input, str) and physician_input.strip():
-                    session.add_discussion_entry("physician", physician_input.strip())
+                if physician_input:
+                    session.add_discussion_entry("physician", physician_input[:MAX_SYNC_HISTORY_ITEM_CHARS])
 
                 await websocket.send(json.dumps({"type": "status", "message": "AI is processing your input..."}))
 
@@ -807,9 +870,11 @@ async def handler(websocket):
                     discussion_history_text
                 )
                 generation = session.generation
+                note_seq_at_start = session.note_seq
 
                 async def _run_discussion(
                     gen=generation,
+                    nseq_start=note_seq_at_start,
                     prompt_arg=conv_prompt,
                     model_arg=model_name_pref,
                     p_input=physician_input,
@@ -866,6 +931,15 @@ async def handler(websocket):
                         )
                         should_update_note_only = any(k in lower_ai_response for k in note_update_keywords_in_ai_response) and not should_regenerate_all
 
+                        if should_regenerate_all or should_update_note_only:
+                            # If a newer explicit note operation (e.g. image integration) superseded this
+                            # discussion turn while it was waiting on Gemini, do not overwrite the newer note.
+                            if session.note_seq != nseq_start:
+                                return
+                            session.note_seq += 1
+                            cancel_note_generations_nonblocking()
+                            active_note_seq = session.note_seq
+
                         if should_regenerate_all:
                             logger.info(f"Discussion triggered full regeneration for session {current_session_id_to_use}")
                             session.add_transcript_segment(
@@ -874,13 +948,18 @@ async def handler(websocket):
                             )
                             regen_prompt = INITIAL_GENERATION_PROMPT_TEMPLATE(session.full_transcript)
                             regen_response_text = await service.call_gemini_api(regen_prompt, model_name=model_arg)
-                            if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
+                            if (
+                                session_manager.get_session(current_session_id_to_use) is not session
+                                or session.generation != gen
+                                or session.note_seq != active_note_seq
+                            ):
                                 return
                             new_note, new_analysis = service.parse_initial_generation(regen_response_text)
                             session.update_draft_note(new_note)
                             session.update_ai_analysis(new_analysis)
                             await websocket.send(json.dumps({
                                 "type": "initial_generation_complete",
+                                "noteSeq": active_note_seq,
                                 "draftNote": new_note,
                                 "aiAnalysis": new_analysis,
                                 "updateSource": "discussion_input_regen_all"
@@ -889,11 +968,16 @@ async def handler(websocket):
                             logger.info(f"Discussion triggered note refinement for session {current_session_id_to_use}")
                             ref_prompt = NOTE_REFINEMENT_PROMPT_TEMPLATE(session.full_transcript, session.current_draft_note, p_input)
                             refined_note = await service.call_gemini_api(ref_prompt, model_name=model_arg)
-                            if session_manager.get_session(current_session_id_to_use) is not session or session.generation != gen:
+                            if (
+                                session_manager.get_session(current_session_id_to_use) is not session
+                                or session.generation != gen
+                                or session.note_seq != active_note_seq
+                            ):
                                 return
                             session.update_draft_note(refined_note)
                             await websocket.send(json.dumps({
                                 "type": "note_updated",
+                                "noteSeq": active_note_seq,
                                 "draftNote": refined_note
                             }))
                     except asyncio.CancelledError:
