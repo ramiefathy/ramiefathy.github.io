@@ -50,4 +50,22 @@ describe('LifecycleDiagram', () => {
     expect(svg.querySelectorAll('[data-lifecycle-edge]').length).toBe(2);
     expect(svg.textContent).not.toContain('\u2192');
   });
+
+  it('MIND-02/06: supports keyboard activation and handles single-phase diagrams without zero-length arcs', () => {
+    const handler = vi.fn();
+    const singlePhase: Diagram = {
+      id: 'd-single',
+      topic: 't',
+      title: 'Single',
+      type: 'lifecycle',
+      data: { phases: [{ id: 'a', name: 'Only Phase', duration: '1w' }] },
+    };
+    const { container } = render(<LifecycleDiagram diagram={singlePhase} onSelect={handler} />);
+    expect(container.querySelectorAll('[data-lifecycle-edge]').length).toBe(0);
+    const phaseNode = container.querySelector('.diagram-node-interactive')!;
+    expect(phaseNode).toHaveAttribute('role', 'button');
+    expect(phaseNode).toHaveAttribute('tabindex', '0');
+    fireEvent.keyDown(phaseNode, { key: 'Enter' });
+    expect(handler).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+  });
 });

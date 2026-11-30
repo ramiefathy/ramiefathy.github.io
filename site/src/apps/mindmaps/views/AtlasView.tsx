@@ -88,6 +88,22 @@ function buildRenderableTree(node: MindMapNode, collapsed: Set<string>): Rendera
   };
 }
 
+function matchesSynonymToken(text: string, token: string): boolean {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+}
+
+function escapeCssAttr(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+    return CSS.escape(value);
+  }
+  return value.replace(/["\\]/g, '\\$&');
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function flattenNode(
   node: MindMapNode,
   tabId: string,
@@ -99,7 +115,7 @@ function flattenNode(
   const tags = node.tags ?? [];
   const synonyms = Object.entries(SYNONYMS)
     .filter(([token]) =>
-      token.toLowerCase() === node.name.toLowerCase() || path.some((part) => part.toLowerCase().includes(token))
+      matchesSynonymToken(node.name, token) || path.some((part) => matchesSynonymToken(part, token))
     )
     .flatMap(([, values]) => values);
   acc.push({
@@ -159,6 +175,9 @@ async function exportSvgAsImage(svg: SVGSVGElement, type: 'png' | 'pdf') {
     }
   } catch (error) {
     console.error('Failed to export mind map', error);
+    if (typeof window !== 'undefined') {
+      window.alert('Could not export the mind map image. Please try again.');
+    }
   }
 }
 
@@ -296,21 +315,28 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
   // Load persisted state after mount
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const persisted = safeLoad<PersistedState | null>(storageKey, null);
-    if (persisted) {
+    const persisted = safeLoad<unknown>(storageKey, null);
+    if (isPlainRecord(persisted)) {
       // F2: guard against stale-but-truthy persisted tab ids (e.g. renamed/removed tab).
       // Falling back on `||` only handles empty-string / undefined, not stale ids, which
       // would make `tabs[activeTab]` undefined and crash buildRenderableTree.
-      const persistedTab = persisted.activeTab;
-      setActiveTab(persistedTab && tabs[persistedTab] ? persistedTab : manifest.defaultTab);
-      setTheme(persisted.theme || (prefersDarkMode() ? 'dark' : 'light'));
-      setCollapsedByTab((current) => {
-        const next: Record<string, Set<string>> = { ...current };
-        Object.entries(persisted.collapsed || {}).forEach(([tabId, list]) => {
-          next[tabId] = new Set(list);
+      const persistedTab = typeof persisted.activeTab === 'string' ? persisted.activeTab : '';
+      setActiveTab(persistedTab && Object.hasOwn(tabs, persistedTab) ? persistedTab : manifest.defaultTab);
+      const nextTheme = persisted.theme === 'light' || persisted.theme === 'dark'
+        ? persisted.theme
+        : (prefersDarkMode() ? 'dark' : 'light');
+      setTheme(nextTheme);
+      if (isPlainRecord(persisted.collapsed)) {
+        const collapsedRecord = persisted.collapsed;
+        setCollapsedByTab((current) => {
+          const next: Record<string, Set<string>> = { ...current };
+          Object.entries(collapsedRecord).forEach(([tabId, list]) => {
+            if (!Object.hasOwn(tabs, tabId) || !Array.isArray(list)) return;
+            next[tabId] = new Set(list.filter((id): id is string => typeof id === 'string'));
+          });
+          return next;
         });
-        return next;
-      });
+      }
     }
   }, [manifest.defaultTab, manifest.id, storageKey, tabs]);
 
@@ -592,12 +618,11 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
     async (file: File) => {
       // F17: previously JSON.parse could throw inside this async callback, producing
       // an unhandled rejection. Wrap parse in try/catch and surface a sanitized
-      // user-facing error (no raw parse messages leaked). No toast pattern exists in
-      // this codebase, so `alert` is the fallback per plan.
+      // user-facing error (no raw parse messages leaked).
       const text = await file.text();
-      let parsed: { collapsed?: Record<string, string[]> };
+      let parsed: unknown;
       try {
-        parsed = JSON.parse(text) as { collapsed?: Record<string, string[]> };
+        parsed = JSON.parse(text);
       } catch (error) {
         console.warn('Failed to parse imported state JSON', error);
         if (typeof window !== 'undefined') {
@@ -605,17 +630,30 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
         }
         return;
       }
-      if (parsed && parsed.collapsed) {
-        setCollapsedByTab((prev) => {
-          const next: Record<string, Set<string>> = { ...prev };
-          Object.entries(parsed.collapsed!).forEach(([tabId, ids]) => {
-            next[tabId] = new Set(ids);
-          });
-          return next;
-        });
+      if (!isPlainRecord(parsed) || !isPlainRecord(parsed.collapsed)) {
+        if (typeof window !== 'undefined') {
+          window.alert('Could not import state: invalid state structure.');
+        }
+        return;
       }
+      const importedEntries = Object.entries(parsed.collapsed).filter(
+        ([tabId, ids]) => Object.hasOwn(tabs, tabId) && Array.isArray(ids)
+      );
+      if (importedEntries.length === 0) {
+        if (typeof window !== 'undefined') {
+          window.alert('Could not import state: no matching tabs found in file.');
+        }
+        return;
+      }
+      setCollapsedByTab((prev) => {
+        const next: Record<string, Set<string>> = { ...prev };
+        importedEntries.forEach(([tabId, ids]) => {
+          next[tabId] = new Set((ids as unknown[]).filter((id): id is string => typeof id === 'string'));
+        });
+        return next;
+      });
     },
-    []
+    [tabs]
   );
 
   const handleSearchResultSelect = useCallback(
@@ -779,6 +817,12 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
 
     const width = wrapper.clientWidth;
     const height = wrapper.clientHeight;
+    if (width <= 0 || height <= 0) return;
+
+    const activeElement = typeof document !== 'undefined' ? document.activeElement : null;
+    const focusedNodeId = activeElement instanceof Element && svg.contains(activeElement)
+      ? activeElement.getAttribute('data-node-id')
+      : null;
 
     const root = d3.hierarchy<RenderableNode>(visibleTree, (d) => d.children ?? []);
 
@@ -893,52 +937,32 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
     d3.select(svg).call(zoom);
 
     type RenderNode = d3.HierarchyPointNode<RenderableNode> & { cartX?: number; cartY?: number };
-    type RenderLink = {
-      source: RenderNode;
-      target: RenderNode;
-      sourcePoint: [number, number];
-      targetPoint: [number, number];
-    };
 
-    let nodes: RenderNode[];
-    let renderLinks: RenderLink[];
-
-    const radius = Math.min(width, height) / 2 - 40;
+    const radius = Math.max(40, Math.min(width, height) / 2 - 40);
     const cluster = d3.cluster<RenderableNode>().size([2 * Math.PI, radius]);
     cluster(root);
-    nodes = root.descendants().map((node) => {
+    const nodes: RenderNode[] = root.descendants().map((node) => {
       const angle = node.x;
       const r = node.y;
       const cartX = width / 2 + Math.cos(angle - Math.PI / 2) * r;
       const cartY = height / 2 + Math.sin(angle - Math.PI / 2) * r;
       return Object.assign(node, { cartX, cartY });
     });
-    renderLinks = root.links().map((link) => {
-      const source = nodes.find((node) => node.data.id === link.source.data.id)!;
-      const target = nodes.find((node) => node.data.id === link.target.data.id)!;
-      return {
-        source,
-        target,
-        sourcePoint: [source.cartX ?? width / 2, source.cartY ?? height / 2],
-        targetPoint: [target.cartX ?? width / 2, target.cartY ?? height / 2]
-      };
-    });
 
     const linkGenerator = d3
-      .linkHorizontal<{ source: [number, number]; target: [number, number] }, [number, number]>()
-      .x((d) => d[0])
-      .y((d) => d[1]);
+      .linkRadial<d3.HierarchyPointLink<RenderableNode>, d3.HierarchyPointNode<RenderableNode>>()
+      .angle((d) => d.x)
+      .radius((d) => d.y);
 
     g.append('g')
+      .attr('transform', `translate(${width / 2}, ${height / 2})`)
       .attr('fill', 'none')
-      .attr('stroke', 'var(--mm-link, var(--rule-soft, rgba(10,10,10,0.22)))')
+      .attr('stroke', 'var(--mm-link, rgba(10,10,10,0.22))')
       .attr('stroke-width', 1.5)
       .selectAll('path')
-      .data(renderLinks)
+      .data(root.links())
       .join('path')
-      .attr('d', (link) =>
-        linkGenerator({ source: link.sourcePoint, target: link.targetPoint })
-      );
+      .attr('d', (link) => linkGenerator(link as d3.HierarchyPointLink<RenderableNode>));
 
     const nodeGroup = g
       .append('g')
@@ -977,7 +1001,7 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
           const index = nodes.findIndex((node) => node.data.id === d.data.id);
           if (index > 0) {
             const target = nodes[index - 1];
-            const element = svg.querySelector(`[data-node-id="${target.data.id}"]`) as SVGGElement | null;
+            const element = svg.querySelector(`[data-node-id="${escapeCssAttr(target.data.id)}"]`) as SVGGElement | null;
             element?.focus();
           }
         }
@@ -985,7 +1009,7 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
           const index = nodes.findIndex((node) => node.data.id === d.data.id);
           if (index < nodes.length - 1) {
             const target = nodes[index + 1];
-            const element = svg.querySelector(`[data-node-id="${target.data.id}"]`) as SVGGElement | null;
+            const element = svg.querySelector(`[data-node-id="${escapeCssAttr(target.data.id)}"]`) as SVGGElement | null;
             element?.focus();
           }
         }
@@ -1066,8 +1090,6 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
         (height - padding * 2) / bbH,
         1.2
       );
-      const tx = (width - (minX + bbW / 2) * scale * 2) / 2;
-      const ty = (height - (minY + bbH / 2) * scale * 2) / 2;
       const transform = d3.zoomIdentity
         .translate(width / 2 - ((minX + maxX) / 2) * scale, height / 2 - ((minY + maxY) / 2) * scale)
         .scale(scale);
@@ -1078,8 +1100,11 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
       // timer on a component-scoped ref so unmount clears it.
       if (autoFitTimerRef.current) clearTimeout(autoFitTimerRef.current);
       autoFitTimerRef.current = setTimeout(() => prevSetShowZoomIndicator(false), 0);
-      // Discard unused locals (keeps the linter happy)
-      void tx; void ty;
+    }
+
+    if (focusedNodeId) {
+      const restored = svg.querySelector(`[data-node-id="${escapeCssAttr(focusedNodeId)}"]`) as SVGGElement | null;
+      restored?.focus();
     }
 
     // F19: cleanup pending timers when this effect re-runs or the component unmounts.
@@ -1097,16 +1122,32 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
 
   const selectedTooltipHtml = selectedNodeId ? sanitizedTooltips.get(selectedNodeId) ?? '' : '';
 
+  const helpCloseButtonRef = useRef<HTMLButtonElement>(null);
+  const helpOpenerRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.key === '?' && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
         setShowHelp((prev) => !prev);
+      } else if (event.key === 'Escape' && showHelp) {
+        event.preventDefault();
+        setShowHelp(false);
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, []);
+  }, [showHelp]);
+
+  useEffect(() => {
+    if (showHelp) {
+      helpOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      helpCloseButtonRef.current?.focus();
+    } else if (helpOpenerRef.current && helpOpenerRef.current.isConnected) {
+      helpOpenerRef.current.focus();
+      helpOpenerRef.current = null;
+    }
+  }, [showHelp]);
 
   return (
     <div className={clsx('mindmap-app', theme)}>
@@ -1118,6 +1159,7 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
               {manifest.tabs.map((tab) => (
                 <button
                   key={tab.id}
+                  id={`mindmap-tab-${tab.id}`}
                   role="tab"
                   aria-selected={activeTab === tab.id}
                   aria-controls={`mindmap-panel-${tab.id}`}
@@ -1302,7 +1344,12 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
         </div>
       </div>
 
-      <div className="mindmap-layout">
+      <div
+        id={`mindmap-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`mindmap-tab-${activeTab}`}
+        className="mindmap-layout"
+      >
         <div className="canvas-panel" aria-live="polite">
           <div ref={containerRef} className="mindmap-canvas" role="region" aria-label={`${manifest.title} visualization`}>
             <svg ref={svgRef} />
@@ -1376,9 +1423,12 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
                 return (
                   <details key={node.id} className={clsx('mindmap-outline__node', isHighlighted && 'highlighted')} style={{ paddingLeft: depth * 12 }} open={depth < 1}>
                     <summary>
-                      <button type="button" onClick={(e) => { e.preventDefault(); setSelectedNodeId(node.id); }}>{node.name}</button>
+                      <span>{node.name}</span>
                       <span className="mindmap-outline__count">{children.length}</span>
                     </summary>
+                    <button type="button" className="mindmap-outline__select" onClick={() => setSelectedNodeId(node.id)}>
+                      Inspect {node.name}
+                    </button>
                     {html && <div className="mindmap-outline__detail" dangerouslySetInnerHTML={{ __html: html }} />}
                     {children.map((child) => renderOutlineTree(child, depth + 1))}
                   </details>
@@ -1485,7 +1535,7 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
                 Use the <strong>menu</strong> button for more options.
               </li>
             </ul>
-            <button type="button" onClick={() => setShowHelp(false)}>
+            <button ref={helpCloseButtonRef} type="button" onClick={() => setShowHelp(false)}>
               Close
             </button>
           </div>

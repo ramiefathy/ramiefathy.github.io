@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import type { MindMapDataset } from '../types';
 import { ComparisonTable } from '../comparisons/ComparisonTable';
 
+function isSafeHttpUrl(url?: string): url is string {
+  return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+}
+
 export function CompareView({ dataset }: { dataset: MindMapDataset }) {
   const comparisons = dataset.manifest.comparisons ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(comparisons[0]?.id ?? null);
@@ -57,7 +61,7 @@ export function CompareView({ dataset }: { dataset: MindMapDataset }) {
                       {' '}
                       {c.pmid && <a href={`https://pubmed.ncbi.nlm.nih.gov/${c.pmid}/`} target="_blank" rel="noreferrer">PMID {c.pmid}</a>}
                       {c.doi && <a href={`https://doi.org/${c.doi}`} target="_blank" rel="noreferrer">DOI {c.doi}</a>}
-                      {c.url && <a href={c.url} target="_blank" rel="noreferrer">Source</a>}
+                      {c.url && isSafeHttpUrl(c.url) && <a href={c.url} target="_blank" rel="noreferrer">Source</a>}
                     </li>
                   ))}
                 </ul>

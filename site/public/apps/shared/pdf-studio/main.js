@@ -6,7 +6,6 @@ import * as imageTool from './tools/image.js'
 import * as stampTool from './tools/stamp.js'
 import * as assembleTool from './tools/assemble.js'
 import * as metadataTool from './tools/metadata.js'
-import * as ocrTool from './tools/ocr.js'
 import * as compressTool from './tools/compress.js'
 import * as textExtractTool from './tools/textextract.js'
 
@@ -17,7 +16,6 @@ const TOOL_REGISTRY = [
   stampTool,
   assembleTool,
   metadataTool,
-  ocrTool,
   compressTool,
   textExtractTool
 ]
@@ -61,7 +59,10 @@ function createToolButton(tool, activeTool, onClick) {
   button.type = 'button'
   button.className = 'pdf-studio__tool-button legacy-focus-ring'
   button.dataset.tool = tool.id
-  if (tool.id === activeTool) button.classList.add('is-active')
+  if (tool.id === activeTool) {
+    button.classList.add('is-active')
+    button.setAttribute('aria-current', 'page')
+  }
 
   const label = document.createElement('span')
   label.textContent = tool.navLabel || tool.label
@@ -81,30 +82,65 @@ function renderToolNav(root, store, onToolChange) {
   const description = document.createElement('p')
   description.className = 'pdf-studio__tool-description'
   description.textContent = 'Local-first utilities for page editing, extraction, packaging, and document cleanup.'
-  const list = document.createElement('div')
-  list.className = 'pdf-studio__tool-list'
+  const nav = document.createElement('nav')
+  nav.className = 'pdf-studio__tool-list'
+  nav.setAttribute('aria-label', 'PDF Studio tools')
 
   const activeTool = store.getState().activeTool
   TOOL_REGISTRY.forEach((tool) => {
-    list.append(createToolButton(tool, activeTool, onToolChange))
+    nav.append(createToolButton(tool, activeTool, onToolChange))
   })
 
-  root.append(heading, description, list)
+  root.append(heading, description, nav)
 }
 
-function createContext(primaryPanel, secondaryPanel, store) {
+function createContext(primaryPanel, secondaryPanel, store, isCurrentMount) {
+  let statusHost = null
+  const removeStatusHost = () => {
+    if (statusHost) {
+      statusHost.remove()
+      statusHost = null
+    }
+  }
+
   return {
     primaryPanel,
     secondaryPanel,
     store,
     createSection,
     clear,
+    isActive: isCurrentMount,
     setStatus(message, tone = 'default') {
-      window.LegacyStatus?.clear?.(secondaryPanel)
+      if (!isCurrentMount()) return
+      if (!message) {
+        removeStatusHost()
+        return
+      }
+      if (!statusHost || !statusHost.isConnected) {
+        statusHost = document.createElement('div')
+        statusHost.className = 'pdf-studio__status-host'
+        secondaryPanel.append(statusHost)
+      }
       if (tone === 'error') {
-        window.LegacyStatus?.showError(secondaryPanel, message)
+        window.LegacyStatus?.showError(statusHost, message)
       } else if (tone === 'success') {
-        window.LegacyStatus?.showSuccess(secondaryPanel, message)
+        window.LegacyStatus?.showSuccess(statusHost, message)
+      } else {
+        const panel = document.createElement('section')
+        panel.className = tone === 'warning'
+          ? 'legacy-status-panel is-warning'
+          : 'legacy-status-panel'
+        panel.setAttribute('role', 'status')
+        panel.setAttribute('aria-live', 'polite')
+        if (tone === 'warning') {
+          const heading = document.createElement('h3')
+          heading.textContent = 'Character Notice'
+          panel.append(heading)
+        }
+        const text = document.createElement('p')
+        text.textContent = message
+        panel.append(text)
+        statusHost.replaceChildren(panel)
       }
     }
   }
@@ -126,14 +162,17 @@ async function bootstrap() {
   })
 
   let cleanupCurrentTool = null
+  let mountSequence = 0
 
   const mountActiveTool = async () => {
+    const token = ++mountSequence
     const activeTool = store.getState().activeTool
     const tool = TOOL_MAP.get(activeTool) || organizerTool
     updateQueryTool(tool.id)
 
     if (typeof cleanupCurrentTool === 'function') {
       cleanupCurrentTool()
+      cleanupCurrentTool = null
     }
 
     clear(primaryPanel)
@@ -148,11 +187,16 @@ async function bootstrap() {
       store.dispatch({ type: 'SET_TOOL', tool: toolId })
       mountActiveTool().catch((error) => {
         console.error(error)
+        window.LegacyStatus?.showError?.(secondaryPanel, error?.message || 'Failed to switch tools.')
       })
     })
 
-    const context = createContext(primaryPanel, secondaryPanel, store)
+    const context = createContext(primaryPanel, secondaryPanel, store, () => token === mountSequence)
     const cleanup = await tool.mount(context)
+    if (token !== mountSequence) {
+      if (typeof cleanup === 'function') cleanup()
+      return
+    }
     cleanupCurrentTool = typeof cleanup === 'function' ? cleanup : null
   }
 

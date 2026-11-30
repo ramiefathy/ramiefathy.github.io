@@ -15,10 +15,12 @@ export function DiagramsView({ dataset }: { dataset: MindMapDataset }) {
   useEffect(() => {
     if (diagrams.length === 0) {
       if (selectedId !== null) setSelectedId(null);
+      setDrawer(null);
       return;
     }
     if (!selectedId || !diagrams.some((d) => d.id === selectedId)) {
       setSelectedId(diagrams[0].id);
+      setDrawer(null);
     }
   }, [diagrams, selectedId]);
 
@@ -39,7 +41,10 @@ export function DiagramsView({ dataset }: { dataset: MindMapDataset }) {
             <li key={d.id}>
               <button
                 type="button"
-                onClick={() => setSelectedId(d.id)}
+                onClick={() => {
+                  setSelectedId(d.id);
+                  setDrawer(null);
+                }}
                 className={selectedId === d.id ? 'is-active' : ''}
               >
                 <span className="diagrams-view__num">{String(i + 1).padStart(2, '0')}</span>

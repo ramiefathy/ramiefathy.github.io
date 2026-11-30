@@ -1,12 +1,24 @@
 import { createPdfDocument } from '../core/pdflib-runtime.js'
-import { clearElement, createEmptyState, createOutputLink, createParagraph, formatBytes, loadPdfFromFile } from './common.js'
+import {
+  clearElement,
+  createEmptyState,
+  createFileDropzone,
+  createOutputLink,
+  createParagraph,
+  destroyLoadedPdf,
+  formatBytes,
+  formatWinAnsiWarning,
+  loadPdfFromFile,
+  revokeOutputUrls,
+  sanitizeWinAnsiWithReport
+} from './common.js'
 
 export const id = 'textextract'
 export const navLabel = 'Text Extract'
 export const label = 'Text Extract'
 export const description = 'Extract text from PDF content streams, preserve basic paragraph breaks, and export a compact text-first PDF.'
 
-function formatParagraphs(items) {
+export function formatParagraphs(items) {
   const sorted = [...items].sort((first, second) => {
     const yA = first.transform[5]
     const yB = second.transform[5]
@@ -40,38 +52,22 @@ function formatParagraphs(items) {
   return output
 }
 
-function sanitizeText(text) {
-  return text.replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '')
+export function sanitizeText(text) {
+  return sanitizeWinAnsiWithReport(text).text
 }
 
 export async function mount(context) {
   const { primaryPanel, secondaryPanel, createSection } = context
 
   let loadedDocument = null
+  let dropzone = null
   const primaryEmpty = createEmptyState('No PDF loaded', 'Choose a PDF file to preview extraction expectations and generate output.')
 
   const loadSection = createSection('Load PDF')
-  const fileInputWrapper = document.createElement('div')
-  fileInputWrapper.className = 'cl-file-input'
-  fileInputWrapper.innerHTML = `
-    <input type="file" id="textextract-file-input" accept=".pdf">
-    <label for="textextract-file-input" class="cl-file-input__trigger legacy-focus-ring">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="17 8 12 3 7 8"></polyline>
-        <line x1="12" y1="3" x2="12" y2="15"></line>
-      </svg>
-      <span class="cl-file-input__label">Choose PDF file</span>
-    </label>
-    <span class="cl-file-input__status" id="textextract-file-status">No file selected</span>
-  `
-  loadSection.append(fileInputWrapper)
 
   const optionsSection = createSection('Extraction Settings')
   const infoText = createParagraph('Text extraction uses PDF content streams and paragraph spacing heuristics.', 'legacy-workflow__status')
   optionsSection.append(infoText)
-
-  primaryPanel.append(loadSection, optionsSection, primaryEmpty)
 
   const preflightSection = createSection('Preflight')
   const preflightText = createParagraph('Load a PDF to preview extraction expectations.', 'legacy-workflow__status')
@@ -88,105 +84,143 @@ export async function mount(context) {
   outputList.append(createEmptyState('No output yet', 'Load a PDF and run extraction to generate output.'))
   outputSection.append(runButton, outputList)
 
-  secondaryPanel.append(preflightSection, outputSection)
-
-  const fileInput = fileInputWrapper.querySelector('#textextract-file-input')
-  const fileStatus = fileInputWrapper.querySelector('#textextract-file-status')
-
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0]
+  const handleLoadFiles = async (files) => {
+    const file = files[0]
     if (!file) return
 
-    loadedDocument = await loadPdfFromFile(file)
-    fileStatus.textContent = `${file.name} (${loadedDocument.pageCount} pages)`
-    preflightText.textContent = `Ready to extract from ${loadedDocument.pageCount} page(s). Output will contain text content only.`
-    runButton.disabled = false
-    primaryEmpty.remove()
-    clearElement(outputList)
-    outputList.append(createEmptyState('No output yet', 'Run text extraction to generate a downloadable PDF.'))
+    try {
+      context.setStatus('')
+      const nextDocument = await loadPdfFromFile(file)
+      destroyLoadedPdf(loadedDocument)
+      loadedDocument = nextDocument
+      dropzone.setStatus(`${file.name} (${loadedDocument.pageCount} pages)`)
+      preflightText.textContent = `Ready to extract from ${loadedDocument.pageCount} page(s). Output will contain text content only.`
+      runButton.disabled = false
+      primaryEmpty.remove()
+      clearElement(outputList)
+      outputList.append(createEmptyState('No output yet', 'Run text extraction to generate a downloadable PDF.'))
+    } catch (error) {
+      console.warn(error)
+      dropzone.setStatus('Failed to load PDF')
+      context.setStatus(`Could not load ${file.name}: ${error?.message || 'invalid or unsupported PDF.'}`, 'error')
+    }
+  }
+
+  dropzone = createFileDropzone({
+    id: 'textextract-file-input',
+    accept: '.pdf',
+    buttonLabel: 'Choose PDF file',
+    statusId: 'textextract-file-status',
+    statusText: 'No file selected',
+    onFiles: handleLoadFiles
   })
+  loadSection.append(dropzone.wrapper)
+
+  primaryPanel.append(loadSection, optionsSection, primaryEmpty)
+  secondaryPanel.append(preflightSection, outputSection)
 
   runButton.addEventListener('click', async () => {
     if (!loadedDocument) return
 
-    const extractedTexts = []
-    for (let pageNumber = 1; pageNumber <= loadedDocument.pageCount; pageNumber += 1) {
-      const page = await loadedDocument.pdfJsDoc.getPage(pageNumber)
-      const textContent = await page.getTextContent()
-      extractedTexts.push(sanitizeText(formatParagraphs(textContent.items)))
-    }
+    try {
+      context.setStatus('')
+      const outputPdf = await createPdfDocument()
+      const { StandardFonts, rgb } = PDFLib
+      const font = await outputPdf.embedFont(StandardFonts.Helvetica)
+      const fontSize = 10
+      const margin = 48
+      const lineHeight = fontSize * 1.45
 
-    const outputPdf = await createPdfDocument()
-    const { StandardFonts, rgb } = PDFLib
-    const font = await outputPdf.embedFont(StandardFonts.Helvetica)
-    const fontSize = 10
-    const margin = 48
-    const lineHeight = fontSize * 1.45
+      const extractedTexts = []
+      let totalReplaced = 0
+      for (let pageNumber = 1; pageNumber <= loadedDocument.pageCount; pageNumber += 1) {
+        const page = await loadedDocument.pdfJsDoc.getPage(pageNumber)
+        const textContent = await page.getTextContent()
+        const result = sanitizeWinAnsiWithReport(formatParagraphs(textContent.items), font)
+        totalReplaced += result.replacedCount
+        extractedTexts.push(result.text)
+      }
 
-    extractedTexts.forEach((pageText) => {
-      if (!pageText.trim()) return
+      extractedTexts.forEach((pageText) => {
+        if (!pageText.trim()) return
 
-      let outputPage = outputPdf.addPage([612, 792])
-      let cursorY = 792 - margin
-      const maxWidth = 612 - margin * 2
+        let outputPage = outputPdf.addPage([612, 792])
+        let cursorY = 792 - margin
+        const maxWidth = 612 - margin * 2
 
-      const paragraphs = pageText.split('\n\n')
-      paragraphs.forEach((paragraph) => {
-        const words = paragraph.split(/\s+/).filter(Boolean)
-        let currentLine = ''
+        const paragraphs = pageText.split('\n\n')
+        paragraphs.forEach((paragraph) => {
+          const words = paragraph.split(/\s+/).filter(Boolean)
+          let currentLine = ''
 
-        words.forEach((word) => {
-          const nextLine = currentLine ? `${currentLine} ${word}` : word
-          const width = font.widthOfTextAtSize(nextLine, fontSize)
-          if (width <= maxWidth) {
-            currentLine = nextLine
-            return
-          }
+          words.forEach((word) => {
+            const safeWord = word
+            const nextLine = currentLine ? `${currentLine} ${safeWord}` : safeWord
+            const width = font.widthOfTextAtSize(nextLine, fontSize)
+            if (width <= maxWidth) {
+              currentLine = nextLine
+              return
+            }
 
-          if (cursorY < margin + lineHeight) {
-            outputPage = outputPdf.addPage([612, 792])
-            cursorY = 792 - margin
-          }
+            if (cursorY < margin + lineHeight) {
+              outputPage = outputPdf.addPage([612, 792])
+              cursorY = 792 - margin
+            }
 
-          outputPage.drawText(currentLine, {
-            x: margin,
-            y: cursorY,
-            size: fontSize,
-            font,
-            color: rgb(0, 0, 0)
+            if (currentLine) {
+              outputPage.drawText(currentLine, {
+                x: margin,
+                y: cursorY,
+                size: fontSize,
+                font,
+                color: rgb(0, 0, 0)
+              })
+              cursorY -= lineHeight
+            }
+            currentLine = safeWord
           })
-          cursorY -= lineHeight
-          currentLine = word
+
+          if (currentLine) {
+            if (cursorY < margin + lineHeight) {
+              outputPage = outputPdf.addPage([612, 792])
+              cursorY = 792 - margin
+            }
+
+            outputPage.drawText(currentLine, {
+              x: margin,
+              y: cursorY,
+              size: fontSize,
+              font,
+              color: rgb(0, 0, 0)
+            })
+            cursorY -= lineHeight
+          }
+
+          cursorY -= lineHeight * 0.5
         })
-
-        if (currentLine) {
-          if (cursorY < margin + lineHeight) {
-            outputPage = outputPdf.addPage([612, 792])
-            cursorY = 792 - margin
-          }
-
-          outputPage.drawText(currentLine, {
-            x: margin,
-            y: cursorY,
-            size: fontSize,
-            font,
-            color: rgb(0, 0, 0)
-          })
-          cursorY -= lineHeight
-        }
-
-        cursorY -= lineHeight * 0.5
       })
-    })
 
-    const bytes = await outputPdf.save()
-    const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_text_extract.pdf`
+      if (outputPdf.getPageCount() === 0) {
+        outputPdf.addPage([612, 792])
+      }
 
-    clearElement(outputList)
-    outputList.append(
-      createParagraph(`Created ${filename} (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
-      createOutputLink(filename, bytes)
-    )
+      const bytes = await outputPdf.save()
+      const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_text_extract.pdf`
+
+      clearElement(outputList)
+      if (totalReplaced > 0) {
+        const warningText = formatWinAnsiWarning(totalReplaced)
+        context.setStatus(warningText, 'warning')
+        outputList.append(createParagraph(`Warning: ${warningText}`, 'pdf-warning-note legacy-workflow__status'))
+      }
+      outputList.append(
+        createParagraph(`Created ${filename} (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
+        createOutputLink(filename, bytes, outputList)
+      )
+    } catch (error) {
+      console.error(error)
+      context.setStatus(`Text extraction failed: ${error?.message || 'unknown error.'}`, 'error')
+    }
   })
 
   window.LegacyGuidance?.maybeShow('pdf-studio-text-extract', [
@@ -195,5 +229,9 @@ export async function mount(context) {
     'Download from the output panel and manually spot-check formatting.'
   ])
 
-  return () => {}
+  return () => {
+    dropzone?.destroy()
+    destroyLoadedPdf(loadedDocument)
+    revokeOutputUrls(outputList)
+  }
 }

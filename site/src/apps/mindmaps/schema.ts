@@ -137,6 +137,10 @@ export function listDatasetIssues(input: unknown): string[] {
   return result.ok ? [] : result.errors;
 }
 
+function isSafeHttpUrl(value: unknown): value is string {
+  return typeof value === 'string' && /^https?:\/\//i.test(value.trim());
+}
+
 const KNOWN_DIAGRAM_TYPES = new Set([
   'decision-tree',
   'workup-pathway',
@@ -145,6 +149,44 @@ const KNOWN_DIAGRAM_TYPES = new Set([
   'lifecycle',
   'concept-map',
 ]);
+
+function validateCitations(
+  rawCitations: unknown,
+  label: string,
+  errors: string[],
+  required: boolean
+) {
+  const citations = requireArray(rawCitations, label, errors, required);
+  if (citations === null) return;
+  if (required && !citations.length) {
+    errors.push('diagram must include at least one citation');
+  }
+  citations.forEach((citation, index) => {
+    if (!citation || typeof citation !== 'object' || Array.isArray(citation)) {
+      errors.push(`${label} ${index + 1}: must be an object`);
+      return;
+    }
+    const citationObj = citation as Record<string, unknown>;
+    if (typeof citationObj.quote !== 'string' || citationObj.quote.trim().length === 0) {
+      errors.push(`${label} ${index + 1}: quote is required`);
+    }
+    let hasValidUrl = false;
+    if (citationObj.url !== undefined) {
+      if (isSafeHttpUrl(citationObj.url)) {
+        hasValidUrl = true;
+      } else {
+        errors.push(`${label} ${index + 1}: URL must start with http:// or https://`);
+      }
+    }
+    const hasLocator =
+      (typeof citationObj.pmid === 'string' && citationObj.pmid.trim().length > 0) ||
+      (typeof citationObj.doi === 'string' && citationObj.doi.trim().length > 0) ||
+      hasValidUrl;
+    if (!hasLocator) {
+      errors.push(`${label} ${index + 1}: PMID, DOI, or URL is required`);
+    }
+  });
+}
 
 export function validateDiagram(input: unknown): Result<Diagram> {
   if (!input || typeof input !== 'object') {
@@ -163,27 +205,7 @@ export function validateDiagram(input: unknown): Result<Diagram> {
     return { ok: false, errors };
   }
 
-  const citations = requireArray(obj.citations, 'diagram citations', errors, true);
-  if (citations !== null) {
-    if (!citations.length) errors.push('diagram must include at least one citation');
-    citations.forEach((citation, index) => {
-      if (!citation || typeof citation !== 'object' || Array.isArray(citation)) {
-        errors.push(`diagram citation ${index + 1}: must be an object`);
-        return;
-      }
-      const citationObj = citation as Record<string, unknown>;
-      if (typeof citationObj.quote !== 'string' || citationObj.quote.trim().length === 0) {
-        errors.push(`diagram citation ${index + 1}: quote is required`);
-      }
-      const hasLocator =
-        typeof citationObj.pmid === 'string' && citationObj.pmid.trim().length > 0 ||
-        typeof citationObj.doi === 'string' && citationObj.doi.trim().length > 0 ||
-        typeof citationObj.url === 'string' && citationObj.url.trim().length > 0;
-      if (!hasLocator) {
-        errors.push(`diagram citation ${index + 1}: PMID, DOI, or URL is required`);
-      }
-    });
-  }
+  validateCitations(obj.citations, 'diagram citation', errors, true);
 
   if (obj.type === 'decision-tree') {
     const data = obj.data as { steps?: unknown; start?: unknown };
@@ -376,6 +398,9 @@ export function validateComparison(input: unknown): Result<Comparison> {
   }
 
   if (entityIds.size < 2) errors.push('comparison requires at least 2 entities');
+  if (obj.citations !== undefined) {
+    validateCitations(obj.citations, 'comparison citation', errors, false);
+  }
 
   if (errors.length === 0) {
     return { ok: true, value: input as Comparison };
