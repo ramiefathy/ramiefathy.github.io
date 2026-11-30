@@ -56,9 +56,30 @@ function parseHeaderBlocks(headers: string): Map<string, string[]> {
   return blocks
 }
 
-function hasWildcardInsecureConnectScheme(cspLine: string): boolean {
-  const connectSrc = cspLine.match(/\bconnect-src\s+([^;\n]+)/i)?.[1] ?? ''
-  return /\b(?:http|ws):(?=[\s;]|$)/i.test(connectSrc)
+function parseCspDirectives(cspLine: string): Map<string, string[]> {
+  const raw = cspLine.replace(/^\s*Content-Security-Policy:\s*/i, '')
+  const map = new Map<string, string[]>()
+  for (const part of raw.split(';')) {
+    const tokens = part.trim().split(/\s+/).filter(Boolean)
+    if (tokens.length === 0) continue
+    map.set(tokens[0].toLowerCase(), tokens.slice(1))
+  }
+  return map
+}
+
+function hasDisallowedConnectSource(cspLine: string): boolean {
+  const directives = parseCspDirectives(cspLine)
+  const sources = directives.get('connect-src') ?? directives.get('default-src')
+  if (!sources || sources.length === 0) return true
+
+  const allowedLocalPlaintext = /^(?:http|ws):\/\/(?:localhost|127\.0\.0\.1)(?::(?:\*|\d+))?$/i
+  return sources.some((source) => {
+    if (source === '*') return true
+    if (/^(?:http|ws):/i.test(source)) {
+      return !allowedLocalPlaintext.test(source)
+    }
+    return false
+  })
 }
 
 function localRouteResolves(href: string): boolean {
@@ -178,11 +199,21 @@ describe('Apps catalog, legacy links, and header governance', () => {
     expect(scribeCspLine).toContain('http://localhost:*')
     expect(scribeCspLine).toContain('ws://127.0.0.1:*')
     expect(scribeCspLine).toContain('http://127.0.0.1:*')
-    expect(hasWildcardInsecureConnectScheme(scribeCspLine)).toBe(false)
+    expect(hasDisallowedConnectSource(scribeCspLine)).toBe(false)
 
-    // Ensure negative cases are caught (no trailing-semicolon or cross-block leakage)
-    expect(hasWildcardInsecureConnectScheme("connect-src 'self' https: wss: http:;")).toBe(true)
-    expect(hasWildcardInsecureConnectScheme("connect-src 'self' https: wss: ws:;")).toBe(true)
+    // Ensure negative cases are caught (wildcard, host globs, missing connect-src fallback, cross-block leakage)
+    for (const bypass of [
+      "Content-Security-Policy: connect-src 'self' https: wss: http:;",
+      "Content-Security-Policy: connect-src 'self' https: wss: ws:;",
+      "Content-Security-Policy: connect-src 'self' http://*;",
+      "Content-Security-Policy: connect-src 'self' ws://*:*;",
+      'Content-Security-Policy: connect-src *;',
+      "Content-Security-Policy: connect-src 'self' http://*.evil.com;",
+      "Content-Security-Policy: default-src http: ws:; script-src 'self';",
+      "Content-Security-Policy: script-src 'self';"
+    ]) {
+      expect(hasDisallowedConnectSource(bypass), `Expected bypass to fail: ${bypass}`).toBe(true)
+    }
     const synthetic = '/apps/dermatology-scribe/*\n  Permissions-Policy: microphone=(self)\n\n/other/*\n  Content-Security-Policy: connect-src ws://localhost:*\n'
     expect(parseHeaderBlocks(synthetic).get('/apps/dermatology-scribe/*')?.some((l) => l.includes('ws://localhost:*'))).toBe(false)
   })
