@@ -554,23 +554,29 @@ test.describe('Dermatopathology Navigator (modern legacy HTML) (functional)', ()
     runtime.assertClean()
   })
 
-  test('fails closed with an explicit error banner when dataset import fails', async ({ page }) => {
+  test('fails closed with an explicit error banner when dataset import fails and recovers on Retry', async ({ page }) => {
     const runtime = watchRuntime(page, {
       allowConsoleError: (msg) => /Failed to load|500|Internal Server Error|MIME type/i.test(msg),
     })
-    await page.route('**/dermatopathology-differentials-data-deduplicated.js', (route) =>
-      route.fulfill({ status: 500, contentType: 'text/plain', body: 'Service Unavailable' })
-    )
+    let failFirst = true
+    await page.route('**/dermatopathology-differentials-data-deduplicated.js*', (route) => {
+      if (failFirst) {
+        failFirst = false
+        return route.fulfill({ status: 500, contentType: 'text/plain', body: 'Service Unavailable' })
+      }
+      return route.continue()
+    })
     await page.goto('/apps/dermatopathology-modern/index-fixed.html', { waitUntil: 'networkidle' })
 
     const errBanner = page.getByTestId('data-load-error')
     await expect(errBanner).toBeVisible()
     await expect(errBanner).toContainText('Reference Data Unavailable')
-    await expect(errBanner.getByRole('button', { name: /retry loading/i })).toBeVisible()
+    await errBanner.getByRole('button', { name: /retry loading/i }).click()
+    await expect(page.getByTestId('dx-network')).toBeVisible()
     runtime.assertClean()
   })
 
-  test('normalizes punctuation/apostrophes across patterns, persists stars/notes/flashcards across reload, and traps palette focus', async ({ page }) => {
+  test('normalizes punctuation/apostrophes, keeps SCLE and Discoid separate, resolves legacy hashes, persists stars/notes/flashcards, and traps palette focus', async ({ page }) => {
     const runtime = watchRuntime(page)
     await openNavigator(page)
 
@@ -612,6 +618,15 @@ test.describe('Dermatopathology Navigator (modern legacy HTML) (functional)', ()
     await page.locator('[data-testid="dx-network"] [data-node="dx"][data-name="Bowen disease"]').hover()
     const dimmedLabel = page.locator('[data-testid="dx-network"] [data-node="dx"][data-name="Psoriasis"] .dpn-node__label')
     expect(await getContrastRatio(page, dimmedLabel)).toBeGreaterThanOrEqual(4.5)
+
+    // SCLE and Discoid lupus stay distinct under Vacuolar Interface Dermatitis (Alikhan)
+    await openNavigator(page, '#f=' + encodeURIComponent('Vacuolar Interface Dermatitis (Alikhan)'))
+    await expect(page.locator('[data-testid="dx-network"] [data-node="dx"][data-name="Lupus erythematosus (SCLE)"]')).toHaveCount(1)
+    await expect(page.locator('[data-testid="dx-network"] [data-node="dx"][data-name="Lupus erythematosus (Discoid)"]')).toHaveCount(1)
+
+    // Legacy 89-finding hash redirects/resolves to merged finding
+    await openNavigator(page, '#f=' + encodeURIComponent('Spongiosis (Ko)'))
+    await expect(page.getByTestId('finding-title')).toHaveText('Spongiosis')
 
     runtime.assertClean()
   })

@@ -36,17 +36,52 @@
 
         // ---------------------------------------------------------------- data
 
-        /** Normalise a diagnosis name so punctuation, apostrophes, hyphens, slashes, and parentheticals match across sources. */
-        const normDx = (name) => String(name || '')
-            .toLowerCase()
-            .replace(/[\u2018\u2019\u02bc]/g, "'")
-            .replace(/'s\b/g, '')
-            .replace(/'\b/g, '')
-            .replace(/\s*\([^)]*\)/g, '')
-            .replace(/[-/\u2013\u2014]+/g, ' ')
-            .replace(/[^a-z0-9\s]/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim();
+        // True alias/abbreviation parentheticals that denote the same entity (distinct clinical subtypes like SCLE vs Discoid are preserved).
+        const ALIAS_PARENS_RE = /\s*\((?:sccis|mac|dte|nf|pen|nl|ga|sneddon-wilkinson|hidroacanthoma simplex|pemphigoid gestationis|all varieties|hsv,\s*vzv|e\.g\.,[^)]*|blastomycosis[^)]*|tb verrucosa cutis|atopic[^)]*)\)\s*$/i;
+        const DX_ALIASES = {
+            'transient acantholytic dermatosis grover disease': 'grover disease',
+            'melanoma desmoplastic spindle cell': 'melanoma spindle desmoplastic',
+        };
+
+        /** Normalise punctuation, apostrophes, hyphens, slashes, and true abbreviation aliases while preserving clinical subtype qualifiers. */
+        const normDx = (name) => {
+            const base = String(name || '')
+                .toLowerCase()
+                .replace(/[\u2018\u2019\u02bc]/g, "'")
+                .replace(/'s\b/g, '')
+                .replace(/'\b/g, '')
+                .replace(ALIAS_PARENS_RE, '')
+                .replace(/[-/\u2013\u2014]+/g, ' ')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            return DX_ALIASES[base] || base;
+        };
+
+        const LEGACY_FINDING_ALIASES = {
+            'Spongiosis (Ko)': 'Spongiosis',
+            'Spongiosis (Jackson)': 'Spongiosis',
+            'Spindle cells (Ko)': 'Spindle Cells',
+            'Spindle Cells (Jackson)': 'Spindle Cells',
+            'Acantholysis (Ko)': 'Acantholysis',
+            'Acantholysis (Rapini)': 'Acantholysis',
+            'Acantholysis (Jackson)': 'Acantholysis',
+            'Basaloid cells (Rapini)': 'Basaloid Cells',
+            'Basaloid Cells (Jackson)': 'Basaloid Cells',
+            'Epidermotropism and pagetoid cells (Rapini)': 'Pagetoid Spread',
+            'Pagetoid Scatter Pattern (Alikhan)': 'Pagetoid Spread',
+            'Pagetoid Spread (Lipoff)': 'Pagetoid Spread',
+            'Pagetoid Cells (Jackson)': 'Pagetoid Spread',
+            'Pseudoepitheliomatous hyperplasia (PEH) (Rapini)': 'Pseudoepitheliomatous Hyperplasia (PEH)',
+            'Pseudoepitheliomatous Hyperplasia (PEH) (Lipoff)': 'Pseudoepitheliomatous Hyperplasia (PEH)',
+            'Pseudoepitheliomatous Hyperplasia (PEH) (Jackson)': 'Pseudoepitheliomatous Hyperplasia (PEH)',
+        };
+        const resolveFindingId = (model, rawId) => {
+            if (!rawId) return null;
+            if (model.byId.has(rawId)) return rawId;
+            const mapped = LEGACY_FINDING_ALIASES[rawId];
+            return mapped && model.byId.has(mapped) ? mapped : null;
+        };
 
         const KNOWN_SOURCE_TAG_RE = /^(Ko|Jackson|Rapini|Alikhan|Lipoff|Ref Sheet(?:\s*-\s*.*)?|Lipoff\s*-\s*.*)$/i;
 
@@ -93,17 +128,8 @@
                     const entry = { ...dx, name: dx.name.trim(), keyFeatures: feat };
                     byKey.set(key, entry);
                     out.push(entry);
-                } else {
-                    if (feat && !existing.keyFeatures.includes(feat)) {
-                        existing.keyFeatures = existing.keyFeatures ? `${existing.keyFeatures} · ${feat}` : feat;
-                    }
-                    // Preserve distinct subtype qualifiers (e.g., SCLE / Discoid) when both names carry parentheticals
-                    const p1 = existing.name.match(/\(([^)]+)\)\s*$/)?.[1];
-                    const p2 = dx.name.trim().match(/\(([^)]+)\)\s*$/)?.[1];
-                    if (p1 && p2 && p1.toLowerCase() !== p2.toLowerCase() && !p1.includes(p2)) {
-                        const base = existing.name.replace(/\s*\([^)]+\)\s*$/, '').trim();
-                        existing.name = `${base} (${p1} / ${p2})`;
-                    }
+                } else if (feat && !existing.keyFeatures.includes(feat)) {
+                    existing.keyFeatures = existing.keyFeatures ? `${existing.keyFeatures} · ${feat}` : feat;
                 }
             }
             return out;
@@ -1149,7 +1175,8 @@
         const App = ({ model }) => {
             const initial = useMemo(() => {
                 const fromHash = readHash();
-                const finding = model.byId.get(fromHash.finding) || model.byId.get('Regular acanthosis (Ko)') || model.findings[0];
+                const resolvedId = resolveFindingId(model, fromHash.finding);
+                const finding = (resolvedId && model.byId.get(resolvedId)) || model.byId.get('Regular acanthosis (Ko)') || model.findings[0];
                 const dx = fromHash.dx && finding.diagnoses.find((d) => normDx(d.name) === normDx(fromHash.dx));
                 return { findingId: finding.id, dx: dx ? dx.name : null };
             }, [model]);
@@ -1174,7 +1201,8 @@
             useEffect(() => { saveStore(favorites, notes, revealed); }, [favorites, notes, revealed]);
 
             const goTo = useCallback((id, dxName = null) => {
-                const target = model.byId.get(id);
+                const resolvedId = resolveFindingId(model, id);
+                const target = resolvedId ? model.byId.get(resolvedId) : null;
                 if (!target) return;
                 const match = dxName ? target.diagnoses.find((d) => normDx(d.name) === normDx(dxName)) : null;
                 setFindingId(target.id);
@@ -1184,7 +1212,8 @@
             useEffect(() => {
                 const onHash = () => {
                     const h = readHash();
-                    if (h.finding && model.byId.has(h.finding)) goTo(h.finding, h.dx);
+                    const resolvedId = resolveFindingId(model, h.finding);
+                    if (resolvedId) goTo(resolvedId, h.dx);
                 };
                 const onKey = (e) => {
                     if (isShellHelpOpen()) return;

@@ -1,7 +1,13 @@
 // Fail-closed ES module loader for the deduplicated 79-finding dermatopathology reference dataset.
-async function loadDermData() {
+let loadAttempt = 0;
+
+async function loadDermData(bustCache = false) {
+    loadAttempt += 1;
+    const moduleUrl = bustCache
+        ? `./dermatopathology-differentials-data-deduplicated.js?retry=${loadAttempt}-${Date.now()}`
+        : './dermatopathology-differentials-data-deduplicated.js';
     try {
-        const module = await import('./dermatopathology-differentials-data-deduplicated.js');
+        const module = await import(moduleUrl);
         const rows = module?.dermDifferentialDataDeduplicated;
         if (!Array.isArray(rows) || rows.length === 0) {
             throw new Error('Dermatopathology reference dataset is empty or malformed.');
@@ -17,5 +23,5 @@ async function loadDermData() {
     window.dispatchEvent(new Event('dermDataLoaded'));
 }
 
-window.reloadDermData = loadDermData;
-loadDermData();
+window.reloadDermData = () => loadDermData(true);
+loadDermData(false);

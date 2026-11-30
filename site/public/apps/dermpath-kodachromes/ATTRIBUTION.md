@@ -655,7 +655,7 @@ Creator/authors: Shah MM, Cheema KS, Feng AS, Rieger KE, Bae GH.
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12804606/
 License: CC BY 4.0 — http://creativecommons.org/licenses/by/4.0/
 This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/).
-Changes: Replace complete image with supplied histology-only crop labelled 'Tinea capitis biopsy: H&E left, PASd right'. For direct hair preparations retain app-plate-048/CDC12537. | Applied selected-panel crop. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
+Changes: {'source_sha256': 'f64ed606c2f2a0669f568c55fec9982988cb1d7ae86c91df6e7788e5712c6d93', 'source_dimensions': [719, 376], 'crop_box_pixels': [236, 0, 719, 376], 'derivative_sha256': '15e082fdec6ed4042b4a5b70fc8e4f7cc8e5fbbc69b6701071bc1cf26af4ab5b', 'derivative_dimensions': [483, 376], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: 15e082fdec6ed4042b4a5b70fc8e4f7cc8e5fbbc69b6701071bc1cf26af4ab5b
 
 ## v03-038-pmc9391514-fig2 — Hyphae, Candida and Malassezia
@@ -887,7 +887,7 @@ Creator/authors: ['Peter J Kobalka', 'Jean-Paul Abboud', 'Xiaoyan Liao', 'Karra 
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC4581440/
 License: CC BY 4.0 — http://creativecommons.org/licenses/by/4.0/
 Open Access This article is distributed under the terms of the Creative Commons Attribution 4.0 International License ( http://creativecommons.org/licenses/by/4.0/ ), which permits unrestricted use, distribution, and reproduction in any medium, provided you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons license, and indicate if changes were made. The Creative Commons Public Domain Dedication waiver ( http://creativecommons.org/publicdomain/zero/1.0/ ) applies to the data made available in this article, unless otherwise stated.
-Changes: Relabel exact stains per panel or crop A/B for H&E practice. Do not infer HPV causation from p16 positivity. | Applied selected-panel crop. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
+Changes: {'source_sha256': '3b06fa00c93c8355647ea25dbcfe89e6d4ed3b9b01807a7f26f176e53b3976dc', 'source_dimensions': [567, 436], 'crop_box_pixels': [0, 0, 282, 436], 'derivative_sha256': '702f04ca7731f44e5d80f42385035c121b9adf8f7f798e06694e5e40678c7c3a', 'derivative_dimensions': [282, 436], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: 702f04ca7731f44e5d80f42385035c121b9adf8f7f798e06694e5e40678c7c3a
 
 ## prior-050 — Squamous cell carcinoma in situ
@@ -943,7 +943,7 @@ Creator/authors: Kawtar El Fid; Zakia Douhi; Chaimae Bouhamdi; Layla Tahiri Elou
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13274434/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
-Changes: Crop panel C and record exact derivative box/source/rights; retain A/B only in explicit BCC comparison, not as Pinkus examples. | Applied selected-panel crop. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
+Changes: {'source_sha256': '4780132ab6bc5ee3ecab18629cf1a6093fb5ac65771625bd3a6d0a7be8518d7a', 'source_dimensions': [750, 362], 'crop_box_pixels': [489, 0, 750, 362], 'derivative_sha256': 'c837f413f7027807cf2ff6297fef2acd9b8676d1f3176d614dd32a93823ca832', 'derivative_dimensions': [261, 362], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: c837f413f7027807cf2ff6297fef2acd9b8676d1f3176d614dd32a93823ca832
 
 ## app-plate-065 — Squamous papilloma
@@ -1119,7 +1119,7 @@ Creator/authors: ['Oscar Tellechea', 'José Carlos Cardoso', 'José Pedro Reis',
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC4689065/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an Open Access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.
-Changes: Label all four panels or crop A/B for conventional trichilemmoma. Keep C/D in explicitly described debrief. | Applied selected-panel crop. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
+Changes: {'source_sha256': '1946b68b52351840d680740bff5745593a26cd0ddcf92819db039ca1b06f499d', 'source_dimensions': [771, 577], 'crop_box_pixels': [0, 0, 771, 288], 'derivative_sha256': 'aca92631b6a263294b340f9c58af0c8172375ed8568558a69d0bbaa6e4dff3db', 'derivative_dimensions': [771, 288], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: aca92631b6a263294b340f9c58af0c8172375ed8568558a69d0bbaa6e4dff3db
 
 ## prior-063 — Trichilemmoma
@@ -1231,7 +1231,7 @@ Creator/authors: Giovanni Paolino; Michele Donati; Dario Didona; Santo Raffaele 
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5744095/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Keep desmoplastic TE with ossification qualifier; app-plate-081 B is a simpler conventional example.
+Changes: Keep desmoplastic TE with ossification qualifier within permitted use; app-plate-081 B is simpler conventional example.
 SHA-256: 0d239def2afa3e7e7d487ac8ec713e62e5aa08ac90f00ac70b002d662435f3a7
 
 ## app-plate-082 — Fibrofolliculoma
@@ -1247,7 +1247,7 @@ Creator/authors: Maximilian Deußing; Daniela Hartmann; Pontus Mertsch; Charlott
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13570421/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article under the terms of the http://creativecommons.org/licenses/by/4.0/ License, which permits use, distribution and reproduction in any medium, provided the original work is properly cited.
-Changes: Crop d/e for histology training and label clinical/LC-OCT views separately in debrief. | Applied selected-panel crop.
+Changes: {'source_sha256': '7a4d5d3721882be01f4e93a5065d436caf89574be579becbb08536741c5cdd62', 'source_dimensions': [840, 490], 'crop_box_pixels': [0, 174, 840, 490], 'derivative_sha256': 'bad035bcb893049180c3c629f662648314ad11250b0b98d86790eb836176bd8b', 'derivative_dimensions': [840, 316], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: bad035bcb893049180c3c629f662648314ad11250b0b98d86790eb836176bd8b
 
 ## app-plate-083 — Trichofolliculoma
@@ -1423,7 +1423,7 @@ Creator/authors: Marco A. Chessa ; Annalisa Patrizi ; Carlotta Baraldi ; Pier
 Source: https://commons.wikimedia.org/wiki/File:Dermoscopy_and_histopathology_of_eccrine_poroma.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
 Creative Commons Attribution 4.0
-Changes: Identify exact primary D/E H&E panels and crop if source confirms; prefer app-plate-090 A for blind poroma practice. | Applied selected-panel crop.
+Changes: {'source_sha256': '7dd0a829d37b0948bd457c7cc3a8f228e499cf92623b68394b9dda6a1a378599', 'source_dimensions': [1003, 687], 'crop_box_pixels': [0, 320, 1003, 687], 'derivative_sha256': 'f90127189b08c53da1f9adb94102181751b60a497f4f26c9bacf7553fa4af18c', 'derivative_dimensions': [1003, 367], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: f90127189b08c53da1f9adb94102181751b60a497f4f26c9bacf7553fa4af18c
 
 ## app-plate-092 — Hidradenoma
@@ -1527,7 +1527,7 @@ Creator/authors: Mayar Ballaji; Ahmad Alhazmi; Sameer Albouq
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13507918/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
-Changes: Full figure A is malignant apocrine adenocarcinoma and B transition; replace with app-plate-166 or crop C with its exact source restriction. | Applied selected-panel crop.
+Changes: {'source_sha256': '18a304eb0ca6bbfe28fdf5753ef28b9245cef3c6b3dea7a46e876686f19e9897', 'source_dimensions': [1600, 587], 'crop_box_pixels': [1070, 0, 1600, 587], 'derivative_sha256': '1c1c4531e4b69c8b68c68be041b1eca4962abb55a940b9146fc67c8ab4890fd3', 'derivative_dimensions': [530, 587], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: 1c1c4531e4b69c8b68c68be041b1eca4962abb55a940b9146fc67c8ab4890fd3
 
 ## app-plate-096 — Cutaneous mixed tumor / chondroid syringoma
@@ -1671,7 +1671,7 @@ Creator/authors: Teufer M, Theiler M, Lanz J, Weibel L, Wagner U, Levesque MP, K
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11988030/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Licensee MDPI, Basel, Switzerland. This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license ( https://creativecommons.org/licenses/by/4.0/ ).
-Changes: Use B H&E crop for histology quiz; retain full mixed figure only as labeled clinicopathologic debrief. App-plate-103 is cleaner H&E alternative. | Applied selected-panel crop.
+Changes: {'source_sha256': 'c923393a5c9adb7ee56145074acf78db9280431cc487bc2a52b66fa6f48f0f08', 'source_dimensions': [673, 895], 'crop_box_pixels': [0, 218, 673, 895], 'derivative_sha256': 'eba3344747ae9137cc65585da31d9c060c70b844b9abaf86ec809eb8b960abbf', 'derivative_dimensions': [673, 677], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: eba3344747ae9137cc65585da31d9c060c70b844b9abaf86ec809eb8b960abbf
 
 ## app-plate-104 — Spitzoid melanoma versus Spitz melanoma
@@ -1711,7 +1711,7 @@ Creator/authors: Zou Y, Zhu X, Xia R.
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10781889/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article under the terms of the http://creativecommons.org/licenses/by/4.0/ License, which permits use, distribution and reproduction in any medium, provided the original work is properly cited.
-Changes: Source caption explicitly includes dermal tumor cells, supporting invasive ALM; full figure mixes clinical and 299px-wide histology. Prefer app-plate-107 for readable histology. | Applied selected-panel crop. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
+Changes: {'source_sha256': '8c3d9a05e3a12bb78066bb770bd9a427b972adbf0d507c828655663a972977d4', 'source_dimensions': [600, 423], 'crop_box_pixels': [300, 0, 600, 423], 'derivative_sha256': '76b57f1d491209577485bfb66305f0c9d103eb0d8fe160ddeefb373cf6370f0f', 'derivative_dimensions': [300, 423], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: 76b57f1d491209577485bfb66305f0c9d103eb0d8fe160ddeefb373cf6370f0f
 
 ## app-plate-108 — Dysplastic nevus: architecture and grading limits
