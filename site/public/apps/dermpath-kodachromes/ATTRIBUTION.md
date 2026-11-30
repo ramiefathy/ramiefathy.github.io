@@ -1351,7 +1351,7 @@ Creator/authors: Aliki Vaia Rompou; Andreas Nikolaos Dafnis; Evangelia Boti; Geo
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13180259/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Label EMA IHC in source-reported sebaceous carcinoma; do not claim an independently diagnostic sebaceous marker.
+Changes: Label Androgen Receptor (AR) IHC in source-reported sebaceous carcinoma (PMC13180259 Fig 3); confirm lineage with morphology and complementary markers.
 SHA-256: 23922c1fd36ade042cd5c196daa41a62a476d2c020e3e4d0bc6fc582cb01164e
 
 ## v03-074-commons-11578910 — Sebaceous carcinoma
@@ -1959,7 +1959,7 @@ Creator/authors: Lucio Díaz-Flores; Ricardo Gutiérrez; Miriam González-Gómez
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10887293/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Relabel H&E A–B / PAS C; PAS is not H&E.
+Changes: Retain source H&E panels A–B (PMC10887293 Fig 6); cropped to H&E panels A–B (no PAS panel shown).
 SHA-256: 91cc5fcfe331e3f8aa861a9f236f8c50456dfed72d42ea390686f4162b69521b
 
 ## app-plate-174 — Glomeruloid hemangioma
