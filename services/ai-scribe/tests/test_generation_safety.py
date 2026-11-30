@@ -205,6 +205,14 @@ async def test_old_encounter_suggestions_cannot_cross_reset(monkeypatch, finish)
     app.session_manager.remove_session(session_id)
 
 
+def test_oversized_image_is_rejected(monkeypatch, service):
+    import base64
+    monkeypatch.setattr(service_module.config, "MAX_IMAGE_BYTES", 8)
+    too_big = base64.b64encode(b"0123456789").decode("ascii")
+    with pytest.raises(GenerationError, match="maximum allowed size"):
+        service._content("synthetic", too_big, "image/png")
+
+
 def test_duration_uses_monotonic_clock_even_at_zero(monkeypatch):
     module = importlib.import_module("session_manager")
     clock = iter([0.0, 61.0])

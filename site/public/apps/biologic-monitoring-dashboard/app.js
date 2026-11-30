@@ -1064,10 +1064,12 @@ function handleMobileAction(event) {
   if (!button) return;
   const action = button.dataset.mobileAction;
   if (action === 'favorites' && dom.favoritesPanel) {
-    dom.favoritesPanel.classList.remove('is-collapsed');
+    if (dom.favoritesPanel.classList.contains('is-collapsed')) {
+      togglePanel(dom.favoritesPanel);
+    }
     dom.favoritesPanel.scrollIntoView({ behavior: 'smooth' });
   } else if (action === 'filters') {
-    document.querySelector('.controls').scrollIntoView({ behavior: 'smooth' });
+    document.querySelector('.controls')?.scrollIntoView({ behavior: 'smooth' });
   } else if (action === 'top') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1187,30 +1189,6 @@ function attachListeners() {
   document.addEventListener('keydown', handleGlobalKeydown);
 
   setupDropdowns();
-
-  let touchStartX = 0;
-  let touchEndX = 0;
-  document.addEventListener('touchstart', (event) => {
-    if (event.changedTouches.length) touchStartX = event.changedTouches[0].screenX;
-  });
-  document.addEventListener('touchend', (event) => {
-    if (!dom.favoritesPanel || !event.changedTouches.length) return;
-    touchEndX = event.changedTouches[0].screenX;
-    const diff = touchEndX - touchStartX;
-    if (Math.abs(diff) > 60) {
-      if (diff > 0) {
-        dom.favoritesPanel.classList.remove('is-collapsed');
-        dom.favoritesPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        dom.favoritesPanel.classList.add('is-collapsed');
-        const filtersSection = document.querySelector('.controls');
-        if (filtersSection) {
-          filtersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          showToast('Filter controls ready', false);
-        }
-      }
-    }
-  });
 }
 
 function jumpToEntry(entryId) {

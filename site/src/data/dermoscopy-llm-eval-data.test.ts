@@ -1,5 +1,6 @@
 import { validateEvidence } from '../components/dermoscopy-dashboard/evidence-contract.js';
 import {
+  computeAkRuleCounts,
   computeHeadToHeadCell,
   computeNiceTicks,
   computeNonDiagnosticRates,
@@ -224,5 +225,55 @@ describe('dashboard selectors & statistical reconciliation regressions', () => {
     const win = computeHeadToHeadCell('1100', '1000');
     expect(win.winRate).toBe(1);
     expect(win.zeroDiff).toBe(false);
+
+    const zeroSpan = computeNiceTicks(5, 5, 5);
+    expect(zeroSpan.ticks).toEqual([5]);
+    expect(zeroSpan.ticks.every((t) => Number.isFinite(t))).toBe(true);
+
+    const narrowSpan = computeNiceTicks(0.01, 0.05, 5);
+    const narrowLabels = narrowSpan.ticks.map((t) => t.toFixed(narrowSpan.decimals));
+    expect(narrowSpan.ticks.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(narrowLabels).size).toBe(narrowLabels.length);
+  });
+
+  it('reconciles dynamic AK-rule counts, subset non-diagnostic rates, and diagnosis-filtered leaderboard ranking', () => {
+    const data = loadData();
+    const allModels = data.modelSummary.map((row: { model: string }) => row.model);
+
+    const fullAk = computeAkRuleCounts(data, allModels);
+    expect(fullAk.predOtherErrorCount).toBe(296);
+    expect(fullAk.rawOtherCount).toBe(315);
+    expect(fullAk.akRuleCount).toBe(19);
+    expect(fullAk.sccToOtherCount).toBe(53);
+
+    const subsetModels = allModels.slice(0, 3);
+    const subsetAk = computeAkRuleCounts(data, subsetModels);
+    const subsetRates = computeNonDiagnosticRates(data, subsetModels);
+    expect(subsetRates).toHaveLength(3);
+    expect(subsetRates.reduce((sum, item) => sum + item.count, 0)).toBe(subsetAk.predOtherErrorCount);
+
+    expect(computeAkRuleCounts(data, [])).toEqual({
+      rawOtherCount: 0,
+      predOtherErrorCount: 0,
+      akRuleCount: 0,
+      sccToOtherCount: 0
+    });
+
+    const diagEntry = data.modelDiagCounts.find((entry: { diagnosis: string }) => entry.diagnosis === 'squamous cell carcinoma');
+    const diagRows = rankLeaderboardRows(data, allModels, {
+      rankBy: 'diagnosis',
+      diagFilter: diagEntry.key,
+      sortKey: 'accuracy',
+      sortDir: 'desc'
+    });
+    expect(diagRows).toHaveLength(allModels.length);
+    for (let i = 1; i < diagRows.length; i += 1) {
+      expect(diagRows[i - 1].displayAccuracy).toBeGreaterThanOrEqual(diagRows[i].displayAccuracy);
+    }
+    const topMatch = data.modelDiagCounts.find(
+      (entry: { model: string; key: string }) => entry.model === diagRows[0].model && entry.key === diagEntry.key
+    );
+    expect(diagRows[0].displayN).toBe(topMatch.n_trials);
+    expect(diagRows[0].displayAccuracy).toBeCloseTo(topMatch.accuracy, 6);
   });
 });

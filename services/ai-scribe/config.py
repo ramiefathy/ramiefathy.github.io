@@ -45,6 +45,12 @@ ALLOWED_ORIGINS = set(
 # Require an explicit Origin header from WebSocket clients unless explicitly opted out
 # for non-browser service-to-service testing.
 ALLOW_MISSING_ORIGIN = os.getenv("ALLOW_MISSING_ORIGIN", "").strip().lower() in {"1", "true", "yes"}
+# Number of trusted reverse-proxy hops appending to X-Forwarded-For (0 = direct TCP peer).
+TRUSTED_PROXY_HOPS = max(0, int(os.getenv("TRUSTED_PROXY_HOPS", "0")))
+MAX_CONNECTIONS_PER_IP = max(1, int(os.getenv("MAX_CONNECTIONS_PER_IP", "20")))
+AI_RATE_LIMIT_PER_MIN = max(1, int(os.getenv("AI_RATE_LIMIT_PER_MIN", "20")))
+GEMINI_TIMEOUT_SECONDS = max(1.0, float(os.getenv("GEMINI_TIMEOUT_SECONDS", "60")))
+MAX_IMAGE_BYTES = max(1024, int(os.getenv("MAX_IMAGE_BYTES", str(5 * 1024 * 1024))))
 
 if not GEMINI_API_KEY:
     print("WARNING: GEMINI_API_KEY is not set. The application will not be able to connect to the Gemini API.")

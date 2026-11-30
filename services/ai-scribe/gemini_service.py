@@ -1,4 +1,5 @@
 """Provider boundary: incomplete/blocked output is never a successful clinical result."""
+import asyncio
 import base64
 import binascii
 import logging
@@ -87,28 +88,40 @@ class GeminiService:
             "image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"
         }:
             raise GenerationError("Image content and a supported image MIME type are required together.")
+        max_image_bytes = getattr(config, "MAX_IMAGE_BYTES", 5 * 1024 * 1024)
+        if len(image_base64) > (max_image_bytes * 4 // 3) + 16:
+            raise GenerationError("Image exceeds maximum allowed size.")
         try:
             image = base64.b64decode(image_base64, validate=True)
         except (ValueError, binascii.Error):
             raise GenerationError("Image encoding was invalid.") from None
         if not image:
             raise GenerationError("Image content was empty.")
+        if len(image) > max_image_bytes:
+            raise GenerationError("Image exceeds maximum allowed size.")
         return [prompt_text, types.Part.from_bytes(data=image, mime_type=image_mime_type)]
 
     async def call_gemini_api(self, prompt_text, model_name=None, image_base64=None, image_mime_type=None):
         try:
             model = self._model_name(model_name)
             contents = self._content(prompt_text, image_base64, image_mime_type)
+            timeout_seconds = getattr(config, "GEMINI_TIMEOUT_SECONDS", 60.0)
             # Close both transports, including on cancellation or provider errors.
             with genai.Client(api_key=self._api_key) as owner:
                 async with owner.aio as client:
-                    response = await client.models.generate_content(model=model, contents=contents)
+                    response = await asyncio.wait_for(
+                        client.models.generate_content(model=model, contents=contents),
+                        timeout=timeout_seconds,
+                    )
             text, _ = _candidate_text(response)
             if not text.strip():
                 raise GenerationError("Generation returned no usable text.")
             return text
         except GenerationError:
             raise  # These local validation messages are already sanitized.
+        except asyncio.TimeoutError:
+            logger.warning("Generation timed out")
+            raise GenerationError("Generation timed out; no result was saved. Please retry.") from None
         except Exception as exc:
             logger.warning("Generation failed (%s)", type(exc).__name__)
             raise GenerationError("Generation failed; no result was saved. Please retry.") from None
@@ -118,12 +131,21 @@ class GeminiService:
         try:
             model = self._model_name(model_name)
             contents = self._content(prompt_text, image_base64, image_mime_type)
+            timeout_seconds = getattr(config, "GEMINI_TIMEOUT_SECONDS", 60.0)
             has_text = False
             stopped = False
             with genai.Client(api_key=self._api_key) as owner:
                 async with owner.aio as client:
-                    response = await client.models.generate_content_stream(model=model, contents=contents)
-                    async for chunk in response:
+                    response = await asyncio.wait_for(
+                        client.models.generate_content_stream(model=model, contents=contents),
+                        timeout=timeout_seconds,
+                    )
+                    iterator = response.__aiter__()
+                    while True:
+                        try:
+                            chunk = await asyncio.wait_for(iterator.__anext__(), timeout=timeout_seconds)
+                        except StopAsyncIteration:
+                            break
                         if stopped and _is_trailing_metadata_chunk(chunk):
                             continue  # Usage-metadata / keep-alive chunks may follow a normal STOP.
                         text, is_stop = _candidate_text(chunk, streaming=True)
@@ -138,6 +160,9 @@ class GeminiService:
             yield "", True
         except GenerationError:
             raise  # These local validation messages are already sanitized.
+        except asyncio.TimeoutError:
+            logger.warning("Streaming generation timed out")
+            raise GenerationError("Generation timed out; provisional output was not saved. Please retry.") from None
         except Exception as exc:
             logger.warning("Streaming generation failed (%s)", type(exc).__name__)
             raise GenerationError("Generation failed; provisional output was not saved. Please retry.") from None

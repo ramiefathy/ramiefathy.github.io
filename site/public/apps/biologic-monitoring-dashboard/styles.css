@@ -1054,7 +1054,7 @@ small {
   box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
 }
 
-.panel-card.is-collapsed {
+.panel-card.is-collapsed .panel-list {
   display: none;
 }
 

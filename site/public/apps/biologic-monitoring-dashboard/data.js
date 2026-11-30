@@ -666,7 +666,7 @@ export const monitoringEntries = [
     conditions: ['atopic-dermatitis', 'psoriatic-arthritis', 'rheumatoid-arthritis'],
     monitoringFrequency: 'frequent',
     riskLevel: 'high',
-    warningFlags: ['boxed-warning', 'age-65-plus', 'infection'],
+    warningFlags: ['boxed-warning', 'age-65-plus', 'infection', 'thrombosis'],
     tags: ['cbc-lft', 'lipid-panel', 'tb-screening', 'hepatitis-screening', 'pregnancy-monitoring', 'smoking-assessment'],
     baseline: 'Obtain CBC with differential, liver enzymes, fasting lipid panel, TB and hepatitis B/C screening, and pregnancy test when applicable; document age ≥65 risk factors and smoking history.',
     monitoring: 'Repeat CBC and liver enzymes at 8–12 weeks, lipid panel at 12 weeks, then labs every 3–6 months; increase monitoring frequency for adults ≥65 or current/past smokers and hold per cytopenia thresholds (ANC <1.0, ALC <0.5, Hb <8 g/dL).',
@@ -716,7 +716,8 @@ export const monitoringEntries = [
     "warningFlags": [
       "boxed-warning",
       "age-65-plus",
-      "infection"
+      "infection",
+      "thrombosis"
     ],
     "tags": [
       "cbc-lft",
@@ -842,7 +843,7 @@ export const monitoringEntries = [
     conditions: ['alopecia-areata', 'rheumatoid-arthritis'],
     monitoringFrequency: 'frequent',
     riskLevel: 'high',
-    warningFlags: ['boxed-warning', 'age-65-plus', 'infection'],
+    warningFlags: ['boxed-warning', 'age-65-plus', 'infection', 'thrombosis'],
     tags: ['cbc-lft', 'lipid-panel', 'tb-screening', 'hepatitis-screening', 'smoking-assessment'],
     baseline: 'CBC with differential, liver enzymes, fasting lipids, TB and hepatitis B/C screening; avoid initiation if ANC <1000/mm³, ALC <500/mm³, or hemoglobin <8 g/dL.',
     monitoring: 'Repeat CBC/LFTs at 8–12 weeks and quarterly thereafter; lipid panel at 12 weeks; monitor for thrombosis, MACE, and malignancy, with intensified surveillance ≥65 years.',
@@ -884,7 +885,7 @@ export const monitoringEntries = [
     conditions: ['alopecia-areata'],
     monitoringFrequency: 'moderate',
     riskLevel: 'high',
-    warningFlags: ['boxed-warning', 'pediatric', 'infection'],
+    warningFlags: ['boxed-warning', 'pediatric', 'infection', 'thrombosis'],
     tags: ['cbc-lft', 'platelet-monitoring', 'tb-screening', 'hepatitis-screening', 'dermatologic', 'smoking-assessment'],
     baseline: 'Screen for TB and hepatitis B/C; obtain CBC with differential focusing on ALC and platelets (do not initiate if ALC <500/mm³ or platelets <100,000/mm³); evaluate liver enzymes; update immunizations and perform pregnancy test if applicable.',
     monitoring: 'Repeat ALC and platelet counts at week 4, then follow standard CBC/LFT schedule every 3 months; perform dermatologic exams periodically for skin cancer risk; monitor lipids based on risk.',
@@ -1435,7 +1436,7 @@ export const monitoringEntries = [
     dosing: '25–50 mg PO daily with food; use lowest effective dose.',
     references: [
       { label: 'Soriatane (acitretin) Prescribing Information', url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/019821s024lbl.pdf' },
-      { label: 'EuroGuiDerm 2024 Guideline', url: 'https://www.guidelines.edf.one/uploads/attachments/clrf2t72k3ttodtjrokdem0cy-0-euroguiderm-pso-gl-draft-2024.pdf' }
+      { label: 'AAD–NPF 2020 systemic psoriasis guideline', url: 'https://doi.org/10.1016/j.jaad.2020.02.044' }
     ]
   },
   {
@@ -1548,7 +1549,7 @@ export const monitoringEntries = [
     conditions: ['erythema-nodosum-leprosum', 'autoimmune-blistering-disease'],
     monitoringFrequency: 'moderate',
     riskLevel: 'high',
-    warningFlags: ['teratogenic', 'rems'],
+    warningFlags: ['boxed-warning', 'teratogenic', 'rems', 'thrombosis'],
     tags: ['pregnancy-monitoring', 'cbc-lft', 'neurologic', 'blood-pressure'],
     baseline: 'Two negative pregnancy tests (if applicable), CBC with differential (ensure ANC ≥750/mm³, platelets ≥100,000/mm³), VTE risk assessment, vital signs, HIV status if applicable; counsel on neuropathy and contraception.',
     monitoring: 'Pregnancy test weekly for first month then every 4 weeks, monitor ANC/platelets at week 4 then periodically, assess neuropathy and VTE symptoms, monitor vital signs including heart rate (bradycardia risk).',

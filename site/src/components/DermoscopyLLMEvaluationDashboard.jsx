@@ -5,6 +5,7 @@ import { ARM_KEYS, ARM_NAMES, DATA_URL, DIAG_KEYS, DIAG_LABELS, ERROR_TYPE_META,
 import { clamp, formatCents, formatNumber, formatPercent, formatUSD, getProviderPalette, safeDivide, shortModelName } from './dermoscopy-dashboard/formatters.js';
 import { useMountAnimationReady } from './dermoscopy-dashboard/hooks.js';
 import {
+  computeAkRuleCounts,
   computeHeadToHeadCell,
   computeNiceTicks,
   computeNonDiagnosticRates,
@@ -1226,6 +1227,11 @@ function ErrorsTab({ data, selectedModels }) {
     [data, selectedModels]
   );
 
+  const akRuleCounts = useMemo(
+    () => computeAkRuleCounts(data, selectedModels),
+    [data, selectedModels]
+  );
+
   const selectedTotalErrors = useMemo(() => {
     const correct = errorCounts.get('correct') || 0;
     const total = Array.from(errorCounts.values()).reduce((sum, value) => sum + value, 0);
@@ -1308,7 +1314,11 @@ function ErrorsTab({ data, selectedModels }) {
 
         <div className="llm-dashboard__card">
           <h2 className="llm-dashboard__card-title">Non-diagnostic error rate by model</h2>
-          <p className="llm-dashboard__card-subtitle">Non-diagnostic error trials (excluding 19 SCC → actinic keratosis trials scored correct under AK-rule).</p>
+          <p className="llm-dashboard__card-subtitle">
+            {akRuleCounts.akRuleCount > 0
+              ? `Non-diagnostic error trials (excluding ${formatNumber(akRuleCounts.akRuleCount)} SCC → actinic keratosis ${akRuleCounts.akRuleCount === 1 ? 'trial' : 'trials'} scored correct under AK-rule).`
+              : 'Non-diagnostic error trials across selected models.'}
+          </p>
           <BarList items={otherRateByModel} maxValue={Math.max(...otherRateByModel.map((entry) => entry.value), 0.01)} />
         </div>
       </div>
@@ -1395,7 +1405,12 @@ function ErrorsTab({ data, selectedModels }) {
 
       <div className="llm-dashboard__card llm-dashboard__card--tight">
         <h2 className="llm-dashboard__card-title">Confusion matrix</h2>
-        <p className="llm-dashboard__card-subtitle">Rows are ground truth diagnosis, columns are predicted diagnosis (aggregated over selected models and prompting arms). Note: under the dataset AK-rule, 19 of 53 SCC → Other (actinic keratosis) predictions were scored correct in accuracy metrics.</p>
+        <p className="llm-dashboard__card-subtitle">
+          Rows are ground truth diagnosis, columns are predicted diagnosis (aggregated over selected models and prompting arms).
+          {akRuleCounts.sccToOtherCount > 0
+            ? ` Note: under the dataset AK-rule, ${formatNumber(akRuleCounts.akRuleCount)} of ${formatNumber(akRuleCounts.sccToOtherCount)} SCC → Other (actinic keratosis) predictions in view were scored correct in accuracy metrics.`
+            : ''}
+        </p>
 
         <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="group" aria-label="Confusion matrix view">
           <button

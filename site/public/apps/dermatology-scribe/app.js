@@ -89,6 +89,8 @@
 			        let isRecording = false;
 			        let recognition = null;
 			        let activeRecognitionToken = 0;
+			        let pendingUserStopToken = null;
+			        let pendingStopTimer = null;
 			        let transcriptionUiInitialized = false;
 			        let sessionToken = getStoredValue(TOKEN_STORAGE_KEY);
 			        let sessionJwtToken = sessionStorage.getItem(JWT_TOKEN_STORAGE_KEY) || '';
@@ -137,7 +139,7 @@
 		
 		        function buildAuthProtocols(token) {
 		            if (!token) return [];
-		            return [`ramie-auth.${base64urlEncode(token)}`];
+		            return ['ramie.v1', `ramie-auth.${base64urlEncode(token)}`];
 		        }
 
 		        // ========== WebSocket Connection Manager ==========
@@ -924,13 +926,27 @@ Atopic dermatitis, [mild/moderate/severe]
 		            connectWebSocket();
 		        }
 
+		        function clearPendingStopTimer() {
+		            if (pendingStopTimer !== null) {
+		                clearTimeout(pendingStopTimer);
+		                pendingStopTimer = null;
+		            }
+		        }
+
+		        function detachRecognitionHandlers() {
+		            if (!recognition) return;
+		            recognition.onresult = null;
+		            recognition.onerror = null;
+		            recognition.onend = null;
+		        }
+
 		        function stopSpeechRecognition({ abort = false } = {}) {
+		            clearPendingStopTimer();
+		            pendingUserStopToken = null;
 		            activeRecognitionToken++;
 		            isRecording = false;
 		            if (recognition) {
-		                recognition.onresult = null;
-		                recognition.onerror = null;
-		                recognition.onend = null;
+		                detachRecognitionHandlers();
 		                try {
 		                    if (abort) {
 		                        recognition.abort();
@@ -1118,6 +1134,22 @@ Atopic dermatitis, [mild/moderate/severe]
 	            document.getElementById('generateNoteBtn').addEventListener('click', generateSOAPNote);
 	        }
 
+	        function finalizeUserStop(token) {
+	            if (token !== activeRecognitionToken) return;
+	            clearPendingStopTimer();
+	            pendingUserStopToken = null;
+	            activeRecognitionToken++;
+	            isRecording = false;
+	            detachRecognitionHandlers();
+
+	            const transcript = fullTranscript.trim();
+	            if (transcript && transcript.length > 50) {
+	                generateDifferentialDiagnosis(transcript);
+	            } else {
+	                showNotification('Transcript is too short to generate a note/analysis yet', 'warning');
+	            }
+	        }
+
 	        function startRecording() {
 	            if (!recognition) {
 	                showNotification('Speech recognition not supported', 'error');
@@ -1127,6 +1159,8 @@ Atopic dermatitis, [mild/moderate/severe]
 	                return;
 	            }
 
+	            clearPendingStopTimer();
+	            pendingUserStopToken = null;
 	            const token = ++activeRecognitionToken;
 	            isRecording = true;
 	            document.getElementById('startBtn').classList.add('hidden');
@@ -1137,7 +1171,7 @@ Atopic dermatitis, [mild/moderate/severe]
 	            }
 
 	            recognition.onresult = (event) => {
-	                if (token !== activeRecognitionToken || !isRecording) return;
+	                if (token !== activeRecognitionToken || (!isRecording && pendingUserStopToken !== token)) return;
 	                let interimTranscript = '';
 	                let finalTranscript = '';
 
@@ -1190,8 +1224,13 @@ Atopic dermatitis, [mild/moderate/severe]
 
 	            recognition.onend = () => {
 	                if (token !== activeRecognitionToken) return;
+	                if (pendingUserStopToken === token) {
+	                    finalizeUserStop(token);
+	                    return;
+	                }
 	                if (isRecording) {
 	                    stopSpeechRecognition({ abort: false });
+	                    showNotification('Dictation stopped by browser. Press Start to resume.', 'warning');
 	                }
 	            };
 
@@ -1204,15 +1243,34 @@ Atopic dermatitis, [mild/moderate/severe]
 	        }
 
 	        function stopRecording() {
-	            stopSpeechRecognition({ abort: false });
+	            const stopBtn = document.getElementById('stopBtn');
+	            const startBtn = document.getElementById('startBtn');
+	            if (stopBtn) stopBtn.classList.add('hidden');
+	            if (startBtn) startBtn.classList.remove('hidden');
 
-	            // Final DDx generation
-	            const transcript = fullTranscript.trim();
-	            if (transcript && transcript.length > 50) {
-	                generateDifferentialDiagnosis(transcript);
-	            } else {
-	                showNotification('Transcript is too short to generate a note/analysis yet', 'warning');
+	            const token = activeRecognitionToken;
+	            pendingUserStopToken = token;
+	            isRecording = false;
+
+	            if (!recognition) {
+	                finalizeUserStop(token);
+	                return;
 	            }
+
+	            try {
+	                recognition.stop();
+	            } catch (e) {
+	                finalizeUserStop(token);
+	                return;
+	            }
+
+	            // Wait briefly for browser final onresult/onend before finalizing, without hanging mocks.
+	            clearPendingStopTimer();
+	            pendingStopTimer = setTimeout(() => {
+	                if (token === activeRecognitionToken && pendingUserStopToken === token) {
+	                    finalizeUserStop(token);
+	                }
+	            }, 300);
 	        }
 
 	        function performClearTranscript() {
@@ -2501,17 +2559,15 @@ ${formatInlineMarkdownSafe(content)}
                 const tx = db.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
 
-                if (type === 'autosave' || type !== 'autosave') {
-                    // Atomically clear prior autosave drafts within the same transaction so
-                    // neither autosave nor manual save can lose a previous draft on failure.
-                    const index = store.index('type');
-                    const keys = await new Promise((resolve, reject) => {
-                        const request = index.getAllKeys('autosave');
-                        request.onsuccess = () => resolve(request.result || []);
-                        request.onerror = () => reject(request.error);
-                    });
-                    keys.forEach((key) => store.delete(key));
-                }
+                // Atomically clear prior autosave drafts within the same transaction so
+                // neither autosave nor manual save can lose a previous draft on failure.
+                const index = store.index('type');
+                const keys = await new Promise((resolve, reject) => {
+                    const request = index.getAllKeys('autosave');
+                    request.onsuccess = () => resolve(request.result || []);
+                    request.onerror = () => reject(request.error);
+                });
+                keys.forEach((key) => store.delete(key));
 
                 const session = {
                     type: type,
@@ -3178,11 +3234,6 @@ ${formatInlineMarkdownSafe(content)}
 		            if (commandInput) {
 		                const RECENT_CMD_KEY = 'dermascribe.recentCommand';
 		                commandInput.addEventListener('keydown', (e) => {
-		                    if (e.key === '/' && !commandInput.value.trim()) {
-		                        e.preventDefault();
-		                        openCommandPalette();
-		                        return;
-		                    }
 		                    if (e.key === 'ArrowUp' && !commandInput.value.trim()) {
 		                        const recent = sessionStorage.getItem(RECENT_CMD_KEY) || '';
 		                        if (recent) {
@@ -3230,6 +3281,8 @@ ${formatInlineMarkdownSafe(content)}
 		            window.addEventListener('pagehide', () => {
 		                stopSpeechRecognition({ abort: true });
 		                stopAutosave();
+		                wsConnected = false;
+		                updateConnectionStatus(false);
 		                if (websocket) {
 		                    try {
 		                        websocket.close(1000, 'Page unload');
@@ -3237,6 +3290,13 @@ ${formatInlineMarkdownSafe(content)}
 		                        // ignore
 		                    }
 		                    websocket = null;
+		                }
+		            });
+
+		            window.addEventListener('pageshow', (event) => {
+		                if (event.persisted) {
+		                    connectWebSocket();
+		                    if (currentMode) startAutosave();
 		                }
 		            });
 		

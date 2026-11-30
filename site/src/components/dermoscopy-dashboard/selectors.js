@@ -189,6 +189,42 @@ export function computeNonDiagnosticRates(data, selectedModels) {
     .sort((a, b) => b.value - a.value);
 }
 
+/** Compute selected-model AK-rule counts: raw predicted-other total, non-diagnostic error total, and SCC -> AK exclusions. */
+export function computeAkRuleCounts(data, selectedModels) {
+  const modelSet = new Set(selectedModels || []);
+  let rawOtherCount = 0;
+  for (const entry of data.modelSummary || []) {
+    if (modelSet.has(entry.model)) {
+      rawOtherCount += entry.other_count || 0;
+    }
+  }
+
+  let predOtherErrorCount = 0;
+  for (const entry of data.errorByModel || []) {
+    if (modelSet.has(entry.model) && entry.type === 'pred_other') {
+      predOtherErrorCount += entry.count || 0;
+    }
+  }
+
+  let sccToOtherCount = 0;
+  for (const entry of data.confusionByModel || []) {
+    if (
+      modelSet.has(entry.model) &&
+      entry.gt_parent === 'squamous cell carcinoma' &&
+      entry.pred_parent === 'other'
+    ) {
+      sccToOtherCount += entry.count || 0;
+    }
+  }
+
+  return {
+    rawOtherCount,
+    predOtherErrorCount,
+    akRuleCount: Math.max(0, rawOtherCount - predOtherErrorCount),
+    sccToOtherCount
+  };
+}
+
 /** Compute pairwise win-rate cell from binary correctness vectors; return winRate: null on 0-0 zero-diff ties. */
 export function computeHeadToHeadCell(rowBits, colBits) {
   if (!rowBits || !colBits) {
