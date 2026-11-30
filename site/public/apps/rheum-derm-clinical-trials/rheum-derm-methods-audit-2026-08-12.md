@@ -12,7 +12,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Psoriasis / PsA | 47 | 32 | 4 | 0 | 0 |
 | Cutaneous lupus | 27 | 25 | 6 | 3 | 0 |
-| Dermatomyositis | 22 | 10 | 7 | 4 | 1 |
+| Dermatomyositis | 22 | 9 | 7 | 4 | 1 |
 | SSc / Morphea | 40 | 33 | 8 | 11 | 0 |
 | Pemphigus / Pemphigoid | 30 | 30 | 3 | 5 | 0 |
 | Vasculitis-related skin disease | 38 | 24 | 5 | 5 | 0 |

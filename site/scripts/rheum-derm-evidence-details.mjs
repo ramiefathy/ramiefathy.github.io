@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 const DATA_PATTERN = /(<script id="dashboard-data" type="application\/json">)([\s\S]*?)(<\/script>)/;
 
 const QUARANTINE_STATE = 'Source mismatch / Quarantined';
@@ -31,7 +33,18 @@ const STUDY_CORRECTIONS = {
     regimenSummary: 'Dose not reportable: the cited registry does not describe brepocitinib or dermatomyositis.',
     regimenDetailStatus: 'source-mismatch',
     category: 'Unverified — source mismatch',
+    design: 'Unverified — quarantined source mismatch',
+    designGroup: 'Other / mixed design',
+    n: 'Unverified',
+    nNumeric: 0,
+    comparator: 'Unverified — quarantined',
+    population: 'Unverified — quarantined',
+    endpoint: 'Unverified — quarantined',
+    year: 'Unverified',
+    yearNum: 0,
     grade: 'U',
+    skinDirect: false,
+    skinRelevance: 'Unverified — record quarantined pending a matching primary source.',
     status: 'Quarantined pending a correct primary source; excluded from efficacy interpretation.',
     evidenceState: QUARANTINE_STATE,
     metrics: 'No verified phase 2 efficacy result is reported. The cited NCT04027101 is BACHELOR, a baricitinib trial in polymyalgia rheumatica. The verified brepocitinib dermatomyositis evidence is the separately listed VALOR phase 3 trial (NCT05437263).',
@@ -215,14 +228,35 @@ export function applyEvidenceDetailCorrections(inputApp, registrySnapshot = { re
       : 'No ClinicalTrials.gov identifier is recorded; use the cited primary publication or source record.';
     study.displayTitle = buildDisplayTitle(study);
     study.originalRecordLabel = original.trial;
-    study.searchText = [
-      original.searchText,
-      study.displayTitle,
-      study.regimenSummary,
-      study.regimenStatusLabel,
-      study.sourceVerification,
-      ...study.regimenDetails,
-    ].filter(Boolean).join(' ').toLowerCase();
+    study.searchText = (
+      study.regimenDetailStatus === 'source-mismatch' || study.evidenceState === QUARANTINE_STATE
+        ? [
+            study.domain,
+            study.condition,
+            study.intervention,
+            study.displayTitle,
+            study.trial,
+            study.category,
+            study.evidenceState,
+            study.regimenSummary,
+            study.regimenStatusLabel,
+            study.metrics,
+            study.finding,
+            study.impact,
+            study.caveats,
+            study.citation,
+            study.sourceVerification,
+            study.notes,
+          ]
+        : [
+            original.searchText,
+            study.displayTitle,
+            study.regimenSummary,
+            study.regimenStatusLabel,
+            study.sourceVerification,
+            ...study.regimenDetails,
+          ]
+    ).filter(Boolean).join(' ').toLowerCase();
     return study;
   });
 
@@ -258,6 +292,7 @@ export function applyEvidenceDetailCorrections(inputApp, registrySnapshot = { re
   app.meta ||= {};
   app.meta.evidenceDetailRevision = '2026-08-12';
   app.meta.sourceMismatchQuarantined = counts[QUARANTINE_STATE] || 0;
+  app.meta.directSkin = app.studies.filter(study => study.skinDirect).length;
   app.meta.clinicalFacultyReview = 'Not performed';
   app.meta.downloads = {
     csv: 'rheum-derm-evidence-map-2026-08-12.csv',
@@ -388,11 +423,12 @@ export function buildDownloadArtifacts(app) {
     ...studies.map(study => EXPORT_FIELDS.map(field => tsvCell(study[field])).join('\t')),
   ].join('\n') + '\n';
 
+  const jsonStudies = studies.map(({ searchText: _omitSearchText, ...rest }) => rest);
   const json = JSON.stringify({
     meta: app.meta,
     domainSummaries: app.domainSummaries,
     stateCounts: app.stateCounts,
-    studies,
+    studies: jsonStudies,
     reconciliation: app.reconciliation || [],
   }, null, 2) + '\n';
 
@@ -438,6 +474,20 @@ export function buildDownloadArtifacts(app) {
   };
 }
 
+export function resolveSafeDashboardArtifactPath(baseDir, filename) {
+  const raw = String(filename || '');
+  if (!raw || raw.includes('\0') || raw.includes('/') || raw.includes('\\') || raw === '.' || raw === '..' || raw.includes('..')) {
+    throw new Error(`Unsafe dashboard export filename: ${raw}`);
+  }
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(resolvedBase, raw);
+  const rel = path.relative(resolvedBase, resolvedTarget);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new Error(`Dashboard export path escaped target directory: ${raw}`);
+  }
+  return resolvedTarget;
+}
+
 function replaceLiteral(text, needle, replacement) {
   return text.includes(needle) ? text.split(needle).join(replacement) : text;
 }
@@ -453,11 +503,16 @@ export function enhanceDashboardHtml(sourceHtml, registrySnapshot = { records: {
   const app = applyEvidenceDetailCorrections(JSON.parse(match[2]), registrySnapshot);
   const serializedApp = JSON.stringify(app).replace(/</g, '\\u003c');
   let html = sourceHtml.replace(DATA_PATTERN, () => `${match[1]}${serializedApp}${match[3]}`);
+  const isFullDashboard = html.includes('id="overviewView"');
+  const patch = (needle, replacement, label) => (
+    isFullDashboard ? replaceAllRequired(html, needle, replacement, label) : replaceLiteral(html, needle, replacement)
+  );
 
   // Keep shipped public HTML compliant with site/src/security/frontend-design-contract.test.ts.
   html = html.replace(/#0f766e/gi, '#115e59');
   html = html.replace(/#7c3aed/gi, '#6d28d9');
-  html = html.replace(
+  html = replaceLiteral(
+    html,
     'font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;',
     'font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;',
   );
@@ -476,9 +531,9 @@ html[data-theme="dark"] { --muted-2: #9ab0c7; }
 html[data-theme="dark"] .clinical-disclaimer, html[data-theme="dark"] .detail-disclaimer { border-color: #b45309; background: #2b2110; color: #fde68a; }
 .domain-bar-row:focus-visible, .domain-card:focus-visible, .spotlight-card:focus-visible, .study-table tbody tr:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
 .sidebar-mobile-head { display: none; align-items: center; justify-content: space-between; gap: 10px; margin: 0 4px 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-@media (max-width: 1050px) { .sidebar-mobile-head { display: flex; } }
+@media (max-width: 1050px) { .sidebar { z-index: 60; } .sidebar-mobile-head { display: flex; } }
 .compare-tray.visible { bottom: 68px; }
-.site-tools { position: fixed; right: 18px; bottom: 18px; z-index: 75; }
+.site-tools { position: fixed; right: 18px; bottom: 18px; z-index: 40; }
 .site-tools a { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--navy); box-shadow: var(--shadow-md); font-size: 12px; font-weight: 700; text-decoration: none; }
 .site-tools a:hover { background: var(--surface-2); }
 @media (max-width: 640px) { .site-tools { right: 10px; bottom: 10px; } .site-tools a { min-height: 34px; padding: 6px 9px; font-size: 11px; } }
@@ -504,15 +559,15 @@ html[data-theme="dark"] .clinical-disclaimer, html[data-theme="dark"] .detail-di
     html = html.replace(/<div class="study-route">\$\{highlight\(s\.regimenSummary\)\}<\/div>/g, '<div class="study-route"><span class="study-regimen-label">Study regimen</span>${highlight(s.regimenSummary)}</div><div class="regimen-status ${escapeHtml(s.regimenDetailStatus)}">${escapeHtml(s.regimenStatusLabel)}</div>');
   }
 
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<tr data-study="${s.id}">',
     '<tr data-study="${s.id}" tabindex="0">',
+    'table row tabindex',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<td><strong>${highlight(s.intervention)}</strong><div class="table-secondary">${highlight(s.regimenSummary)}</div></td>',
     '<td><strong>${highlight(s.intervention)}</strong><div class="table-secondary">${highlight(s.regimenSummary)}</div><div class="regimen-status ${escapeHtml(s.regimenDetailStatus)}">${escapeHtml(s.regimenStatusLabel)}</div></td>',
+    'table provenance pill',
   );
 
   const detailSection = '<section class="detail-section"><h3>Administration</h3><p>${escapeHtml(s.regimenSummary)}</p></section>';
@@ -523,10 +578,10 @@ html[data-theme="dark"] .clinical-disclaimer, html[data-theme="dark"] .detail-di
     if (html.includes(alreadyRenamed)) html = replaceLiteral(html, alreadyRenamed, renamedDetailSection);
   }
 
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<div class="detail-badges">${domainBadge(s)}${stateBadge(s)}${badge(s.category,\'neutral\')}${badge(s.grade||\'Unrated\',\'neutral\')}</div>',
     '<div class="detail-badges">${domainBadge(s)}${stateBadge(s)}${badge(s.category,\'neutral\')}${badge(s.grade||\'Unrated\',\'neutral\')}</div><div class="detail-disclaimer" role="note"><strong>Unreviewed educational summary:</strong> Clinical faculty review has not been performed; verify current product labels and primary publications before clinical use.</div>',
+    'detail modal disclaimer',
   );
 
   const notesMetadata = '<div class="metadata-key">Verification notes</div><div>${escapeHtml(s.notes||\'—\')}</div>';
@@ -537,118 +592,123 @@ html[data-theme="dark"] .clinical-disclaimer, html[data-theme="dark"] .detail-di
   // RDCT-02: single shared EVIDENCE_STATE_ORDER across donut, domain cards, and sidebar filters.
   const stateListLiteral = "['Landmark / Pivotal','Comparative / Randomized','Emerging / Active','Observational / Supportive','Negative / Neutral','Critical / Retracted']";
   const enhancedStateListLiteral = "['Landmark / Pivotal','Comparative / Randomized','Emerging / Active','Observational / Supportive','Negative / Neutral','Critical / Retracted','Source mismatch / Quarantined']";
-  html = replaceLiteral(html, `const order = ${stateListLiteral};`, `const order = ${enhancedStateListLiteral};`);
-  html = replaceLiteral(html, `const stateOrder = ${stateListLiteral};`, `const stateOrder = ${enhancedStateListLiteral};`);
+  html = replaceAllRequired(html, `const order = ${stateListLiteral};`, `const order = ${enhancedStateListLiteral};`, 'donut state order');
+  html = patch(`const stateOrder = ${stateListLiteral};`, `const stateOrder = ${enhancedStateListLiteral};`, 'domain/filter stateOrder');
 
   // RDCT-03: valid downloadable open exports in Methods & audit.
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<p>These links work when the dashboard is opened from the extracted package.</p>',
     '<p>Open exports generated from the 214-study evidence map and 2026-08-12 provenance revision.</p>',
+    'methods download description',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "const d=APP.meta.downloads;const cards=[['Evidence workbook','Complete 214-row evidence map',d.workbook],['Anki deck','642-card APKG',d.anki],['Anki TSV','Editable import fallback',d.tsv],['Deck guide','Import and interpretation notes',d.guide]];",
     "const d=APP.meta.downloads;const cards=[['Evidence CSV','Complete 214-study CSV export',d.csv],['Evidence TSV','Tab-delimited import export',d.tsv],['Evidence JSON','Full dataset and audit JSON',d.json],['Methods & audit note','Summary, caveats, and review status',d.guide]];",
+    'methods download cards',
   );
 
   // RDCT-04: single-pass highlight() immune to HTML tag/entity corruption.
-  html = replaceLiteral(
-    html,
+  html = patch(
     "function highlight(text) { const free=parseQuery(state.query).free.filter(t=>t.length>1); let out=escapeHtml(text); free.slice(0,5).forEach(term=>{ const safe=term.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&'); out=out.replace(new RegExp(`(${safe})`,'ig'),'<mark>$1</mark>'); }); return out; }",
     "function highlight(text) { const raw=String(text??''); const terms=[...new Set(parseQuery(state.query).free.filter(t=>t.length>1))].slice(0,5).sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')); if(!terms.length)return escapeHtml(raw); const re=new RegExp(`(${terms.join('|')})`,'ig'); let out=''; let last=0; for(const m of raw.matchAll(re)){ const idx=m.index??0; if(idx>last)out+=escapeHtml(raw.slice(last,idx)); out+=`<mark>${escapeHtml(m[0])}</mark>`; last=idx+m[0].length; } if(last<raw.length)out+=escapeHtml(raw.slice(last)); return out; }",
+    'single-pass highlight()',
   );
 
   // RDCT-05: top-level unreviewed-dataset disclaimer & accurate hero/sidebar metadata.
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<div class="hero-kicker">Verified evidence map · 2026-07-28</div>',
     '<div class="hero-kicker">Educational evidence synthesis · Cutoff 2026-07-28 · Revised 2026-08-12</div>',
+    'hero kicker',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<span>160 bibliographic citations</span>',
     '<span>213 primary/registry citations</span>',
+    'hero citation count',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
+    'Search all 26 study fields, combine filters, bookmark studies, compare up to four records, and export the current result set.',
+    'Search all study fields, combine filters, bookmark studies, compare up to four records, and export the current result set.',
+    'studiesView description',
+  );
+  html = patch(
     '<div class="sidebar-footer">Dataset current through <strong>2026-07-28</strong><br>Source workbook SHA-256:<br><span id="sourceSha" class="mono"></span></div>',
     '<div class="sidebar-footer">Dataset cutoff <strong>2026-07-28</strong> · Regimen revision <strong>2026-08-12</strong><br>Clinical faculty review: <strong>Not performed</strong><br>Source workbook SHA-256:<br><span id="sourceSha" class="mono"></span></div>',
+    'sidebar footer',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<div id="kpiGrid" class="kpi-grid"></div>',
     '<div class="clinical-disclaimer" role="note"><strong>Educational synthesis — clinical faculty review not performed.</strong> Regimen summaries reflect automated ClinicalTrials.gov and primary-publication reconciliation through 2026-08-12; do not treat normalized text as clinically approved or patient-specific prescribing guidance.</div>\n      <div id="kpiGrid" class="kpi-grid"></div>',
+    'overview disclaimer',
   );
 
   // RDCT-08: safe URL scheme validation + rel="noopener noreferrer" + formula-safe CSV export.
-  html = replaceLiteral(
-    html,
+  html = patch(
     "function linkButton(url,label){return url?`<a class=\"button small\" href=\"${escapeHtml(url)}\" target=\"_blank\" rel=\"noopener\">${escapeHtml(label)} ${icons.external}</a>`:'';}",
     "function linkButton(url,label){if(!url)return '';try{const u=new URL(String(url));if(u.protocol!=='http:'&&u.protocol!=='https:')return '';return `<a class=\"button small\" href=\"${escapeHtml(u.href)}\" target=\"_blank\" rel=\"noopener noreferrer\">${escapeHtml(label)} ${icons.external}</a>`;}catch(_){return '';}}",
+    'linkButton()',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "const quote=v=>'\"'+String(v??'').replace(/\"/g,'\"\"')+'\"';",
     "const quote=v=>{const s=String(v??'');const safe=/^[=+\\-@\\t\\r]/.test(s)?\"'\"+s:s;return '\"'+safe.replace(/\"/g,'\"\"')+'\"';};",
+    'exportCsv() quote helper',
   );
 
   // RDCT-09 & RDCT-10: keyboard accessibility, mobile sidebar close, field prefixes, nNumeric guard, page tools nav.
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<aside id="sidebar" class="sidebar" aria-label="Dashboard navigation and filters">',
     '<aside id="sidebar" class="sidebar" aria-label="Dashboard navigation and filters">\n    <div class="sidebar-mobile-head"><span class="sidebar-title" style="margin:0">Navigation &amp; filters</span><button id="closeSidebarButton" class="icon-button" type="button" aria-label="Close navigation and filters">×</button></div>',
+    'mobile sidebar close button',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     'data-domain="${escapeHtml(d.domain)}" tabindex="0">',
     'data-domain="${escapeHtml(d.domain)}" tabindex="0" role="button">',
+    'domain card role=button',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     '<article class="spotlight-card" data-study="${s.id}">',
     '<article class="spotlight-card" data-study="${s.id}" tabindex="0" role="button">',
+    'spotlight card keyboard attributes',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "m=token.match(/^(domain|condition|trial|drug|intervention|target|endpoint|status|state|route|design|grade|citation):(.+)$/i);",
     "m=token.match(/^(domain|condition|trial|drug|intervention|target|endpoint|status|state|route|design|grade|citation|nct|doi|provenance):(.+)$/i);",
+    'structured search prefixes',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "function fieldValue(study, field) { const map={domain:'domain',condition:'condition',trial:'trial',drug:'intervention',intervention:'intervention',target:'target',endpoint:'endpoint',status:'status',state:'evidenceState',route:'administration',design:'design',grade:'grade',citation:'citation'}; return normalize(study[map[field]]||''); }",
     "function fieldValue(study, field) { if(field==='trial')return normalize(`${study.displayTitle||''} ${study.trial||''}`); if(field==='route')return normalize(`${study.regimenSummary||''} ${study.administration||''}`); const map={domain:'domain',condition:'condition',drug:'intervention',intervention:'intervention',target:'target',endpoint:'endpoint',status:'status',state:'evidenceState',design:'design',grade:'grade',citation:'citation',nct:'nct',doi:'doi',provenance:'regimenStatusLabel'}; return normalize(study[map[field]]||''); }",
+    'fieldValue() mapping',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "for (const n of parsed.numeric) { const actual=n.field==='year'?study.yearNum:study.nNumeric; if(!compareNumeric(actual,n.op,n.value)) return {match:false,score:0}; }",
     "for (const n of parsed.numeric) { const actual=n.field==='year'?study.yearNum:study.nNumeric; if(n.field==='n'&&!actual) return {match:false,score:0}; if(!compareNumeric(actual,n.op,n.value)) return {match:false,score:0}; }",
+    'nNumeric missing sample-size guard',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "$('#mobileFilterButton').onclick=()=>$('#sidebar').classList.toggle('open');$('#openFiltersButton').onclick=()=>$('#sidebar').classList.add('open');",
     "$('#mobileFilterButton').onclick=()=>$('#sidebar').classList.toggle('open');$('#openFiltersButton').onclick=()=>$('#sidebar').classList.add('open');if($('#closeSidebarButton'))$('#closeSidebarButton').onclick=()=>$('#sidebar').classList.remove('open');document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button,a,input,select,textarea')){const t=e.target.closest('.domain-bar-row,.domain-card,.spotlight-card,tr[data-study]');if(t){e.preventDefault();t.click();}}if(e.key==='Escape'&&$('#sidebar').classList.contains('open'))$('#sidebar').classList.remove('open');});",
+    'keyboard delegation and sidebar close',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     '</body>',
     '<nav class="site-tools" role="toolbar" aria-label="Page tools"><a href="/apps">← Back to apps</a></nav>\n</body>',
+    'site-tools navigation bar',
   );
 
-  html = replaceLiteral(
-    html,
+  html = patch(
     "const fields=['trial','year'",
     "const fields=['displayTitle','trial','year'",
+    'exportCsv() displayTitle field',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "'intervention','administration','target'",
     "'intervention','regimenSummary','regimenDetailStatus','administration','target'",
+    'exportCsv() regimen fields',
   );
-  html = replaceLiteral(
-    html,
+  html = patch(
     "'citation','sourceUrl','registryUrl'",
     "'citation','sourceVerification','sourceUrl','registryUrl'",
+    'exportCsv() sourceVerification field',
   );
 
   if (!html.includes('regimenDetailStatus') || !html.includes('displayTitle') || !html.includes('Source verification')) {

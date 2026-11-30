@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   buildDownloadArtifacts,
   enhanceDashboardHtml,
+  resolveSafeDashboardArtifactPath,
   validateEvidenceDetailRelease,
 } from './rheum-derm-evidence-details.mjs';
 
@@ -40,8 +41,8 @@ const EXPECTED_HTML_BYTES = 864417;
 const EXPECTED_HTML_SHA256 = '7da4751bb81838b1dfd7be71a4209d0b90fbcea0c0235b07d6e1da2f4f4e86dc';
 const EXPECTED_REGISTRY_BYTES = 287865;
 const EXPECTED_REGISTRY_SHA256 = '0744c5d276c2122e0e4a28de39425e7878747ef57d8025c814b00f83f93df8fb';
-const EXPECTED_ENHANCED_BYTES = 1247757;
-const EXPECTED_ENHANCED_SHA256 = '4b996a7054537c316648c1d105f720bf6d4a760f0e4da8970042f04913261089';
+const EXPECTED_ENHANCED_BYTES = 1247671;
+const EXPECTED_ENHANCED_SHA256 = '1efcd0e0692bce77bdaf2a27322264a37847037a2b582ff4b8ce9b8cb5f1f702';
 
 function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
@@ -154,7 +155,7 @@ async function main() {
   const artifacts = buildDownloadArtifacts(enhancedApp);
   let wroteArtifacts = 0;
   for (const [filename, content] of Object.entries(artifacts)) {
-    const targetPath = path.join(DASHBOARD_DIR, filename);
+    const targetPath = resolveSafeDashboardArtifactPath(DASHBOARD_DIR, filename);
     if (await writeIfChanged(targetPath, Buffer.from(content, 'utf8'))) {
       wroteArtifacts += 1;
     }
