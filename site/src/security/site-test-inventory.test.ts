@@ -115,11 +115,10 @@ function isExcludedPublicFile(relPath: string, patterns: string[]): boolean {
   return false
 }
 
-// Non-production dermpath files scheduled for deletion on remediation/site-dermpath (DPNV-05).
-const PENDING_DERMPATH_REMOVAL = new Set([
+const REMOVED_DERMPATH_DEV_FILES = [
   'site/public/apps/dermatopathology-modern/deduplication-visualization.html',
   'site/public/apps/dermatopathology-modern/test-fixes.html'
-])
+]
 
 describe('Site/app canonical inventory (docs/site-test-inventory.md)', () => {
   it('is parseable and has the required top-level keys', () => {
@@ -269,11 +268,14 @@ describe('Site/app canonical inventory (docs/site-test-inventory.md)', () => {
       .filter((abs) => /\.html?$/i.test(abs))
       .map((abs) => path.relative(repoRoot, abs).split(path.sep).join('/'))
 
+    for (const relFile of REMOVED_DERMPATH_DEV_FILES) {
+      expect(fs.existsSync(path.resolve(repoRoot, relFile)), `Non-production file must stay deleted: ${relFile}`).toBe(false)
+    }
+
     const uninventoried: string[] = []
     for (const relFile of htmlFiles) {
       if (inventoriedFiles.has(relFile)) continue
       if (isExcludedPublicFile(relFile, exclusionPatterns)) continue
-      if (PENDING_DERMPATH_REMOVAL.has(relFile)) continue
       uninventoried.push(relFile)
     }
 

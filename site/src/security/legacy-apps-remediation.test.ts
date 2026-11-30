@@ -33,7 +33,6 @@ const validPdfStudioTools = new Set([
   'stamp',
   'assemble',
   'metadata',
-  'ocr',
   'compress',
   'textextract'
 ])
