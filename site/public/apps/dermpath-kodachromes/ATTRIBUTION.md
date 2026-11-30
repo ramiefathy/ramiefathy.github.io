@@ -1,6 +1,6 @@
 # Image attribution and license inventory
 
-Code and collection do not change individual image rights. Crops retain their source license and disclose the altered panel extent. All 423 images (276 study images + 80 differential comparison images + 67 board review MCQ images) carry commercial-compatible open-access licenses (`CC BY 4.0`, `CC BY 3.0`, `CC BY 2.0`, `CC BY-SA 4.0`, `CC BY-SA 3.0`, or `CC0 1.0`) with zero Non-Commercial (`NC`) licenses.
+Code and collection do not change individual image rights. Crops retain their source license and disclose the altered panel extent. All 421 images (275 study images + 79 differential comparison images + 67 board review MCQ images) carry commercial-compatible open-access licenses (`CC BY 4.0`, `CC BY 3.0`, `CC BY 2.0`, `CC BY-SA 4.0`, `CC BY-SA 3.0`, or `CC0 1.0`) with zero Non-Commercial (`NC`) licenses.
 
 ## app-plate-001 — Normal follicular microanatomy
 Creator/authors: ['Oscar Tellechea', 'José Carlos Cardoso', 'José Pedro Reis', 'Leonor Ramos', 'Ana Rita Gameiro', 'Inês Coutinho', 'António Poiares Baptista']
@@ -14,7 +14,7 @@ SHA-256: 481562dc16d221ae76284d4cc0fcaf92c2901eb6fc44feaaadf1d59456ca068a
 Creator/authors: Brandon T. Beal, Taryn Blaha, David D. Xiong, Sarah H. Schneider, Steven D. Billings, Anthony P. Fernandez, Shilpi Khetarpal
 Source: https://commons.wikimedia.org/wiki/File:Vacuolar_interface_dermatitis,_original.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Keep as vacuolar interface reaction pattern.
 SHA-256: 35496973b358ea58f38abed98f027131b194a802011d10ad597aa67f4b4d2786
 
@@ -22,7 +22,7 @@ SHA-256: 35496973b358ea58f38abed98f027131b194a802011d10ad597aa67f4b4d2786
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Vacuolar_interface_dermatitis_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep interface reaction pattern.
 SHA-256: 9440684e4ed8fe9117b509bdfc341464c40fd85041055134ab2e18b3d26bfdb7
 
@@ -30,7 +30,7 @@ SHA-256: 9440684e4ed8fe9117b509bdfc341464c40fd85041055134ab2e18b3d26bfdb7
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Confluent_epidermal_necrosis_-_low_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep overview paired with app-plate-004.
 SHA-256: 90c1ad4b4adacd5710a8dc931cd37bc006c4acea32fff97f439adb029eac556c
 
@@ -38,7 +38,7 @@ SHA-256: 90c1ad4b4adacd5710a8dc931cd37bc006c4acea32fff97f439adb029eac556c
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Confluent_epidermal_necrosis_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep as necrosis detail.
 SHA-256: 46b9c6bba2ebd874373f8fdca4c300d0e4220446223725a87afaacc7c1c331f4
 
@@ -46,7 +46,7 @@ SHA-256: 46b9c6bba2ebd874373f8fdca4c300d0e4220446223725a87afaacc7c1c331f4
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Confluent_epidermal_necrosis_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep as additional source field if source verified.
 SHA-256: d33d38577066076f92413c2c99f2e2e1cd7ee1faa266b19ef43ae62642c88ab9
 
@@ -58,20 +58,12 @@ Creative Commons Attribution 4.0 International (CC BY 4.0)
 Changes: Keep source F4, label source-confirmed allergic contact dermatitis after diphencyprone.
 SHA-256: 17bc2dc0e7f829e954751126e7f791475d4e13b7f7ab34d63ba0f72de3b3f6d8
 
-## app-plate-006 — Pityriasis rubra pilaris
-Creator/authors: Rajalakshmi Tirumalae
-Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10480444/
-License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
-https://creativecommons.org/licenses/by-nc-sa/3.0/ This is an open-access article distributed under the terms of the Creative Commons Attribution-Noncommercial-Share Alike 3.0 Unported, which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.
-Changes: Keep crop a only as source-reported PRP checkerboard cornification. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
-SHA-256: 969029db7fbf49b3480d358c3f1e90594e0eae31349427fb481143f3a7ab416b
-
 ## prior-005 — Pityriasis rubra pilaris
 Creator/authors: Jianlan Zhang, Yuyue Zuo, Ruili Jiang, Yun Xia, Jinbo Chen
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10589495/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 https://creativecommons.org/licenses/by/4.0/ This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY) . The use, distribution or reproduction in other forums is permitted, provided the original author(s) and the copyright owner(s) are credited and that the original publication in this journal is cited, in accordance with accepted academic practice. No use, distribution or reproduction is permitted which does not comply with these terms.
-Changes: Keep source PRP as overview, supplement with app-plate-006 cornification detail.
+Changes: Keep source PRP overview (dilated follicular ostium with keratin plug and perifollicular shoulder parakeratosis).
 SHA-256: 8fa6c2ed7879cba60524b6cfdc683c840070d384f7f813cfa03100dddb036f8f
 
 ## app-plate-007 — Psoriasis: cornification pattern
@@ -99,7 +91,7 @@ Changes: Keep with exact source 'NME in glucagonoma'; reaction-pattern case may 
 SHA-256: 65837b39f361afe4a8fc3d7f422b6fe2b737cf95fb12bed4b022017e77cd56a0
 
 ## app-plate-009 — Lichen simplex chronicus
-Creator/authors: Open-Access Authors (CC BY 4.0)
+Creator/authors: Paulo Ricardo Criado; Mayra Ianhez; Roberta Fachini Jardim Criado; Juliana Nakano; Daniel Lorenzini; Hélio Amante Miot
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11342992/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -110,7 +102,7 @@ SHA-256: 542c0788dc088b1eac4e0f434eb7eb673b25baf55952cb6eefe4abae4a0b1016
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Granuloma_annulare_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep overview paired with app-plate-011.
 SHA-256: 47ce5b03c1554409a25a0c8aa8eb7203e0391d7f8e72b6f523e19026a35a6f72
 
@@ -118,7 +110,7 @@ SHA-256: 47ce5b03c1554409a25a0c8aa8eb7203e0391d7f8e72b6f523e19026a35a6f72
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Granuloma_annulare_-_add_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep detail.
 SHA-256: 6dc75ab8e213d6ddae7c2d5a90a3b0f73772c5f7dc130df488973831d71b74dd
 
@@ -126,7 +118,7 @@ SHA-256: 6dc75ab8e213d6ddae7c2d5a90a3b0f73772c5f7dc130df488973831d71b74dd
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Granuloma_annulare_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep if current source matches.
 SHA-256: f77b3d751f040072c79d8f4988c3f75a8bb9677a9b261bf39a84f1aad7ed3af7
 
@@ -142,12 +134,12 @@ SHA-256: e8509588cddd441db9302bcaa2ac735d51ae7d824e25d7ab74d5e2d469eee921
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Necrobiosis_lipoidica_-_low_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep NL overview with app-plate-012 detail.
 SHA-256: b38fb99d65ba41ed6788cf4f99d3b4733a0bc0b8da396fc4383cb3cc069e0a5d
 
 ## app-plate-013 — Cutaneous sarcoidosis
-Creator/authors: JAAD Case Reports Authors (CC BY 4.0)
+Creator/authors: Abdulelah Aldossari; Mohammed BinMayouf; Ibrahim Alfuraih
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13396612/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -155,7 +147,7 @@ Changes: Keep A-B; allow source caption qualifier occasional fibrinoid necrosis.
 SHA-256: 495034049f301172e3824040c6cd9bbcc31fa3fd23a876df92d8f72c0a4f0a24
 
 ## prior-011 — Cutaneous sarcoidosis
-Creator/authors: See source
+Creator/authors: Sonia Selvaraj; Ambigai SSK; Sudha Rangarajan; Leena Dennis Joseph; Adikrishnan Swaminathan
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12208277/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -179,7 +171,7 @@ Changes: Keep if primary source confirms IGD.
 SHA-256: 2cb696f2f3380d9999bc1f37b7ae94b02af0e9a22076ea8e57401b2bd3b19fbb
 
 ## app-plate-015 — Granulomatous rosacea
-Creator/authors: Anais Brasileiros de Dermatologia Authors (CC BY 4.0)
+Creator/authors: Jun Omatsu; Noboru Oshima
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12731922/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -187,7 +179,7 @@ Changes: Keep source F10; label inset source-reported Demodex fragments.
 SHA-256: ec3592c0b6e7c87d8b571cfa1e5312a95e484405728cabedaec3feaa95647db2
 
 ## prior-013 — Granulomatous rosacea
-Creator/authors: See source
+Creator/authors: Rawan S Almutairi; Humoud Y Al-Sabah
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10505268/
 License: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -198,7 +190,7 @@ SHA-256: 1b5bd97d23711c061d1b4f2cfac4c1284ba94f302bb818ceb46ab8fb9163cda9
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Lichen_sclerosus_-_low_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep overview with detail app-plate-017.
 SHA-256: bc01b7c5b72833a852d50f221eda4a6142940676756248d55ea2e015620815fb
 
@@ -206,7 +198,7 @@ SHA-256: bc01b7c5b72833a852d50f221eda4a6142940676756248d55ea2e015620815fb
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Lichen_sclerosus_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep detail.
 SHA-256: dea4445bf48f0d741fe715d96091c460f2412c0275782b63ff0b3cfb9849db85
 
@@ -214,7 +206,7 @@ SHA-256: dea4445bf48f0d741fe715d96091c460f2412c0275782b63ff0b3cfb9849db85
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Lichen_sclerosus_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep cleaner LSc architecture companion.
 SHA-256: c153965a7ab5f271e47dad26cba85f89f4d3242c40c89e0225c9a2a48ce856f3
 
@@ -222,7 +214,7 @@ SHA-256: c153965a7ab5f271e47dad26cba85f89f4d3242c40c89e0225c9a2a48ce856f3
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Morphea_--_low_mag.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Keep overview plus app-plate-019.
 SHA-256: 8f5b1eee4cd3457f073a22b6beae91e6cc90746f595e80dae30994e0d5e06edc
 
@@ -230,12 +222,12 @@ SHA-256: 8f5b1eee4cd3457f073a22b6beae91e6cc90746f595e80dae30994e0d5e06edc
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Morphea_--_high_mag.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Keep detail.
 SHA-256: d7e3da45a372b2adf3bcecaf25132fc10fda8c456c92b2c87c72509698029f06
 
 ## prior-015 — Morphea / dermal sclerosis
-Creator/authors: See source
+Creator/authors: Matthew A. Drescher; Douglas W. Murray; Douglas J. Grider
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13392509/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article under the terms of the https://creativecommons.org/licenses/by/4.0/ License, which permits use, distribution and reproduction in any medium, provided the original work is properly cited.
@@ -262,7 +254,7 @@ SHA-256: a62ba183415455f5aea3d6023ff0420269da87d73eaaf5f550380757fdb3710f
 Creator/authors: Ed Uthman  from Houston, TX, USA
 Source: https://commons.wikimedia.org/wiki/File:Sweet_Syndrome_(neutrophilic_dermatosis)_(4703669338).jpg
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
- Creative Commons Attribution 2.0
+Creative Commons Attribution 2.0
 Changes: Keep source-labelled Sweet syndrome overview.
 SHA-256: b7c180ac908f5260db38034c5110781a6bbb90e6596864990b569c1b30900577
 
@@ -270,7 +262,7 @@ SHA-256: b7c180ac908f5260db38034c5110781a6bbb90e6596864990b569c1b30900577
 Creator/authors: Ed Uthman  from Houston, TX, USA
 Source: https://commons.wikimedia.org/wiki/File:Sweet_Syndrome_(neutrophilic_dermatosis)_(4703671002).jpg
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
- Creative Commons Attribution 2.0
+Creative Commons Attribution 2.0
 Changes: Keep source-labelled Sweet detail; add higher detail if testing neutrophil identification.
 SHA-256: 0ec488931452c1cd2771f0f7ffed69e644292e0ffe6adccdf2cd46beb99fbad2
 
@@ -278,7 +270,7 @@ SHA-256: 0ec488931452c1cd2771f0f7ffed69e644292e0ffe6adccdf2cd46beb99fbad2
 Creator/authors: Nadia M Mustafa, Mark Lavizzo.
 Source: https://commons.wikimedia.org/wiki/File:Sweet%27s_syndrome_pathology.jpg
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
- Creative Commons Attribution 2.0
+Creative Commons Attribution 2.0
 Changes: Keep source-confirmed Sweet pattern if source resolved.
 SHA-256: 54d6fa801d0968ce132ce38b93dfd70036fe8066ffd65cb256c29217b958f6f9
 
@@ -310,7 +302,7 @@ SHA-256: 1d8b256fa54d3f3ee8254e1e793f597b398ec35e2c86f61d0a22de62a0b9d103
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Leukocytoclastic_vasculitis_--_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep as LCV detail.
 SHA-256: f03793a04fdddf8649f8ca6e01293c66caba924bf690bcbf9b40a96507401f2b
 
@@ -318,7 +310,7 @@ SHA-256: f03793a04fdddf8649f8ca6e01293c66caba924bf690bcbf9b40a96507401f2b
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Leukocytoclastic_vasculitis_--_very_low_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep overview only, pair app-plate-024 detail.
 SHA-256: 785aeca0255c444a8e5f6bbcd6aea2ed2754b7f8c837bad2972706319456603f
 
@@ -343,7 +335,7 @@ Creator/authors: Riddhi D. Patel; Simran Chadha; Karishma Daftary; Lida Zheng
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12423719/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Label 'von Kossa A; H&E B-C'; noncommercial-only display.
+Changes: Label 'Panel A: H&E · Panel B: von Kossa (zoomed)'.
 SHA-256: cec85d1f03eab0c8bbed205d9a5177fb2a627f081ec21fcb58ecb3793df5217d
 
 ## app-plate-026 — Arteriolosclerotic ulcer of Martorell
@@ -367,7 +359,7 @@ Creator/authors: Priscila Neri Lacerda; Lucas Campos Garcia; Izabelle Ferreira d
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11963012/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Keep source Martorell diagnosis with panel c diagnostic support, noncommercial-only.
+Changes: Keep source Martorell diagnosis with panel c diagnostic support.
 SHA-256: 2ac5d5f3059731748dfe80f80e090046c861e17889273b46134e2bb940502b86
 
 ## app-plate-027 — Erythema nodosum
@@ -419,7 +411,7 @@ Changes: Keep D as source-reported fat injury.
 SHA-256: cd9eeb7203c664b1682f95ca77b14f9d16dc6d3d173ddfb459d9eb54bea4cf31
 
 ## prior-023 — Lupus panniculitis
-Creator/authors: See source
+Creator/authors: Hasan Almoosawi; Fatima Samiey; Ameen Al Awadhi
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13081429/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -451,7 +443,7 @@ Changes: Keep E as source-reported crystalline clefts.
 SHA-256: 1719b551ad08aea6de2fe508e1f114251af18493424cf5f7daac22d7b6ccb89b
 
 ## prior-024 — Subcutaneous fat necrosis of the newborn
-Creator/authors: See source
+Creator/authors: Eri Ohta; Kayo Yamamoto; Natsuko Saito-Sasaki; Etsuko Okada; Yu Sawada
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12426293/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -486,7 +478,7 @@ SHA-256: a884286768a8e56c458fa05d6bed1b36d31365aa5201c4231df8b1bfd4998406
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Pemphigus_vulgaris_-_low_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep overview with app-plate-035.
 SHA-256: 31aca8ee798628c5749de50a42bbae43b6bbb00b5f4c39cdd4285f7c39291670
 
@@ -494,7 +486,7 @@ SHA-256: 31aca8ee798628c5749de50a42bbae43b6bbb00b5f4c39cdd4285f7c39291670
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Pemphigus_vulgaris_-_very_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep detail.
 SHA-256: 3612e910c91f8ff5383794d14e7a0477a2d8c05073449f3ad0d13c5efb0d2e55
 
@@ -502,7 +494,7 @@ SHA-256: 3612e910c91f8ff5383794d14e7a0477a2d8c05073449f3ad0d13c5efb0d2e55
 Creator/authors: Emmanuelm  ( talk )
 Source: https://commons.wikimedia.org/wiki/File:Pemphigus_immunofluorescence.jpg
 License: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0
- Creative Commons Attribution 3.0
+Creative Commons Attribution 3.0
 Changes: Keep IF with explicit separate-source warning.
 SHA-256: 973e65e5633bc8fa50c3373a553483f328ed8f0aea97d99291d35282dd61b7c8
 
@@ -510,7 +502,7 @@ SHA-256: 973e65e5633bc8fa50c3373a553483f328ed8f0aea97d99291d35282dd61b7c8
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Pemphigus_vulgaris_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep PV overview if source matched.
 SHA-256: c7e730551768cf70d8f5e013f010ff5b190ca496a0647550741d3795dfa6c495
 
@@ -518,7 +510,7 @@ SHA-256: c7e730551768cf70d8f5e013f010ff5b190ca496a0647550741d3795dfa6c495
 Creator/authors: Sarahkayb
 Source: https://commons.wikimedia.org/wiki/File:Skin_Pemphigoid_Medium_Magnification.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Keep BP pattern image.
 SHA-256: 99568fbd3e129c15e77f3064fffadd33cd2b3a09b416d2655ee0ba73b4248db7
 
@@ -526,7 +518,7 @@ SHA-256: 99568fbd3e129c15e77f3064fffadd33cd2b3a09b416d2655ee0ba73b4248db7
 Creator/authors: Jenny Giang, Marc A. J. Seelen, Martijn B. A. van Doorn, Robert Rissmann,Errol P. Prens and Jeffrey Damman
 Source: https://commons.wikimedia.org/wiki/File:Micrograph_of_bullous_pemphigoid.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Keep BP pattern composite.
 SHA-256: 42f8dfd96279c57c2d3621ec7881dde2bfb28a5c63318784a24cc9d81f164902
 
@@ -534,12 +526,12 @@ SHA-256: 42f8dfd96279c57c2d3621ec7881dde2bfb28a5c63318784a24cc9d81f164902
 Creator/authors: Beatriz Di Martino Ortiz, Hugo Macchi, Celeste Valiente Rebull, María Lorena Re Dominguez, Guadalupe Barboza
 Source: https://commons.wikimedia.org/wiki/File:Micrograph_of_dermatitis_herpetiformis.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Keep as DH papillary neutrophil pattern.
 SHA-256: 0ec904cfc7508601e7c055ff12c27214b0907b049c27723789bd4c8adf5a44ba
 
 ## prior-030 — Dermatitis herpetiformis: papillary neutrophils
-Creator/authors: See source
+Creator/authors: Armaghan Kazeminejad; Fatemeh Montazer; Mohammad Malekan
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12606443/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article under the terms of the http://creativecommons.org/licenses/by/4.0/ License, which permits use, distribution and reproduction in any medium, provided the original work is properly cited.
@@ -550,12 +542,12 @@ SHA-256: b07d26651945e491e354d62c7c7b0ce90e4038f380d7d53647adc460ac9ca582
 Creator/authors: Maryam Saleem, Hassaan Iftikhar
 Source: https://commons.wikimedia.org/wiki/File:Micrograph_of_linear_IgA_bullous_dermatosis.jpg
 License: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0
- Creative Commons Attribution 3.0
+Creative Commons Attribution 3.0
 Changes: Keep as source-reported linear IgA H&E reaction, not confirmatory diagnostic image.
 SHA-256: 16ba412564534d4f1cc0f89301c978b0464374668d4c4d5c1abef50863ad55f3
 
 ## prior-031 — Linear IgA bullous dermatosis
-Creator/authors: See source
+Creator/authors: Marion Silagy; Priscille Carvalho; Billal Tedbirt; Clémence Tamarit; Marion Carrette; Florence Tétart; Alexis Lefebvre
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11924383/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an Open Access article distributed under the terms of the Creative Commons Attribution License ( https://creativecommons.org/licenses/by/4.0/ ), which permits unrestricted reuse, distribution, and reproduction in any medium, provided the original work is properly cited.
@@ -574,11 +566,7 @@ SHA-256: 212c6a9e1262ab66ce67fcc2dc33ef4ce4aa6574228eb9603d6f0a3e70216edf
 Creator/authors: Department of Pathology, Calicut Medical College
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_molluscum_contagiosum.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
-.mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progressive,#6485d1);background-color:var(--background-color-neutral-subtle,#fbfcff);color:var(--color-base,#202122);box-sizing:border-box;border-inline-start-width:8px}.mw-parser-output .messagebox.mbox-small{font-size:88%;line-height:1.25em}.mw-parser-output .mbox-warning,.mw-parser-output .mbox-speedy{border:2px solid var(--border-color-error,#b22222);background:var(--background-color-error-subtle,#ffdbdb);border-inline-start-width:8px}.mw-parser-output .mbox-serious,.mw-parser-output .mbox-delete,.mw-parser-output .mbox-stop{border:2px solid var(--border-color-error,#b22222);border-inline-start-width:8px}.mw-parser-output .mbox-issue,.mw-parser-output .mbox-content{border:2px solid #f28500;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-query,.mw-parser-output .mbox-style{border:2px solid #f4c430;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-shit{border:2px solid #960;border-inline-start-width:8px}.mw-parser-output .mbox-license{border:2px solid #88a;border-inline-start-width:initial}.mw-parser-output .mbox-legal{border:2px solid var(--border-color-notice,#666);background:var(--background-color-base,#fff);border-inline-start-width:8px}.mw-parser-output .mbox-honor{border:2px solid #ca3;background:var(--background-color-warning-subtle,#fcf4db);border-inline-start-width:8px}.mw-parser-output .mbox-growth{border:2px solid #8d4;background:var(--background-color-success-subtle,#d5fdf4);border-inline-start-width:8px}.mw-parser-output .mbox-move{border:2px solid #93c;border-inline-start-width:8px}.mw-parser-output .mbox-protection,.mw-parser-output .mbox-message{border:2px solid var(--border-color-base,#aaa);border-inline-start-width:8px}.mw-parser-output .messagebox .mbox-text{border:none;padding:0.25em 0.9em;width:100%}.mw-parser-output .messagebox .mbox-image{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0.9em;padding-inline-end:0;text-align:center}.mw-parser-output .messagebox .mbox-imageright{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0;padding-inline-end:0.9em;text-align:center}.mw-parser-output .messagebox .mbox-empty-cell{border:none;padding:0;width:1px}.mw-parser-output .messagebox .mbox-invalid-type{text-align:center}@media(min-width:720px){.mw-parser-output .messagebox{margin:4px 10%}.mw-parser-output .messagebox.mbox-small{clear:right;float:right;margin:4px 0 4px 1em;width:238px}}body.skin--responsive .mw-parser-output table.messagebox img{max-width:none!important}            This work is  free  and may be used by anyone for any purpose. If you wish to   use this content  , you do not need to request permission as long as you follow any licensing requirements mentioned on this page.
- The Wikimedia Foundation has received an e-mail confirming that the copyright holder has approved publication under the terms mentioned on this page. This correspondence has been   reviewed   by a  Volunteer Response Team (VRT) member  and stored in our  permission archive . The correspondence is available to trusted volunteers as   ticket #2014102010001497  .
-   If you have questions about the archived correspondence, please use the  VRT noticeboard . 
- Ticket link:  https://ticket.wikimedia.org/otrs/index.pl?Action=AgentTicketZoom&amp;TicketNumber=2014102010001497  
-  Find other files from the same ticket: Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0 (CC BY-SA 4.0)
 Changes: Keep molluscum overview.
 SHA-256: 54526595c0563d8986882b362d77da6ad9a79b1964b7931277cd0356e93f7473
 
@@ -586,7 +574,7 @@ SHA-256: 54526595c0563d8986882b362d77da6ad9a79b1964b7931277cd0356e93f7473
 Creator/authors: Cruz AR, Ramirez LG, Zuluaga AV, Pillay A, Abreu C, et al.
 Source: https://commons.wikimedia.org/wiki/File:Micrograph_of_secondary_syphilis.jpg
 License: CC0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en
- Creative Commons Zero, Public Domain Dedication
+Creative Commons Zero, Public Domain Dedication
 Changes: Label whole figure 'H&E A-B; T. pallidum immunostain C-D', not H&E only.
 SHA-256: 50cc5afaf1bb3763696c02e1f397f5bd176c5cedfee8e3f43b5c6461cf89ce51
 
@@ -594,7 +582,7 @@ SHA-256: 50cc5afaf1bb3763696c02e1f397f5bd176c5cedfee8e3f43b5c6461cf89ce51
 Creator/authors: Jerad M. Gardner, MD
 Source: https://commons.wikimedia.org/wiki/File:Secondary_syphilis_spirochete_eccrine_ducts_high_power.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Keep source-reported treponemal IHC with separate-source attribution.
 SHA-256: a6d85123665cca8e8b9c9a667b7219a087b221774ac4c3cd6d60ce729ec14033
 
@@ -602,7 +590,7 @@ SHA-256: a6d85123665cca8e8b9c9a667b7219a087b221774ac4c3cd6d60ce729ec14033
 Creator/authors: Jerad M. Gardner, MD
 Source: https://commons.wikimedia.org/wiki/File:Secondary_syphilis_spirochete_epidermis.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Label 'T. pallidum IHC' and pair distinct H&E source separately.
 SHA-256: 52aee8dd5d0b6d13661abd6b909dc7424e3f0e5282506af081fd7befe8883aa1
 
@@ -610,11 +598,7 @@ SHA-256: 52aee8dd5d0b6d13661abd6b909dc7424e3f0e5282506af081fd7befe8883aa1
 Creator/authors: Department of Pathology, Calicut Medical College
 Source: https://commons.wikimedia.org/wiki/File:Leprosy_-_Lepromatous_leprosy_(LL)_10x.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
-.mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progressive,#6485d1);background-color:var(--background-color-neutral-subtle,#fbfcff);color:var(--color-base,#202122);box-sizing:border-box;border-inline-start-width:8px}.mw-parser-output .messagebox.mbox-small{font-size:88%;line-height:1.25em}.mw-parser-output .mbox-warning,.mw-parser-output .mbox-speedy{border:2px solid var(--border-color-error,#b22222);background:var(--background-color-error-subtle,#ffdbdb);border-inline-start-width:8px}.mw-parser-output .mbox-serious,.mw-parser-output .mbox-delete,.mw-parser-output .mbox-stop{border:2px solid var(--border-color-error,#b22222);border-inline-start-width:8px}.mw-parser-output .mbox-issue,.mw-parser-output .mbox-content{border:2px solid #f28500;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-query,.mw-parser-output .mbox-style{border:2px solid #f4c430;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-shit{border:2px solid #960;border-inline-start-width:8px}.mw-parser-output .mbox-license{border:2px solid #88a;border-inline-start-width:initial}.mw-parser-output .mbox-legal{border:2px solid var(--border-color-notice,#666);background:var(--background-color-base,#fff);border-inline-start-width:8px}.mw-parser-output .mbox-honor{border:2px solid #ca3;background:var(--background-color-warning-subtle,#fcf4db);border-inline-start-width:8px}.mw-parser-output .mbox-growth{border:2px solid #8d4;background:var(--background-color-success-subtle,#d5fdf4);border-inline-start-width:8px}.mw-parser-output .mbox-move{border:2px solid #93c;border-inline-start-width:8px}.mw-parser-output .mbox-protection,.mw-parser-output .mbox-message{border:2px solid var(--border-color-base,#aaa);border-inline-start-width:8px}.mw-parser-output .messagebox .mbox-text{border:none;padding:0.25em 0.9em;width:100%}.mw-parser-output .messagebox .mbox-image{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0.9em;padding-inline-end:0;text-align:center}.mw-parser-output .messagebox .mbox-imageright{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0;padding-inline-end:0.9em;text-align:center}.mw-parser-output .messagebox .mbox-empty-cell{border:none;padding:0;width:1px}.mw-parser-output .messagebox .mbox-invalid-type{text-align:center}@media(min-width:720px){.mw-parser-output .messagebox{margin:4px 10%}.mw-parser-output .messagebox.mbox-small{clear:right;float:right;margin:4px 0 4px 1em;width:238px}}body.skin--responsive .mw-parser-output table.messagebox img{max-width:none!important}            This work is  free  and may be used by anyone for any purpose. If you wish to   use this content  , you do not need to request permission as long as you follow any licensing requirements mentioned on this page.
- The Wikimedia Foundation has received an e-mail confirming that the copyright holder has approved publication under the terms mentioned on this page. This correspondence has been   reviewed   by a  Volunteer Response Team (VRT) member  and stored in our  permission archive . The correspondence is available to trusted volunteers as   ticket #2014102010001497  .
-   If you have questions about the archived correspondence, please use the  VRT noticeboard . 
- Ticket link:  https://ticket.wikimedia.org/otrs/index.pl?Action=AgentTicketZoom&amp;TicketNumber=2014102010001497  
-  Find other files from the same ticket: Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0 (CC BY-SA 4.0)
 Changes: Keep overview as source-reported lepromatous leprosy.
 SHA-256: 14d5185bce71bea7b04205396f5358677a63de32fb4d13bdfe8b5a484c3397f3
 
@@ -622,11 +606,7 @@ SHA-256: 14d5185bce71bea7b04205396f5358677a63de32fb4d13bdfe8b5a484c3397f3
 Creator/authors: Department of Pathology, Calicut Medical College
 Source: https://commons.wikimedia.org/wiki/File:Leprosy_-_Lepromatous_leprosy_(LL)_40x.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
-.mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progressive,#6485d1);background-color:var(--background-color-neutral-subtle,#fbfcff);color:var(--color-base,#202122);box-sizing:border-box;border-inline-start-width:8px}.mw-parser-output .messagebox.mbox-small{font-size:88%;line-height:1.25em}.mw-parser-output .mbox-warning,.mw-parser-output .mbox-speedy{border:2px solid var(--border-color-error,#b22222);background:var(--background-color-error-subtle,#ffdbdb);border-inline-start-width:8px}.mw-parser-output .mbox-serious,.mw-parser-output .mbox-delete,.mw-parser-output .mbox-stop{border:2px solid var(--border-color-error,#b22222);border-inline-start-width:8px}.mw-parser-output .mbox-issue,.mw-parser-output .mbox-content{border:2px solid #f28500;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-query,.mw-parser-output .mbox-style{border:2px solid #f4c430;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-shit{border:2px solid #960;border-inline-start-width:8px}.mw-parser-output .mbox-license{border:2px solid #88a;border-inline-start-width:initial}.mw-parser-output .mbox-legal{border:2px solid var(--border-color-notice,#666);background:var(--background-color-base,#fff);border-inline-start-width:8px}.mw-parser-output .mbox-honor{border:2px solid #ca3;background:var(--background-color-warning-subtle,#fcf4db);border-inline-start-width:8px}.mw-parser-output .mbox-growth{border:2px solid #8d4;background:var(--background-color-success-subtle,#d5fdf4);border-inline-start-width:8px}.mw-parser-output .mbox-move{border:2px solid #93c;border-inline-start-width:8px}.mw-parser-output .mbox-protection,.mw-parser-output .mbox-message{border:2px solid var(--border-color-base,#aaa);border-inline-start-width:8px}.mw-parser-output .messagebox .mbox-text{border:none;padding:0.25em 0.9em;width:100%}.mw-parser-output .messagebox .mbox-image{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0.9em;padding-inline-end:0;text-align:center}.mw-parser-output .messagebox .mbox-imageright{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0;padding-inline-end:0.9em;text-align:center}.mw-parser-output .messagebox .mbox-empty-cell{border:none;padding:0;width:1px}.mw-parser-output .messagebox .mbox-invalid-type{text-align:center}@media(min-width:720px){.mw-parser-output .messagebox{margin:4px 10%}.mw-parser-output .messagebox.mbox-small{clear:right;float:right;margin:4px 0 4px 1em;width:238px}}body.skin--responsive .mw-parser-output table.messagebox img{max-width:none!important}            This work is  free  and may be used by anyone for any purpose. If you wish to   use this content  , you do not need to request permission as long as you follow any licensing requirements mentioned on this page.
- The Wikimedia Foundation has received an e-mail confirming that the copyright holder has approved publication under the terms mentioned on this page. This correspondence has been   reviewed   by a  Volunteer Response Team (VRT) member  and stored in our  permission archive . The correspondence is available to trusted volunteers as   ticket #2014102010001497  .
-   If you have questions about the archived correspondence, please use the  VRT noticeboard . 
- Ticket link:  https://ticket.wikimedia.org/otrs/index.pl?Action=AgentTicketZoom&amp;TicketNumber=2014102010001497  
-  Find other files from the same ticket: Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0 (CC BY-SA 4.0)
 Changes: Keep detail paired with overview.
 SHA-256: 081bf04e3d70b73f810f7c0dcfc155612f65b2635f2de39f33b2af7b15629424
 
@@ -634,11 +614,7 @@ SHA-256: 081bf04e3d70b73f810f7c0dcfc155612f65b2635f2de39f33b2af7b15629424
 Creator/authors: Department of Pathology, Calicut Medical College
 Source: https://commons.wikimedia.org/wiki/File:Leprosy_-_Tuberculoid_(TT)_-_1.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
-.mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progressive,#6485d1);background-color:var(--background-color-neutral-subtle,#fbfcff);color:var(--color-base,#202122);box-sizing:border-box;border-inline-start-width:8px}.mw-parser-output .messagebox.mbox-small{font-size:88%;line-height:1.25em}.mw-parser-output .mbox-warning,.mw-parser-output .mbox-speedy{border:2px solid var(--border-color-error,#b22222);background:var(--background-color-error-subtle,#ffdbdb);border-inline-start-width:8px}.mw-parser-output .mbox-serious,.mw-parser-output .mbox-delete,.mw-parser-output .mbox-stop{border:2px solid var(--border-color-error,#b22222);border-inline-start-width:8px}.mw-parser-output .mbox-issue,.mw-parser-output .mbox-content{border:2px solid #f28500;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-query,.mw-parser-output .mbox-style{border:2px solid #f4c430;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-shit{border:2px solid #960;border-inline-start-width:8px}.mw-parser-output .mbox-license{border:2px solid #88a;border-inline-start-width:initial}.mw-parser-output .mbox-legal{border:2px solid var(--border-color-notice,#666);background:var(--background-color-base,#fff);border-inline-start-width:8px}.mw-parser-output .mbox-honor{border:2px solid #ca3;background:var(--background-color-warning-subtle,#fcf4db);border-inline-start-width:8px}.mw-parser-output .mbox-growth{border:2px solid #8d4;background:var(--background-color-success-subtle,#d5fdf4);border-inline-start-width:8px}.mw-parser-output .mbox-move{border:2px solid #93c;border-inline-start-width:8px}.mw-parser-output .mbox-protection,.mw-parser-output .mbox-message{border:2px solid var(--border-color-base,#aaa);border-inline-start-width:8px}.mw-parser-output .messagebox .mbox-text{border:none;padding:0.25em 0.9em;width:100%}.mw-parser-output .messagebox .mbox-image{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0.9em;padding-inline-end:0;text-align:center}.mw-parser-output .messagebox .mbox-imageright{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0;padding-inline-end:0.9em;text-align:center}.mw-parser-output .messagebox .mbox-empty-cell{border:none;padding:0;width:1px}.mw-parser-output .messagebox .mbox-invalid-type{text-align:center}@media(min-width:720px){.mw-parser-output .messagebox{margin:4px 10%}.mw-parser-output .messagebox.mbox-small{clear:right;float:right;margin:4px 0 4px 1em;width:238px}}body.skin--responsive .mw-parser-output table.messagebox img{max-width:none!important}            This work is  free  and may be used by anyone for any purpose. If you wish to   use this content  , you do not need to request permission as long as you follow any licensing requirements mentioned on this page.
- The Wikimedia Foundation has received an e-mail confirming that the copyright holder has approved publication under the terms mentioned on this page. This correspondence has been   reviewed   by a  Volunteer Response Team (VRT) member  and stored in our  permission archive . The correspondence is available to trusted volunteers as   ticket #2014102010001497  .
-   If you have questions about the archived correspondence, please use the  VRT noticeboard . 
- Ticket link:  https://ticket.wikimedia.org/otrs/index.pl?Action=AgentTicketZoom&amp;TicketNumber=2014102010001497  
-  Find other files from the same ticket: Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0 (CC BY-SA 4.0)
 Changes: Keep only as secondary overview; prefer prior-035 for cleaner subtype-labelled image.
 SHA-256: 9b44a72031160a2b607f77ddfd7928b28bfdb932c1a4ae1f6ffbca2ada4f6b18
 
@@ -646,11 +622,7 @@ SHA-256: 9b44a72031160a2b607f77ddfd7928b28bfdb932c1a4ae1f6ffbca2ada4f6b18
 Creator/authors: Department of Pathology, Calicut Medical College
 Source: https://commons.wikimedia.org/wiki/File:Leprosy_-_Borderline_Tuberculoid_(BT)_-_1.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
-.mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progressive,#6485d1);background-color:var(--background-color-neutral-subtle,#fbfcff);color:var(--color-base,#202122);box-sizing:border-box;border-inline-start-width:8px}.mw-parser-output .messagebox.mbox-small{font-size:88%;line-height:1.25em}.mw-parser-output .mbox-warning,.mw-parser-output .mbox-speedy{border:2px solid var(--border-color-error,#b22222);background:var(--background-color-error-subtle,#ffdbdb);border-inline-start-width:8px}.mw-parser-output .mbox-serious,.mw-parser-output .mbox-delete,.mw-parser-output .mbox-stop{border:2px solid var(--border-color-error,#b22222);border-inline-start-width:8px}.mw-parser-output .mbox-issue,.mw-parser-output .mbox-content{border:2px solid #f28500;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-query,.mw-parser-output .mbox-style{border:2px solid #f4c430;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-shit{border:2px solid #960;border-inline-start-width:8px}.mw-parser-output .mbox-license{border:2px solid #88a;border-inline-start-width:initial}.mw-parser-output .mbox-legal{border:2px solid var(--border-color-notice,#666);background:var(--background-color-base,#fff);border-inline-start-width:8px}.mw-parser-output .mbox-honor{border:2px solid #ca3;background:var(--background-color-warning-subtle,#fcf4db);border-inline-start-width:8px}.mw-parser-output .mbox-growth{border:2px solid #8d4;background:var(--background-color-success-subtle,#d5fdf4);border-inline-start-width:8px}.mw-parser-output .mbox-move{border:2px solid #93c;border-inline-start-width:8px}.mw-parser-output .mbox-protection,.mw-parser-output .mbox-message{border:2px solid var(--border-color-base,#aaa);border-inline-start-width:8px}.mw-parser-output .messagebox .mbox-text{border:none;padding:0.25em 0.9em;width:100%}.mw-parser-output .messagebox .mbox-image{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0.9em;padding-inline-end:0;text-align:center}.mw-parser-output .messagebox .mbox-imageright{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0;padding-inline-end:0.9em;text-align:center}.mw-parser-output .messagebox .mbox-empty-cell{border:none;padding:0;width:1px}.mw-parser-output .messagebox .mbox-invalid-type{text-align:center}@media(min-width:720px){.mw-parser-output .messagebox{margin:4px 10%}.mw-parser-output .messagebox.mbox-small{clear:right;float:right;margin:4px 0 4px 1em;width:238px}}body.skin--responsive .mw-parser-output table.messagebox img{max-width:none!important}            This work is  free  and may be used by anyone for any purpose. If you wish to   use this content  , you do not need to request permission as long as you follow any licensing requirements mentioned on this page.
- The Wikimedia Foundation has received an e-mail confirming that the copyright holder has approved publication under the terms mentioned on this page. This correspondence has been   reviewed   by a  Volunteer Response Team (VRT) member  and stored in our  permission archive . The correspondence is available to trusted volunteers as   ticket #2014102010001497  .
-   If you have questions about the archived correspondence, please use the  VRT noticeboard . 
- Ticket link:  https://ticket.wikimedia.org/otrs/index.pl?Action=AgentTicketZoom&amp;TicketNumber=2014102010001497  
-  Find other files from the same ticket: Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0 (CC BY-SA 4.0)
 Changes: Relabel 'Borderline tuberculoid leprosy, H&E' exactly as source object title.
 SHA-256: 7aa34e1411b8ef2296fe2370d7dc067fdf812dff4b2dd11981c346deb4f889e2
 
@@ -658,7 +630,7 @@ SHA-256: 7aa34e1411b8ef2296fe2370d7dc067fdf812dff4b2dd11981c346deb4f889e2
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Necrotizing_fasciitis_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep source-reported necrotizing fasciitis pattern.
 SHA-256: 940d833ebdc317aae4d189494800b8c531f7a7858b2cb17e6a813754fa79116e
 
@@ -666,7 +638,7 @@ SHA-256: 940d833ebdc317aae4d189494800b8c531f7a7858b2cb17e6a813754fa79116e
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Necrotizing_fasciitis_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep additional field with same-specimen disclosure.
 SHA-256: 325c81e164ecd3e0802c2bd5b473eff7b21a876dac62f078b942fdd574ef2991
 
@@ -727,11 +699,11 @@ Changes: Keep as androgenetic miniaturization comparison; preserve vertical/hori
 SHA-256: 2515fdbb1404159a82854c914340da53d6c9e77ccc54e36fa644d9904c83e366
 
 ## app-plate-143 — Androgenetic alopecia
-Creator/authors: Anais Brasileiros de Dermatologia Authors (CC BY 4.0)
+Creator/authors: Gabriel Lazzeri Cortez; Karime Hassun; Luciana Ribeiro Patricio Linhares; Verena Florenço; Maria Valeria Bussamara Pinheiro; Mauricio Mendonça do Nascimento
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11962920/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Retain for permitted noncommercial comparison; CC BY alternative is app-plate-052.
+Changes: Retain for horizontal-section alopecia comparison (CC BY 4.0).
 SHA-256: 532d0ee15de325a3d1108c8ec410b15b131c7306dbeb824c21b216ea09d548b6
 
 ## v03-041-pmc11962920-fig0025 — Androgenetic alopecia
@@ -795,7 +767,7 @@ Creator/authors: Fernando Pinedo-Moraleda; Belén Tristán-Martín; Giulia Greta
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10419566/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Keep source-reported trichotillomania within permitted personal educational use; app-plate-055 is CC BY alternative.
+Changes: Keep source-reported trichotillomania (CC BY 4.0); see also app-plate-055.
 SHA-256: 4cd49aa0571ab152b6c48864c574c3d72cc54acbf5faa00ca2f3d2eb50b4ca6e
 
 ## app-plate-056 — Discoid lupus erythematosus of the scalp
@@ -811,7 +783,7 @@ Creator/authors: Alexander Muacevic; John R Adler; María Paula Muñoz; Cindy Lo
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13157288/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Keep for DLE scalp morphology within noncommercial rights; do not claim DIF or mucin stain.
+Changes: Keep for DLE scalp morphology; do not claim DIF or mucin stain.
 SHA-256: 8331bca1cb4feed37190334ec83b69825fa0ecb7ceca89dfa04c723889a3d0cc
 
 ## app-plate-057 — Lichen planopilaris / frontal fibrosing alopecia pattern
@@ -913,17 +885,16 @@ SHA-256: d3e7aaac0cd5805e92033d3a166df24e5e18098458f672061491790af7455436
 ## app-plate-061 — Squamous cell carcinoma in situ
 Creator/authors: ['Peter J Kobalka', 'Jean-Paul Abboud', 'Xiaoyan Liao', 'Karra Jones', 'Bradford W Lee', 'Bobby S Korn', 'Don O Kikkawa', 'Jonathan H Lin']
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC4581440/
-License: CC0 — http://creativecommons.org/licenses/by/4.0/
+License: CC BY 4.0 — http://creativecommons.org/licenses/by/4.0/
 Open Access This article is distributed under the terms of the Creative Commons Attribution 4.0 International License ( http://creativecommons.org/licenses/by/4.0/ ), which permits unrestricted use, distribution, and reproduction in any medium, provided you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons license, and indicate if changes were made. The Creative Commons Public Domain Dedication waiver ( http://creativecommons.org/publicdomain/zero/1.0/ ) applies to the data made available in this article, unless otherwise stated.
 Changes: {'source_sha256': '3b06fa00c93c8355647ea25dbcfe89e6d4ed3b9b01807a7f26f176e53b3976dc', 'source_dimensions': [567, 436], 'crop_box_pixels': [0, 0, 282, 436], 'derivative_sha256': '702f04ca7731f44e5d80f42385035c121b9adf8f7f798e06694e5e40678c7c3a', 'derivative_dimensions': [282, 436], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: 702f04ca7731f44e5d80f42385035c121b9adf8f7f798e06694e5e40678c7c3a
 
 ## prior-050 — Squamous cell carcinoma in situ
-Creator/authors: Mikael Häggström ,  M.D.   Author info   -  Reusing images  - Conflicts of interest:   None  
- Mikael Häggström ,  M.D.   Consent note : Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features ( List of HIPAA identifiers ) in the media and case information ( See also HIPAA case reports guidance ).
+Creator/authors: Mikael Häggström, M.D.
 Source: https://commons.wikimedia.org/wiki/File:Micrograph_of_squamous_cell_carcinoma_in_situ_(original).jpg
 License: CC0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en
- Creative Commons Zero, Public Domain Dedication
+Creative Commons Zero, Public Domain Dedication
 Changes: Keep with tissue-only border crop/zoom; no source-pixel comparison available.
 SHA-256: 1b0c53ad812c5ec9b861c7bfb3ec9b2e5fb0b842455cf408bf146c3da0a875e7
 
@@ -936,7 +907,7 @@ Changes: Keep precise crateriform SCC label; do not relabel benign keratoacantho
 SHA-256: cdabf28669643bce42e0649678eb8754fa2ee5999272a3a78cc8176231ac810a
 
 ## app-plate-063 — Nodular basal cell carcinoma
-Creator/authors: Biomedicines Authors (CC BY 4.0)
+Creator/authors: Giovanni Paolino; Michele Donati; Dario Didona; Santo Raffaele Mercuri; Carmen Cantisani
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5744095/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -944,16 +915,15 @@ Changes: Keep nodular/solid BCC morphology and state eyelid origin.
 SHA-256: e416c1e79eda021cb1b1388b10e0cf79ed96e37fb8160b83438c2de72650e825
 
 ## prior-052 — Nodular basal cell carcinoma
-Creator/authors: Mikael Häggström ,  M.D.   Author info   -  Reusing images  - Conflicts of interest:   None  
- Mikael Häggström ,  M.D.   Consent note : Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features ( List of HIPAA identifiers ) in the media and case information ( See also HIPAA case reports guidance ).
+Creator/authors: Mikael Häggström, M.D.
 Source: https://commons.wikimedia.org/wiki/File:Nodular_basal_cell_cancer_with_cleft_(original).jpg
 License: CC0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en
- Creative Commons Zero, Public Domain Dedication
+Creative Commons Zero, Public Domain Dedication
 Changes: Keep with zoom or border crop; independent dermatopathology review pending.
 SHA-256: e222a3da5128517bf8633bd53afb05f9f77173d619de0a39e0ef33041a6e7e0c
 
 ## app-plate-064 — Fibroepithelioma of Pinkus
-Creator/authors: JAAD Case Reports Authors (CC BY 4.0)
+Creator/authors: Gabriella Campos-do-Carmo; Júlia Bozetti Lóss; Gustavo Costa Verardino
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10589474/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -969,7 +939,7 @@ Changes: Keep as explicitly Pinkus component/detail, not whole-lesion pure Pinku
 SHA-256: cc57724140dbb8c30b9b2e6d6249d82d99cbbb181c37ac782843ed54460eeb54
 
 ## prior-053 — Fibroepithelioma of Pinkus
-Creator/authors: See source
+Creator/authors: Kawtar El Fid; Zakia Douhi; Chaimae Bouhamdi; Layla Tahiri Elousrouti; Fatima Zahra Mernissi
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13274434/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -977,7 +947,7 @@ Changes: {'source_sha256': '4780132ab6bc5ee3ecab18629cf1a6093fb5ac65771625bd3a6d
 SHA-256: c837f413f7027807cf2ff6297fef2acd9b8676d1f3176d614dd32a93823ca832
 
 ## app-plate-065 — Squamous papilloma
-Creator/authors: Open-Access Authors (CC BY 4.0)
+Creator/authors: Miriana Mercurio; Roberto de Sire; Paola Campagnoli; Marco Dal Fante; Linda Fazzini; Luciano Guerra; Massimo Primignani; Maria Giuseppina Tatarella; Mauro Sollai; Sandro Ardizzone; Roberta Maselli
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12293905/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1004,7 +974,7 @@ SHA-256: 04da75ccc0c4c35719a9a7e119f85ea7da32ddd81de308f496cd658e31b33992
 Creator/authors: Ed Uthman  from Houston, TX, USA
 Source: https://commons.wikimedia.org/wiki/File:Inverted_follicular_keratosis_-_Low_and_high_magnification.jpg
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
- Creative Commons Attribution 2.0
+Creative Commons Attribution 2.0
 Changes: Keep morphology comparison; source-pixel download unavailable.
 SHA-256: 422d1ebb534da3873570a7ef35d490e53d35acfcaa47dac783827ea1dc1aa56b
 
@@ -1020,7 +990,7 @@ SHA-256: 4580780c9c71f55166772bc6ad3639d1404592fed49da06fd7bffd11e5f7eca2
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Porokeratosis_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep porokeratosis pattern label with clinical-subtype caveat.
 SHA-256: 95167f9e84bf5752de6d80e860aa2b32441f0e6adbbe9dde23ca9f0c7e4f9cb0
 
@@ -1060,7 +1030,7 @@ SHA-256: 2912bde84abe2a988be8c7182a1486ad444dbce45f8430069b5d60b8439a51a7
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Epidermal_inclusion_cyst_--_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep detail alongside overview, with source-reported diagnosis.
 SHA-256: 03d8c09f7fa8f1741742954fe879203e1cc64a4e0e676706833d444a5acf4dde
 
@@ -1076,12 +1046,12 @@ SHA-256: 99c32ac429ce75bab3960b0f7aa1b77298dfcfe8f8de19120e962816e2de0f80
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Trichilemmal_cyst_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep wall detail; not a proliferating tumor claim.
 SHA-256: 4ecca83391d32cb9dd0fa4bb161e8c959568a7f2a799f31567dcd049e5e4a9d0
 
 ## app-plate-071 — Steatocystoma
-Creator/authors: Dermatopathology (MDPI) Authors
+Creator/authors: Enric Piqué-Duran
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11587095/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1100,41 +1070,39 @@ SHA-256: 80d8d8a07e518be50c7e6ee2c088e01177028e7931f626284a903d362345c94a
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Steatocystoma_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep histology pattern; single field cannot establish multiplex.
 SHA-256: f884473e005e0389e89d5889d84abdf748606323c20bfb663c9c1ab6e58ed83a
 
 ## app-plate-072 — Warty dyskeratoma
-Creator/authors: Open-Access Authors (CC BY 4.0)
-Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9140982/
-License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Creator/authors: Left panel (PMC9140982 Fig 3): A. Thirumal Raj; Kamran Habib Awan; Shankargouda Patil; Peter Morgan; Saman Warnakulasuriya | Right panel (PMC10969394 Fig 2c): Chau M. Bui; Huy G. Vuong; Minh-Khang Le; Kristin J. Rybski; Hatice B. Zengin; Haiming Tang; Bruce R. Smoller
+Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9140982/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC10969394/
+License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (both source articles licensed under Creative Commons Attribution 4.0 International)
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Keep as warty dyskeratoma overview; require high-power detail to teach corps ronds/grains.
+Changes: 2-panel low- and high-power composite combining PMC9140982 Fig 3 (CC BY 4.0) and PMC10969394 Fig 2c (CC BY 4.0). Keep as warty dyskeratoma overview; require high-power detail to teach corps ronds/grains.
 SHA-256: 578ad24defd5f742ccd5b218e70560239451f1bb0ae196e82e2bb5040bcec64e
 
 ## prior-061 — Warty dyskeratoma
 Creator/authors: Ed Uthman  from Houston, TX, USA
 Source: https://commons.wikimedia.org/wiki/File:Skin_Warty_Dyskeratoma_(4165783535).jpg
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
- Creative Commons Attribution 2.0
+Creative Commons Attribution 2.0
 Changes: Keep after optional border crop, with no new morphological edits.
 SHA-256: b607347ce27db3e6e5aefc3b82c459069cbf56b67bc890656a1edc045264edbb
 
 ## app-plate-073 — Pilomatricoma
-Creator/authors: Mikael Häggström ,  M.D.   Author info   -  Reusing images  - Conflicts of interest:   None  
- Mikael Häggström ,  M.D.   Consent note : Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features ( List of HIPAA identifiers ) in the media and case information ( See also HIPAA case reports guidance ).
+Creator/authors: Mikael Häggström, M.D.
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_pilomatricoma,_low_magnification.jpg
 License: CC0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en
- Creative Commons Zero, Public Domain Dedication
+Creative Commons Zero, Public Domain Dedication
 Changes: Describe observed low-power overview rather than copy erroneous shared magnification text.
 SHA-256: 78d52ab213f88d08affcafdc4126de5ceeb156b7e936d0bf23a676bd33fd4aa0
 
 ## app-plate-074 — Pilomatricoma
-Creator/authors: Mikael Häggström ,  M.D.   Author info   -  Reusing images  - Conflicts of interest:   None  
- Mikael Häggström ,  M.D.   Consent note : Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features ( List of HIPAA identifiers ) in the media and case information ( See also HIPAA case reports guidance ).
+Creator/authors: Mikael Häggström, M.D.
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_pilomatricoma,_high_magnification.jpg
 License: CC0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en
- Creative Commons Zero, Public Domain Dedication
+Creative Commons Zero, Public Domain Dedication
 Changes: Keep unannotated detail; same-case independence not established.
 SHA-256: e0c34f988721be4c2d3ec425453c7b59321082517e594cc54ab21dde55078816
 
@@ -1142,7 +1110,7 @@ SHA-256: e0c34f988721be4c2d3ec425453c7b59321082517e594cc54ab21dde55078816
 Creator/authors: Y. Rosen, MD
 Source: https://commons.wikimedia.org/wiki/File:Keratin_-_Pilomatricoma.jpg
 License: CC BY-SA 2.0 — https://creativecommons.org/licenses/by-sa/2.0
- Creative Commons Attribution-Share Alike 2.0
+Creative Commons Attribution-Share Alike 2.0
 Changes: Use as reaction detail, paired with app-plate-073/074; not standalone tumor architecture.
 SHA-256: 7121e408054b40d359bac01926b6ae0e9c0f2f2f8f428b4d5d3437a5765bc3a4
 
@@ -1158,7 +1126,7 @@ SHA-256: aca92631b6a263294b340f9c58af0c8172375ed8568558a69d0bbaa6e4dff3db
 Creator/authors: Daniela Tiemi Sano
 Source: https://commons.wikimedia.org/wiki/File:Trichilemmoma.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Keep source-reported diagnosis and zoom; no independent genetic syndrome inference.
 SHA-256: b9aede5fcd11ac587f7e26cc50f5767d075095cdb01a5a505af998df9564a4f7
 
@@ -1171,7 +1139,7 @@ Changes: Keep with large/solid example qualifier; pair with source-confirmed pri
 SHA-256: 53640b063a220d352b378990c7968f5088a0f1b14483cf8c7244d825bc2bd064
 
 ## prior-064 — Pilar sheath acanthoma
-Creator/authors: See source
+Creator/authors: Yelena Dokic; Maria S Bloomquist; Hafeez Diwan; Omid Jalali; Jennifer S Ranario
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11246760/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -1214,7 +1182,7 @@ SHA-256: de0313a05cbe010d64492436723b09df0ec238828ea1cced513fe935ba47a7f5
 Creator/authors: Article authors: John P. Sundberg, Timothy M. Stearns., Joongho Joh., Mary Proctor, Arvind Ingle, Kathleen A. Silva, Soheil S. Dadras, A. Bennett Jenson, Shin-je Ghim
 Source: https://commons.wikimedia.org/wiki/File:Micrographs_of_trichoblastoma.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Keep as human specimen; identify relevant panels and provide zoom. Do not reject as animal solely from article context.
 SHA-256: 8cfbdc68a224177ef5a8177bcd09913d2c3d8f5ab426368448f5c7996eaaca18
 
@@ -1230,7 +1198,7 @@ SHA-256: f3aea4d092beeae93e7f3744604a57977484c8983173b069d6a52609a42f4c75
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Trichoepithelioma_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep source-reported TE; no whole-slide differential exclusion.
 SHA-256: 797d28d2f29f3fb0a426aea4bf7cbbb69c9d05a171f0786246b008f29bd7a45d
 
@@ -1246,7 +1214,7 @@ SHA-256: a6a7cccd6ef6e531672e8fe8d0f1eedaac0c5451b5e65b68b5d6fcd537ac87e9
 Creator/authors: LWozniak&amp;KWZielinski
 Source: https://commons.wikimedia.org/wiki/File:SkinTumors-P7080411.JPG
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep source-reported DTE with zoom and CC BY-SA conditions.
 SHA-256: c5d952cfb44527d4edaa783e428be5647ddae6606b79537d8c3d635e215e2372
 
@@ -1254,12 +1222,12 @@ SHA-256: c5d952cfb44527d4edaa783e428be5647ddae6606b79537d8c3d635e215e2372
 Creator/authors: LWozniak&amp;KWZielinski
 Source: https://commons.wikimedia.org/wiki/File:SkinTumors-P7080417.JPG
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep source-reported DTE detail paired with overview.
 SHA-256: 1038222e48d4f420eef7843e2f115b3ccf9dd0ff022515f3c685eaaf07f15c22
 
 ## v03-069-pmc3657267-f2 — Desmoplastic trichoepithelioma
-Creator/authors: Biomedicines Authors (CC BY 4.0)
+Creator/authors: Giovanni Paolino; Michele Donati; Dario Didona; Santo Raffaele Mercuri; Carmen Cantisani
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5744095/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1275,7 +1243,7 @@ Changes: Keep existing panel identity and stain label; restrict observed claims 
 SHA-256: 512abbf6fac78a0724a14f7a5030fe3c78033f08b354e1bba05d3ecbb4bb4dad
 
 ## prior-070 — Fibrofolliculoma
-Creator/authors: See source
+Creator/authors: Maximilian Deußing; Daniela Hartmann; Pontus Mertsch; Charlotte Gust; Michael J. Flaig; Marlene Reithmair; Julia Hoefele; Elke C. Sattler
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13570421/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article under the terms of the http://creativecommons.org/licenses/by/4.0/ License, which permits use, distribution and reproduction in any medium, provided the original work is properly cited.
@@ -1294,7 +1262,7 @@ SHA-256: 0178b8971ed5f485840c109ed179cab6c150181f37cd15e2fefc34b22924c394
 Creator/authors: LWozniak&amp;KWZielinski
 Source: https://commons.wikimedia.org/wiki/File:SkinTumors-P6190338.JPG
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep source-reported trichofolliculoma only with captured CC BY-SA obligations and local-pixel caveat.
 SHA-256: b43e8c4b177827ddd30c2c704742506945bd2b3b77959d56a5100e6fe9e45717
 
@@ -1302,7 +1270,7 @@ SHA-256: b43e8c4b177827ddd30c2c704742506945bd2b3b77959d56a5100e6fe9e45717
 Creator/authors: LWozniak&amp;KWZielinski
 Source: https://commons.wikimedia.org/wiki/File:SkinTumors-P6190340.JPG
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep detail companion and avoid claiming independent patient.
 SHA-256: 8a65863bdfc040f83678e2156bfc0611e843c68dc038c04a735ee72ac79556e2
 
@@ -1310,7 +1278,7 @@ SHA-256: 8a65863bdfc040f83678e2156bfc0611e843c68dc038c04a735ee72ac79556e2
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Sebaceous_adenoma_-_low_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep adenoma overview with CC BY-SA conditions.
 SHA-256: 57e1d3d81e5d49100f1520c3035dd99fccc69e47406cdddf189fa7545d2a82ce
 
@@ -1318,7 +1286,7 @@ SHA-256: 57e1d3d81e5d49100f1520c3035dd99fccc69e47406cdddf189fa7545d2a82ce
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Sebaceous_adenoma_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep adenoma detail; no syndrome or MMR inference.
 SHA-256: b2f7781dd8b7f6b9e753102b45401215c6fe8e361adedec5bbe9f4b4d5be25ad
 
@@ -1326,14 +1294,14 @@ SHA-256: b2f7781dd8b7f6b9e753102b45401215c6fe8e361adedec5bbe9f4b4d5be25ad
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Sebaceous_adenoma_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep with CC BY-SA conditions; no syndrome inference.
 SHA-256: fd01e103295ef825f10f5f4fda59a0fc5480fc01ec6f4a3818bd3f6542cb40c8
 
 ## app-plate-086 — Sebaceous hyperplasia
 Creator/authors: ['Kambiz Kamyab-Hesari', 'Vahidehsadat Azhari', 'Ali Ahmadzade', 'Fahimeh Asadi Amoli', 'Anahita Najafi', 'Alireza Hasanzadeh', 'Alireza Beikmarzehei']
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10405381/
-License: CC0 — https://creativecommons.org/licenses/by/4.0/
+License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/ . The Creative Commons Public Domain Dedication waiver ( http://creativecommons.org/publicdomain/zero/1.0/ ) applies to the data made available in this article, unless otherwise stated in a credit line to the data.
 Changes: Keep sebaceous hyperplasia and avoid syndrome inference. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
 SHA-256: 9a111cd76c3db0bc07fef957e9b3cc622a5f3b07b08b0237444abadc59dadf49
@@ -1350,7 +1318,7 @@ SHA-256: e83afc41523239fc5ad36022b9cd566934fc16313d5379778e0965143397e6cc
 Creator/authors: Toshitsugu Sato, Masaru Tanaka
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_sebaceous_hyperplasia.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Keep source-reported hyperplasia with CC BY credit.
 SHA-256: d1db14eeda9adc10d86bdadcdd3eb5f6a566241a843156a1fb05c725f3c49fdb
 
@@ -1383,14 +1351,14 @@ Creator/authors: Aliki Vaia Rompou; Andreas Nikolaos Dafnis; Evangelia Boti; Geo
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13180259/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Label EMA IHC in source-reported sebaceous carcinoma; do not claim an independently diagnostic sebaceous marker.
+Changes: Label Androgen Receptor (AR) IHC in source-reported sebaceous carcinoma (PMC13180259 Fig 3); confirm lineage with morphology and complementary markers.
 SHA-256: 23922c1fd36ade042cd5c196daa41a62a476d2c020e3e4d0bc6fc582cb01164e
 
 ## v03-074-commons-11578910 — Sebaceous carcinoma
 Creator/authors: LWozniak&amp;KWZielinski
 Source: https://commons.wikimedia.org/wiki/File:SkinTumors-P7070403.JPG
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Label desmoplastic variant and pair with appropriate sebaceous cytology; avoid presenting as conventional sebaceous carcinoma overview.
 SHA-256: b68c5a4af0d1ea826afe2d07ec7057e8d2abdd5e9984526f5c1f96103437e836
 
@@ -1398,7 +1366,7 @@ SHA-256: b68c5a4af0d1ea826afe2d07ec7057e8d2abdd5e9984526f5c1f96103437e836
 Creator/authors: LWozniak&amp;KWZielinski
 Source: https://commons.wikimedia.org/wiki/File:Skin_Tumors-P9081289.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep source-reported sebaceous differentiation detail with source licensing and patient-independence caveat.
 SHA-256: 656b631b960167520290d2e77df7fd7adf007a84f8099650623d65bd985b31de
 
@@ -1406,7 +1374,7 @@ SHA-256: 656b631b960167520290d2e77df7fd7adf007a84f8099650623d65bd985b31de
 Creator/authors: LWozniak&amp;KWZielinski
 Source: https://commons.wikimedia.org/wiki/File:Skin_Tumors-P9081288.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Keep only as source-reported sebaceous carcinoma with necrosis; pair with clear detail and avoid subtype inference.
 SHA-256: 4791284236378dc41d52efbc1b48ca837dd693e2f45389eba05b6665b2a5bc96
 
@@ -1422,7 +1390,7 @@ SHA-256: 2e6bb6b711165a2c1e2d8876f022c5fb5d04511b3c93cc743b138faff1c46292
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Syringoma_--_intermed_mag.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Keep morphology and CC BY-SA conditions; no subtype inference.
 SHA-256: 5c452ab716d3219c006d258d1f8631ba59ab6f373f3339080c83bc423cc8b91b
 
@@ -1454,7 +1422,7 @@ SHA-256: 6189cfb3971b2c018dde65539286a9ec123556414b843eece8704dad37d174cd
 Creator/authors: Marco A. Chessa ; Annalisa Patrizi ; Carlotta Baraldi ; Pier Alessandro Fanti ; Alessia Barisani ; Sabina Vaccari
 Source: https://commons.wikimedia.org/wiki/File:Dermoscopy_and_histopathology_of_eccrine_poroma.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: {'source_sha256': '7dd0a829d37b0948bd457c7cc3a8f228e499cf92623b68394b9dda6a1a378599', 'source_dimensions': [1003, 687], 'crop_box_pixels': [0, 320, 1003, 687], 'derivative_sha256': 'f90127189b08c53da1f9adb94102181751b60a497f4f26c9bacf7553fa4af18c', 'derivative_dimensions': [1003, 367], 'changes': 'Rectangular panel crop only; no resampling, synthetic detail, recoloring or tissue-pixel changes.'}
 SHA-256: f90127189b08c53da1f9adb94102181751b60a497f4f26c9bacf7553fa4af18c
 
@@ -1486,7 +1454,7 @@ SHA-256: fd7a08e40a3fdfa7c2e88f7cbb3204cecdf8eeee500c54c7ce216003defe1303
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Nodular_hidradenoma_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source nodular hidradenoma additional example.
 SHA-256: 20d96398818e834a53c3617a1a40021a9a14e3db4db3d41dc14fde2fb2fa6d2c
 
@@ -1526,7 +1494,7 @@ SHA-256: 4bcd115419254f8266950c9d8f8acb63d04a4947ad2a751e32dbe819b7f013fe
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Eccrine_spiradenoma_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain benign spiradenoma only; this added image does not show malignant transformation.
 SHA-256: 6a8e670fce95dd15c92bf5ee32490488772d07c0081c3e358a559341c788f0a8
 
@@ -1534,7 +1502,7 @@ SHA-256: 6a8e670fce95dd15c92bf5ee32490488772d07c0081c3e358a559341c788f0a8
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Dermal_cylindroma_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain additional cylindroma.
 SHA-256: 2b78ca98231a35ee35b0aa12819acb91a0f8f43fd51e2cf0599c58d58213031d
 
@@ -1555,7 +1523,7 @@ Changes: State hybrid SCAP/tubular adenoma arising in nevus sebaceous; prefer ap
 SHA-256: 06db30dfab0b6bbe0249221f82328885f5148dee5c1ae318cc07d7cd607e3f68
 
 ## prior-080 — Syringocystadenoma papilliferum
-Creator/authors: See source
+Creator/authors: Mayar Ballaji; Ahmad Alhazmi; Sameer Albouq
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13507918/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -1571,7 +1539,7 @@ Changes: Relabel H&E A–B / PLAG1 C / PLAG1 FISH D; prior-081 provides separate
 SHA-256: 2f8222dee2394c9d69670c891349b555a7491972b357becc57145dd8ae29e185
 
 ## prior-081 — Cutaneous mixed tumor / chondroid syringoma
-Creator/authors: See source
+Creator/authors: Younes Tamim; Yassine Berrada; Taha Yassine Aaboudech; Mariame Meziane; Benzekri Laila
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13332482/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License CC-BY 4.0., which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -1598,7 +1566,7 @@ SHA-256: f53d0d8657620ad96994b4d0cbed707d33d89e810b293b0f638b87d61c8fcfcd
 Creator/authors: Mike Inskip, Jill Magee
 Source: https://commons.wikimedia.org/wiki/File:Micrograph_of_microcystic_adnexal_carcinoma_-_infiltrative_aggregates.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Retain source cheek MAC detail; does not independently demonstrate full depth/perineural invasion.
 SHA-256: 5df04971230ccff17d63498ff3a5edc8561e4a29038dac8dcd977f5593fb169c
 
@@ -1619,7 +1587,7 @@ Changes: Retain as named mixed comparison, or use H&E B alone; printed stain lab
 SHA-256: 204afa98d5bf858a160710c83c33ac7baf4c051c5391d093eff1db19557fd50f
 
 ## app-plate-099 — Eccrine hidrocystoma
-Creator/authors: JAAD Case Reports Authors (CC BY 4.0)
+Creator/authors: Kassidy Leibowitz; Candice E. Brem; Margaret S. Lee
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13450562/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1630,12 +1598,12 @@ SHA-256: ea11d190c9b36a97efb1dd9a234b154b2c699f4cbe3503e97b670636856f2cd6
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Eccrine_hidrocystoma_--_intermed_mag.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Retain source EH; shape is collapsed and contents/artifact should not be interpreted as keratin diagnostic of epidermoid cyst.
 SHA-256: 0517eac02884dbfb1cfdf0642d60a6b4981779b08349413518150dffa53f4c55
 
 ## app-plate-100 — Hidradenoma papilliferum
-Creator/authors: Journal of Surgical Case Reports Authors (CC BY 4.0)
+Creator/authors: Amer Alemam; Husam Khaleel; Ghadeer Almuhaisen; Ayman Musleh; Hashem Abu Serhan
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13540739/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1654,7 +1622,7 @@ SHA-256: d2d7948bf11fa79f1cdcea267730ebc999f5f075bfa97a93302c0b613593454e
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Papillary_hidradenoma_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain additional hidradenoma papilliferum.
 SHA-256: 3b3c467e360405941f60e2f582488624bf538083b741845ce679c4558e6b1670
 
@@ -1670,7 +1638,7 @@ SHA-256: 1d059b094407fe2c826cfa555938a6c694dab049fcdd8eda921b5db2b6f027ae
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Spitz_nevus_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source Spitz nevus; limited overall symmetry assessment.
 SHA-256: 09577b8dd156545031e32479469067792500fb632d0e76ad4e54d807a49638ad
 
@@ -1686,7 +1654,7 @@ SHA-256: 4026548795b09426ae6bbc1d1a853260137c121254b5bc110e6cdc1ac8ba0809
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Pigmented_spindle_cell_nevus_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain Reed nevus additional field.
 SHA-256: f8b01226a331fb8b2ac61f3d27126f29896794e87af5ba61753d6fae2211150b
 
@@ -1718,7 +1686,7 @@ SHA-256: 7fe866982c5091c86418d47e448d4d02f1319298147a68887277b48e9a622a1e
 Creator/authors: Xavier-Júnior, José &amp; Munhoz, Tania &amp; Souza, Vinicius &amp; Campos, Eloísa &amp; Stolf, Hamilton &amp; Marques, Mariângela.
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_acral_lentiginous_melanoma_in_situ,_low_magnification.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Retain source-confirmed acral melanoma in situ overview.
 SHA-256: 3fe89c3e0fca26b487bf040a3e0883e55afa203663b503340a5d6f53c7e713ec
 
@@ -1726,7 +1694,7 @@ SHA-256: 3fe89c3e0fca26b487bf040a3e0883e55afa203663b503340a5d6f53c7e713ec
 Creator/authors: Xavier-Júnior, José &amp; Munhoz, Tania &amp; Souza, Vinicius &amp; Campos, Eloísa &amp; Stolf, Hamilton &amp; Marques, Mariângela.
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_acral_lentiginous_melanoma_in_situ,_intermediate_magnification.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Retain source-confirmed in situ detail.
 SHA-256: a65e296ffdc8ccf2fb6efc6bc6b9c5be6fe2603d63a36185033383bd9d0b9484
 
@@ -1734,7 +1702,7 @@ SHA-256: a65e296ffdc8ccf2fb6efc6bc6b9c5be6fe2603d63a36185033383bd9d0b9484
 Creator/authors: Xavier-Júnior, José &amp; Munhoz, Tania &amp; Souza, Vinicius &amp; Campos, Eloísa &amp; Stolf, Hamilton &amp; Marques, Mariângela.
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_invasive_acral_lentiginous_melanoma.jpg
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Retain invasive acral melanoma architecture.
 SHA-256: 71b96feadb545cc3d29b05c9b7572b79f48298b8f6f82f46996d5fa56bf36f74
 
@@ -1758,7 +1726,7 @@ SHA-256: 35c74bcf4050b80c5677d2ebeb39a992adc24517f2e67eeafd755564c9bed815
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Dysplastic_nevus_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain dysplastic nevus architecture, no independent grade from one field.
 SHA-256: 52aced3621df0c8fef6371585434c0e214f7b1c585143a57450935bf11e89736
 
@@ -1766,12 +1734,12 @@ SHA-256: 52aced3621df0c8fef6371585434c0e214f7b1c585143a57450935bf11e89736
 Creator/authors: Salgado, C.M., Tomás-Velázquez, A. &amp; Reyes-Múgica, M.
 Source: https://commons.wikimedia.org/wiki/File:Histologic_appearance_of_congenital_melanocytic_nevus_with_a_dermal_(A)_or_compound_(B)_histologic_architecture_and_prominent_band-like_pattern.webp
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0
- Creative Commons Attribution 4.0
+Creative Commons Attribution 4.0
 Changes: Retain as source-identified CMN dermal/compound architecture; useful replacement for lipoma-containing app-plate-109.
 SHA-256: e3bef1112b26a5a924f1fe7e6e4f90d524b3ef576b9004f444d87dc1571d6352
 
 ## app-plate-169 — Congenital melanocytic nevus
-Creator/authors: Virchows Archiv Authors (CC BY 4.0)
+Creator/authors: Claudia Maria Salgado; Alejandra Tomás-Velázquez; Miguel Reyes-Múgica
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11782411/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1787,11 +1755,10 @@ Changes: Retain architecture and collagen-entrapment comparison.
 SHA-256: b0ff03fbea719781752c514a05b3aba699109ba14fb328beee42c102bcf3f5c1
 
 ## prior-094 — Dermatofibroma
-Creator/authors: Mikael Häggström ,  M.D.   Author info   -  Reusing images  - Conflicts of interest:   None  
- Mikael Häggström ,  M.D.   Consent note : Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features ( List of HIPAA identifiers ) in the media and case information ( See also HIPAA case reports guidance ).
+Creator/authors: Mikael Häggström, M.D.
 Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_dermatofibroma.jpg
 License: CC0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en
- Creative Commons Zero, Public Domain Dedication
+Creative Commons Zero, Public Domain Dedication
 Changes: Retain source dermatofibroma; insets add clinically useful detail.
 SHA-256: a991d9ab6ec6e83f4e49a452e123309f40f8ba753766541f06089d3b5632090d
 
@@ -1799,7 +1766,7 @@ SHA-256: a991d9ab6ec6e83f4e49a452e123309f40f8ba753766541f06089d3b5632090d
 Creator/authors: No machine-readable author provided.  KGH  assumed (based on copyright claims).
 Source: https://commons.wikimedia.org/wiki/File:Dermatofibrosarcoma_protuberans_(2)_recurrence.JPG
 License: CC BY-SA 3.0 — http://creativecommons.org/licenses/by-sa/3.0/
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain storiform detail.
 SHA-256: c9e874c4eedb5caee6a15da636162193f9b5ef5ebbce15b3480d99f5a3c14529
 
@@ -1807,7 +1774,7 @@ SHA-256: c9e874c4eedb5caee6a15da636162193f9b5ef5ebbce15b3480d99f5a3c14529
 Creator/authors: No machine-readable author provided.  KGH  assumed (based on copyright claims).
 Source: https://commons.wikimedia.org/wiki/File:Dermatofibrosarcoma_protuberans_(1)_recurrence.JPG
 License: CC BY-SA 3.0 — http://creativecommons.org/licenses/by-sa/3.0/
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source recurrent DFSP; do not claim demonstrated honeycomb fat invasion in this field.
 SHA-256: b1a2760ce9fbd311d347cd426b30e7f1c4be6547d2ea46ab54e6a4545ad21af3
 
@@ -1815,7 +1782,7 @@ SHA-256: b1a2760ce9fbd311d347cd426b30e7f1c4be6547d2ea46ab54e6a4545ad21af3
 Creator/authors: No machine-readable author provided.  KGH  assumed (based on copyright claims).
 Source: https://commons.wikimedia.org/wiki/File:Dermatofibrosarcoma_protuberans_(5)_CD34.JPG
 License: CC BY-SA 3.0 — http://creativecommons.org/licenses/by-sa/3.0/
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain same-source recurrent DFSP ancillary CD34; staining is not independent specificity proof.
 SHA-256: df6e6f0d4da4c61326e2175a555dbe51e446872a0488263d2e7cbcd958a3b60f
 
@@ -1823,16 +1790,16 @@ SHA-256: df6e6f0d4da4c61326e2175a555dbe51e446872a0488263d2e7cbcd958a3b60f
 Creator/authors: Ed Uthman  from Houston, TX, USA
 Source: https://commons.wikimedia.org/wiki/File:Neurofibroma,_H%26E_(20161716919).jpg
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
- Creative Commons Attribution 2.0
+Creative Commons Attribution 2.0
 Changes: Retain source Neurofibroma H&E as cutaneous-appearing overview; source description minimal, do not infer subtype or use as S100 companion to another patient.
 SHA-256: 5091ca0cc8247eac14e8a3199ce3703aeaefd7f3dfb96af8a438682226e4d469
 
 ## app-plate-117 — Plexiform neurofibroma
-Creator/authors: Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya
-Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/
-License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Creator/authors: Left panel (PMC12551105 Fig 12): Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya | Right panel (PMC13359855 Fig 2B): Evgeniy Aleksiev; Dimitar Kosturkov; Tihomir Dikov; Vesela Ivanova; Zornitsa Mihaylova
+Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC13359855/
+License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/ (both source articles licensed under Creative Commons Attribution 4.0 International)
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Retain source plexiform involving skin; rights NC restriction handled separately. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
+Changes: 2-panel side-by-side composite combining PMC12551105 Fig 12 (CC BY 4.0) and PMC13359855 Fig 2B (CC BY 4.0). Retain source plexiform involving skin. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
 SHA-256: 0dcf7af18d8cca2fe308cbd1d72a442d9517f949a71737b0fbf353440f09ccbf
 
 ## app-plate-118 — Palisaded encapsulated neuroma
@@ -1855,7 +1822,7 @@ SHA-256: 8f699af94442af9cc5f12822695930fc0c5dfed25da630f2dd288fd3092d7bf0
 Creator/authors: Ed Uthman  from Houston, TX, USA
 Source: https://commons.wikimedia.org/wiki/File:Palisaded_and_Encapsulated_Neuroma,_S-100_Immunostain_(3953412396).jpg
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0
- Creative Commons Attribution 2.0
+Creative Commons Attribution 2.0
 Changes: Explicitly label S100 IHC, not H&E; source title identifies PEN. Pair app-plate-118 for H&E.
 SHA-256: d3a5f9c0415da43f32cd6c121ab7eccdc7a1b41261fc144045e2647da22d86a0
 
@@ -1868,7 +1835,7 @@ Changes: Retain for epithelial mimicry; source B exact fit. | Limited native res
 SHA-256: 45a2da695ba3831233a713bffe9b0a4e54fcce3ac4db7fdfcdcbe3b5baa3797f
 
 ## app-plate-171 — Granular cell tumor: epithelial mimicry
-Creator/authors: Cureus & Dermatopathology (MDPI) Authors (CC BY 4.0)
+Creator/authors: Yousef Almutairi; Humoud Al-Sabah; Alsadat Mosbeh
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12450238/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1879,7 +1846,7 @@ SHA-256: 2813bc20297155d813907f3cc9f30136e8d0d817328f430e9eaeda353ac84f2f
 Creator/authors: No machine-readable author provided.  KGH  assumed (based on copyright claims).
 Source: https://commons.wikimedia.org/wiki/File:Granular_cell_tumor_(4)_S-100.JPG
 License: CC BY-SA 3.0 — http://creativecommons.org/licenses/by-sa/3.0/
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Label S100 ancillary; no reactive epithelium present, so not evidence of epithelial mimicry. Use app-plate-119 for that feature.
 SHA-256: f4351e6eced6b860e2852087d486ee1f0268abf7b4e0542d664749201a70fa8c
 
@@ -1903,7 +1870,7 @@ SHA-256: 6156a367714a0c17be7fd1c41bd3000e3656e5302c3737adb1d90a918ec55bc6
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Glomus_tumour_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain additional glomus tumor field.
 SHA-256: 28b2ff0be2a5e0fe297ccf51a399920ef659cb9f0d9b478311fe84ee073fc69f
 
@@ -1911,7 +1878,7 @@ SHA-256: 28b2ff0be2a5e0fe297ccf51a399920ef659cb9f0d9b478311fe84ee073fc69f
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Kaposi_sarcoma_low_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain Kaposi spindle/vascular pattern.
 SHA-256: f0d06a436636987f82efa2cd62cdac3ca09e25f81343c36ee2728d10061de529
 
@@ -1919,7 +1886,7 @@ SHA-256: f0d06a436636987f82efa2cd62cdac3ca09e25f81343c36ee2728d10061de529
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Kaposi_sarcoma_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain Kaposi detail; HHV8 status not shown.
 SHA-256: 594b6a42a69849bc36d2d31ec07895e1dea9654a0a216c7be077ac67c7039294
 
@@ -1927,7 +1894,7 @@ SHA-256: 594b6a42a69849bc36d2d31ec07895e1dea9654a0a216c7be077ac67c7039294
 Creator/authors: SB Lucas
 Source: https://commons.wikimedia.org/wiki/File:Skin_Kaposi_s_sarcoma_Wellcome_W0047317.jpg
 License: CC0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en
- Creative Commons Zero, Public Domain Dedication
+Creative Commons Zero, Public Domain Dedication
 Changes: Retain source macular/early Kaposi example; contrast with tumor-stage spindle fields, do not call established nodular stage.
 SHA-256: 4ff89a8d0134a08a2b13b9f9b2ebc6831b4bb1046b33ac1896b9479a9172d404
 
@@ -1935,7 +1902,7 @@ SHA-256: 4ff89a8d0134a08a2b13b9f9b2ebc6831b4bb1046b33ac1896b9479a9172d404
 Creator/authors: KGH (uploader; the source author field is not supplied)
 Source: https://commons.wikimedia.org/wiki/File:Cutaneous_angiosarcoma_(1).jpg
 License: CC BY-SA 3.0 — http://creativecommons.org/licenses/by-sa/3.0/
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source cutaneous angiosarcoma; high-power field lacks overall infiltrative architecture.
 SHA-256: a7a37a8ce586bd3c46b78fb249bcc2017497a24eed2d469dbf0213efc51e26a1
 
@@ -1943,7 +1910,7 @@ SHA-256: a7a37a8ce586bd3c46b78fb249bcc2017497a24eed2d469dbf0213efc51e26a1
 Creator/authors: No machine-readable author provided.  KGH  assumed (based on copyright claims).
 Source: https://commons.wikimedia.org/wiki/File:Cutaneous_angiosarcoma_(4)_CD31.jpg
 License: CC BY-SA 3.0 — http://creativecommons.org/licenses/by-sa/3.0/
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain same-source angiosarcoma CD31 ancillary.
 SHA-256: 960e52d680a215a36038eb3042cb76af78a2be210c9aa6fe3f0389d7f40f6047
 
@@ -1951,7 +1918,7 @@ SHA-256: 960e52d680a215a36038eb3042cb76af78a2be210c9aa6fe3f0389d7f40f6047
 Creator/authors: No machine-readable author provided.  KGH  assumed (based on copyright claims).
 Source: https://commons.wikimedia.org/wiki/File:Cutaneous_angiosarcoma_(2).jpg
 License: CC BY-SA 3.0 — http://creativecommons.org/licenses/by-sa/3.0/
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain same-source cutaneous angiosarcoma; not independent patient from original app source set.
 SHA-256: c3c4f3be1a8284893ad6941cc4b5bdd7e8a3d8f10a3832a803c86963185a47a1
 
@@ -1959,12 +1926,12 @@ SHA-256: c3c4f3be1a8284893ad6941cc4b5bdd7e8a3d8f10a3832a803c86963185a47a1
 Creator/authors: Monika Kujdowicz
 Source: https://commons.wikimedia.org/wiki/File:HE_infantile_hemangioma.jpg
 License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0
- Creative Commons Attribution-Share Alike 4.0
+Creative Commons Attribution-Share Alike 4.0
 Changes: Commons source Polish text describes blood-filled capillaries and source GLUT1/CD34 positivity; those stains are not shown here. Retain capillary morphology, age/phase not inferable.
 SHA-256: dd92f9ca7fbf82159a728f244cbc9310ae9b362745e073939f2b830169827354
 
 ## app-plate-173 — Infantile hemangioma
-Creator/authors: IJMS (MDPI) Authors (CC BY 4.0)
+Creator/authors: Bruno Lorusso; Antonella Nogara; Rodanthi Fioretzaki; Emilia Corradini; Roberta Bove; Giovanni Roti; Andrea Gherli; Anna Montanaro; Gregorio Monica; Filippo Cavazzini; Sabrina Bonomini; Gallia Graiani; Enrico Maria Silini; Letizia Gnetti; Francesco Paolo Pilato; Giuseppe Cerasoli; Federico Quaini; Costanza Anna Maria Lagrasta
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11432178/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -1983,7 +1950,7 @@ SHA-256: e69305de7d0ea96f98ec729a64c03aca0690491a24f7bb75338297640f449912
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Angiokeratoma_-_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain angiokeratoma field.
 SHA-256: 9efbee7ba2f462d205b932fb4f69443a112df900f4ea6161043b4514dff111ff
 
@@ -1992,7 +1959,7 @@ Creator/authors: Lucio Díaz-Flores; Ricardo Gutiérrez; Miriam González-Gómez
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10887293/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Relabel H&E A–B / PAS C; PAS is not H&E.
+Changes: Retain source H&E panels A–B (PMC10887293 Fig 6); cropped to H&E panels A–B (no PAS panel shown).
 SHA-256: 91cc5fcfe331e3f8aa861a9f236f8c50456dfed72d42ea390686f4162b69521b
 
 ## app-plate-174 — Glomeruloid hemangioma
@@ -2052,7 +2019,7 @@ Changes: Retain as source PCALCL mimicking PG; label atypical inflammatory prese
 SHA-256: 14fce10335349d8914379930fab29e8e7971c78c5c30901cb2663afec8ce867d
 
 ## app-plate-131 — Cutaneous B-cell lymphoma: pattern approach
-Creator/authors: JAAD Case Reports Authors (CC BY 4.0)
+Creator/authors: Gabriella Alvarez; Larissa Rodriguez-Homs; Rami N. Al-Rohil; Meenal Kheterpal; Amber Fresco
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10494308/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -2079,7 +2046,7 @@ SHA-256: c4a9913d9a7a13dd1b1202ab46a21d28b0672aac079567dd9df354e236357cfc
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Extramammary_Paget_disease_-_low_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source EMPD/vulvar biopsy; no IHC supplied, diagnosis not unique from pale cells alone.
 SHA-256: 9bae4cdde8086b37a3e29597c023214df1382847e37f30d8d4020fd9c2681b49
 
@@ -2087,7 +2054,7 @@ SHA-256: 9bae4cdde8086b37a3e29597c023214df1382847e37f30d8d4020fd9c2681b49
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Merkel_cell_carcinoma_-_intermed_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source MCC overview; no CK20/neuroendocrine stains shown.
 SHA-256: 4a85b1449b7853612c4d4a60d3d60c2c224621e03c63f98cb7c9ffdf51734f7e
 
@@ -2095,7 +2062,7 @@ SHA-256: 4a85b1449b7853612c4d4a60d3d60c2c224621e03c63f98cb7c9ffdf51734f7e
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Merkel_cell_carcinoma_-_cropped_-_very_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source MCC detail; precise chromatin description needs closer field, not inference of stain results.
 SHA-256: cfc92546a2f2c2b9092c8ba29cb9aed3d76ef4cc93159463dbb6f03b63d1a835
 
@@ -2103,7 +2070,7 @@ SHA-256: cfc92546a2f2c2b9092c8ba29cb9aed3d76ef4cc93159463dbb6f03b63d1a835
 Creator/authors: Nephron
 Source: https://commons.wikimedia.org/wiki/File:Merkel_cell_carcinoma_-_very_high_mag.jpg
 License: CC BY-SA 3.0 — https://creativecommons.org/licenses/by-sa/3.0
- Creative Commons Attribution-Share Alike 3.0
+Creative Commons Attribution-Share Alike 3.0
 Changes: Retain source MCC; duplicate/source companion to app-plate-134, not an independent patient.
 SHA-256: bf20be2d990e2b3aed8c2d1a68e339f64220235094a674dd12355ab6d533536a
 
@@ -2172,7 +2139,7 @@ Changes: Retain named panels; FISH and specific stain identities are source-repo
 SHA-256: d2fa144019c1ff827751cea18b034d312426ef5d2b1fe7ff2463423b71012843
 
 ## prior-112 — Cutaneous syncytial myoepithelioma
-Creator/authors: See source
+Creator/authors: Muhammad N. Mahmood
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10366857/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Licensee MDPI, Basel, Switzerland. This article is an open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license ( https://creativecommons.org/licenses/by/4.0/ ).
@@ -2204,7 +2171,7 @@ Changes: Retain source ancillary panels; nuclear panTRK suggests fusion, FISH so
 SHA-256: 95598e5f1fea96dd17c487c49f1141b7f2a5bde21f6d44fbabfc53e75b1a2245
 
 ## prior-113 — Cutaneous secretory carcinoma
-Creator/authors: See source
+Creator/authors: Karthik Pittala; Shannon Hall; Mallorie L Huff; Hina Sheikh; Sean J Wallace
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9957600/
 License: CC BY 3.0 — https://creativecommons.org/licenses/by/3.0/
 This is an open access article distributed under the terms of the Creative Commons Attribution License, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.
@@ -2235,23 +2202,22 @@ Licensee MDPI, Basel, Switzerland. This article is an open access article distri
 Changes: Retain named neuroendocrine comparison; patchy extent is visible, numeric positivity not inferred.
 SHA-256: 5223597acb786a970ad1c014307314b2883210d3b3d26c78b2d45dbf6516b9fd
 
-
 ## Promoted Commercial-Safe (`CC BY 4.0`) Replacements for Former Non-Commercial (`NC`) Study Images
 
-All 49 formerly Non-Commercial (`CC BY-NC` / `CC BY-NC-SA` / `CC BY-NC-ND`) study images across 39 cases have been replaced with high-resolution `CC BY 4.0` open-access histopathology figures.
+All 48 formerly Non-Commercial (`CC BY-NC` / `CC BY-NC-SA` / `CC BY-NC-ND`) study images across 38 cases have been replaced with high-resolution `CC BY 4.0` open-access histopathology figures.
 
 - **app-plate-005** (`assets/app-plate-005.jpg`, Case 004 — *Spongiotic dermatitis with eosinophils*) — *Bullous Pemphigoid and Other Pemphigoid Dermatoses* (PMC8539012, DOI: `10.3390/medicina57101061`). Creator: Katerina Patsatsi; Dedee F. Murrell. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8539012/. SHA-256: `17bc2dc0e7f829e954751126e7f791475d4e13b7f7ab34d63ba0f72de3b3f6d8`.
 - **app-plate-007** (`assets/app-plate-007.jpg`, Case 006 — *Psoriasis: cornification pattern*) — *Plaque-Type Psoriasis Induced by Non-Steroidal Aromatase Inhibitor (Letrozole): A Case Series* (PMC13192298, DOI: `10.7759/cureus.107454`). Creator: Alexander Muacevic; John R Adler; Gaeda K Alkaltham; Amnah N Almulhim; Lenah Y Shaikh; Musaed Alsebayel. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13192298/. SHA-256: `cff4999d2b192372eefedd08e05b0a89c4b738f9d200a9e5d030ebc191d783f2`.
 - **app-plate-008** (`assets/app-plate-008.jpg`, Case 007 — *Necrolytic nutritional dermatitis*) — *Acrodermatitis dysmetabolica with concomitant acquired acrodermatitis enteropathica in a patient with maple syrup urine disease* (PMC10847671, DOI: `10.1016/j.jdcr.2023.12.009`). Creator: Luis E. Santaliz-Ruiz; Angélica C. Marrero-Pérez; Julio Sánchez-Pont; Oscar Nevárez-Pomales. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10847671/. SHA-256: `d00d250bec3178d13134b8f52cbea0cb115e20e935362be5701055c7c6bfba46`.
-- **app-plate-009** (`assets/app-plate-009.jpg`, Case 008 — *Lichen simplex chronicus*) — *Prurigo: review of its pathogenesis, diagnosis, and treatment ☆* (PMC11342992, DOI: `10.1016/j.abd.2023.11.003`). Creator: Open-Access Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11342992/. SHA-256: `542c0788dc088b1eac4e0f434eb7eb673b25baf55952cb6eefe4abae4a0b1016`.
+- **app-plate-009** (`assets/app-plate-009.jpg`, Case 008 — *Lichen simplex chronicus*) — *Prurigo: review of its pathogenesis, diagnosis, and treatment* (PMC11342992, DOI: `10.1016/j.abd.2023.11.003`). Creator: Paulo Ricardo Criado; Mayra Ianhez; Roberta Fachini Jardim Criado; Juliana Nakano; Daniel Lorenzini; Hélio Amante Miot. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11342992/. SHA-256: `542c0788dc088b1eac4e0f434eb7eb673b25baf55952cb6eefe4abae4a0b1016`.
 - **app-plate-012** (`assets/app-plate-012.jpg`, Case 010 — *Necrobiosis lipoidica*) — *Necrobiosis Lipoidica Mimicking Chronic Infectious Ulceration: A Case Report and Literature Review* (PMC13560897, DOI: `10.7759/cureus.114306`). Creator: Alexander Muacevic; John R Adler; Kylee Arthurs; Brianna M Tischner; Nathalie Ruiz; Michael Higginbotham; Juan Socas. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13560897/. SHA-256: `e8509588cddd441db9302bcaa2ac735d51ae7d824e25d7ab74d5e2d469eee921`.
-- **app-plate-013** (`assets/app-plate-013.jpg`, Case 011 — *Cutaneous sarcoidosis*) — *Hemifacial cutaneous sarcoidosis* (PMC13396612, DOI: `10.1016/j.jdcr.2026.05.063`). Creator: JAAD Case Reports Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13396612/. SHA-256: `495034049f301172e3824040c6cd9bbcc31fa3fd23a876df92d8f72c0a4f0a24`.
+- **app-plate-013** (`assets/app-plate-013.jpg`, Case 011 — *Cutaneous sarcoidosis*) — *Hemifacial cutaneous sarcoidosis* (PMC13396612, DOI: `10.1016/j.jdcr.2026.05.063`). Creator: Abdulelah Aldossari; Mohammed BinMayouf; Ibrahim Alfuraih. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13396612/. SHA-256: `495034049f301172e3824040c6cd9bbcc31fa3fd23a876df92d8f72c0a4f0a24`.
 - **app-plate-014** (`assets/app-plate-014.jpg`, Case 012 — *Interstitial granulomatous dermatitis*) — *Interstitial Granulomatous Dermatitis Associated With Ulcerative Colitis: A Rare Cutaneous Manifestation* (PMC13535797, DOI: `10.7759/cureus.113843`). Creator: Alexander Muacevic; John R Adler; Madeena Mahmood; Kumayl Bhalloo. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13535797/. SHA-256: `b7b1360fb05cee352468da22a6d650e44be114722c65e8bbbbb93a6f22c75d8f`.
-- **app-plate-015** (`assets/app-plate-015.jpg`, Case 013 — *Granulomatous rosacea*) — *Dramatic clearance of periorbital lupus miliaris disseminatus faciei with tapinarof 1% cream* (PMC12731922, DOI: `10.1016/j.jdcr.2025.10.054`). Creator: Anais Brasileiros de Dermatologia Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12731922/. SHA-256: `ec3592c0b6e7c87d8b571cfa1e5312a95e484405728cabedaec3feaa95647db2`.
+- **app-plate-015** (`assets/app-plate-015.jpg`, Case 013 — *Granulomatous rosacea*) — *Dramatic clearance of periorbital lupus miliaris disseminatus faciei with tapinarof 1% cream* (PMC12731922, DOI: `10.1016/j.jdcr.2025.10.054`). Creator: Jun Omatsu; Noboru Oshima. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12731922/. SHA-256: `ec3592c0b6e7c87d8b571cfa1e5312a95e484405728cabedaec3feaa95647db2`.
 - **v03-020-pmc13547796-fig3-2050313x261479200** (`assets/v03-020-pmc13547796-fig3-2050313x261479200.webp`, Case 020 — *Calciphylaxis*) — *Nonuremic penile calciphylaxis treated with pentoxifylline* (PMC12423719, DOI: `10.1016/j.jdcr.2025.06.044`). Creator: Riddhi D. Patel; Simran Chadha; Karishma Daftary; Lida Zheng. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12423719/. SHA-256: `cec85d1f03eab0c8bbed205d9a5177fb2a627f081ec21fcb58ecb3793df5217d`.
-- **v03-021-pmc9367032-f0002** (`assets/v03-021-pmc9367032-f0002.jpg`, Case 021 — *Arteriolosclerotic ulcer of Martorell*) — *Livedoid vasculopathy, calciphylaxis, and Martorell’s hypertensive ulcer: update on ischemic ulcers due to impaired microcirculation of the lower limbs ☆* (PMC11963012, DOI: `10.1016/j.abd.2024.09.004`). Creator: Priscila Neri Lacerda; Lucas Campos Garcia; Izabelle Ferreira da Silva Mazeto; Hélio Amante Miot; Luciana Patricia Fernandes Abbade. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11963012/. SHA-256: `2ac5d5f3059731748dfe80f80e090046c861e17889273b46134e2bb940502b86`.
+- **v03-021-pmc9367032-f0002** (`assets/v03-021-pmc9367032-f0002.jpg`, Case 021 — *Arteriolosclerotic ulcer of Martorell*) — *Livedoid vasculopathy, calciphylaxis, and Martorell’s hypertensive ulcer: update on ischemic ulcers due to impaired microcirculation of the lower limbs* (PMC11963012, DOI: `10.1016/j.abd.2024.09.004`). Creator: Priscila Neri Lacerda; Lucas Campos Garcia; Izabelle Ferreira da Silva Mazeto; Hélio Amante Miot; Luciana Patricia Fernandes Abbade. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11963012/. SHA-256: `2ac5d5f3059731748dfe80f80e090046c861e17889273b46134e2bb940502b86`.
 - **app-plate-040** (`assets/app-plate-040.jpg`, Case 032 — *Molluscum contagiosum*) — *Resolution of Molluscum Contagiosum After Discontinuation of Topical Corticosteroids During Dupilumab Therapy for Atopic Dermatitis: A Case Report* (PMC11415223, DOI: `10.7759/cureus.67391`). Creator: Alexander Muacevic; John R Adler; Marina Yunoki; Kensuke Fukuchi; Toshiharu Fujiyama; Taisuke Ito; Tetsuya Honda. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11415223/. SHA-256: `212c6a9e1262ab66ce67fcc2dc33ef4ce4aa6574228eb9603d6f0a3e70216edf`.
-- **app-plate-143** (`assets/app-plate-143.jpg`, Case 041 — *Androgenetic alopecia*) — *Male androgenetic alopecia ☆* (PMC11962920, DOI: `10.1016/j.abd.2024.08.004`). Creator: Anais Brasileiros de Dermatologia Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11962920/. SHA-256: `532d0ee15de325a3d1108c8ec410b15b131c7306dbeb824c21b216ea09d548b6`.
+- **app-plate-143** (`assets/app-plate-143.jpg`, Case 041 — *Androgenetic alopecia*) — *Male androgenetic alopecia* (PMC11962920, DOI: `10.1016/j.abd.2024.08.004`). Creator: Gabriel Lazzeri Cortez; Karime Hassun; Luciana Ribeiro Patricio Linhares; Verena Florenço; Maria Valeria Bussamara Pinheiro; Mauricio Mendonça do Nascimento. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11962920/. SHA-256: `532d0ee15de325a3d1108c8ec410b15b131c7306dbeb824c21b216ea09d548b6`.
 - **app-plate-144** (`assets/app-plate-144.jpg`, Case 043 — *Alopecia areata*) — *Scalp Biopsies for Alopecia* (PMC13605222, DOI: `10.3390/dermatopathology13030044`). Creator: Cosimo Misciali et al. (IRCCS Azienda Ospedaliero-Universitaria di Bologna). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13605222/. SHA-256: `12c5f97e2c41f4562baf587a1d62a53ce9bde56f4c6e9a06751c0ff0c8ea8f1c`.
 - **v03-043-pmc4124686-f2** (`assets/v03-043-pmc4124686-f2.jpg`, Case 043 — *Alopecia areata*) — *Coexistence of cicatricial alopecia and alopecia areata: A case series* (PMC13251494, DOI: `10.1016/j.jdcr.2026.04.061`). Creator: Meshi Paz et al. (JAAD Case Reports, CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13251494/. SHA-256: `3d28af6feca14e7bcc596f9813cc0b9afb6e9fe4d93bb090f4d969e3bdd71b11`.
 - **app-plate-145** (`assets/app-plate-145.jpg`, Case 044 — *Trichotillomania*) — *Alopecias: Practical Tips for the Management of Biopsies and Main Diagnostic Clues for General Pathologists and Dermatopathologists* (PMC10419566, DOI: `10.3390/jcm12155004`). Creator: Fernando Pinedo-Moraleda; Belén Tristán-Martín; Giulia Greta Dradi; Stamatis Gregoriou. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10419566/. SHA-256: `40d6c03c2dfda41cdffd76819dadd2e17bdee31ad09f3322e96b583567403253`.
@@ -2259,45 +2225,45 @@ All 49 formerly Non-Commercial (`CC BY-NC` / `CC BY-NC-SA` / `CC BY-NC-ND`) stud
 - **app-plate-146** (`assets/app-plate-146.jpg`, Case 045 — *Discoid lupus erythematosus of the scalp*) — *Localized Discoid Lupus Erythematosus of the Auricular Concha: A Case Report Highlighting the Diagnostic Relevance of the Carpet Tack Sign* (PMC13157288, DOI: `10.7759/cureus.106742`). Creator: Alexander Muacevic; John R Adler; María Paula Muñoz; Cindy Lorena Caceres; Camilo Morales. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13157288/. SHA-256: `8331bca1cb4feed37190334ec83b69825fa0ecb7ceca89dfa04c723889a3d0cc`.
 - **app-plate-147** (`assets/app-plate-147.jpg`, Case 046 — *Lichen planopilaris / frontal fibrosing alopecia pattern*) — *Scarring Alopecias: Pathology and an Update on Digital Developments* (PMC8698437, DOI: `10.3390/biomedicines9121755`). Creator: Donna M. Cummins; Iskander H. Chaudhry; Matthew Harries; Michal Tomcik. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8698437/. SHA-256: `20254aba3ebc7762e510ea20d320842cdd95a0614b9a054faaa6ae5a42ed3832`.
 - **app-plate-148** (`assets/app-plate-148.jpg`, Case 049 — *Folliculitis decalvans*) — *Scalp Biopsies for Alopecia* (PMC13605222, DOI: `10.3390/dermatopathology13030044`). Creator: Cosimo Misciali et al.. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13605222/. SHA-256: `585a79295eda0fe7a6301be79acf731acb76210a4cb51bcb9b09190d944a2afb`.
-- **v03-049-pmc12830022-ijd.ijd-1064-23-f005** (`assets/v03-049-pmc12830022-ijd.ijd-1064-23-f005.jpg`, Case 049 — *Folliculitis decalvans*) — *Case for diagnosis. Cicatricial alopecia on the vertex - Folliculitis decalvans and lichen planopilaris phenotypic spectrum ☆* (PMC10334357, DOI: `10.1016/j.abd.2021.11.013`). Creator: Anna Carolina Miola; Paulo Muller Ramos; Hélio Amante Miot. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10334357/. SHA-256: `c2f7d6562c02e3e5a2111af55fe5f63a126d647879dae16239c4698c841097d5`.
+- **v03-049-pmc12830022-ijd.ijd-1064-23-f005** (`assets/v03-049-pmc12830022-ijd.ijd-1064-23-f005.jpg`, Case 049 — *Folliculitis decalvans*) — *Case for diagnosis. Cicatricial alopecia on the vertex - Folliculitis decalvans and lichen planopilaris phenotypic spectrum* (PMC10334357, DOI: `10.1016/j.abd.2021.11.013`). Creator: Anna Carolina Miola; Paulo Muller Ramos; Hélio Amante Miot. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10334357/. SHA-256: `c2f7d6562c02e3e5a2111af55fe5f63a126d647879dae16239c4698c841097d5`.
 - **v03-049-pmc12830022-ijd.ijd-1064-23-f006** (`assets/v03-049-pmc12830022-ijd.ijd-1064-23-f006.jpg`, Case 049 — *Folliculitis decalvans*) — *Scarring Alopecias: Pathology and an Update on Digital Developments* (PMC8698437, DOI: `10.3390/biomedicines9121755`). Creator: Donna M. Cummins; Iskander H. Chaudhry; Matthew Harries; Michal Tomcik. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8698437/. SHA-256: `7bd6c8bf8b3d942020444f9f5c2d3a21e514103306bf499e60fe128be842f988`.
 - **v03-049-pmc12830022-ijd.ijd-1064-23-f008** (`assets/v03-049-pmc12830022-ijd.ijd-1064-23-f008.jpg`, Case 049 — *Folliculitis decalvans*) — *Scarring Alopecias: Pathology and an Update on Digital Developments* (PMC8698437, DOI: `10.3390/biomedicines9121755`). Creator: Donna M. Cummins; Iskander H. Chaudhry; Matthew Harries; Michal Tomcik. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8698437/. SHA-256: `a70e259e2414d865123bac0b959819645cffff9c94a571df9dbd1160f2ed5288`.
-- **app-plate-063** (`assets/app-plate-063.jpg`, Case 052 — *Nodular basal cell carcinoma*) — *Histology of Non-Melanoma Skin Cancers: An Update* (PMC5744095, DOI: `10.3390/biomedicines5040071`). Creator: Biomedicines Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5744095/. SHA-256: `e416c1e79eda021cb1b1388b10e0cf79ed96e37fb8160b83438c2de72650e825`.
-- **app-plate-064** (`assets/app-plate-064.jpg`, Case 053 — *Fibroepithelioma of Pinkus*) — *Fibroepithelioma of Pinkus* (PMC10589474, DOI: `10.1016/j.jdcr.2023.08.027`). Creator: JAAD Case Reports Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10589474/. SHA-256: `04f06fb301af9f890c5564d108ee6cdabb837733b34e041d14597df3ee63157f`.
+- **app-plate-063** (`assets/app-plate-063.jpg`, Case 052 — *Nodular basal cell carcinoma*) — *Histology of Non-Melanoma Skin Cancers: An Update* (PMC5744095, DOI: `10.3390/biomedicines5040071`). Creator: Giovanni Paolino; Michele Donati; Dario Didona; Santo Raffaele Mercuri; Carmen Cantisani. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5744095/. SHA-256: `e416c1e79eda021cb1b1388b10e0cf79ed96e37fb8160b83438c2de72650e825`.
+- **app-plate-064** (`assets/app-plate-064.jpg`, Case 053 — *Fibroepithelioma of Pinkus*) — *Fibroepithelioma of Pinkus* (PMC10589474, DOI: `10.1016/j.jdcr.2023.08.027`). Creator: Gabriella Campos-do-Carmo; Júlia Bozetti Lóss; Gustavo Costa Verardino. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10589474/. SHA-256: `04f06fb301af9f890c5564d108ee6cdabb837733b34e041d14597df3ee63157f`.
 - **app-plate-150** (`assets/app-plate-150.jpg`, Case 053 — *Fibroepithelioma of Pinkus*) — *Case for diagnosis. Fibroepithelioma of Pinkus in a 76-year-old patient ⋆* (PMC9263628, DOI: `10.1016/j.abd.2021.08.009`). Creator: Nicole Baldin; Gabriela Galvão Santos; Paulo Ricardo Martins Souza; Laura Luzzatto. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9263628/. SHA-256: `cc57724140dbb8c30b9b2e6d6249d82d99cbbb181c37ac782843ed54460eeb54`.
-- **app-plate-065** (`assets/app-plate-065.jpg`, Case 054 — *Squamous papilloma*) — *Esophageal Squamous Papilloma and Papillomatosis: Current Evidence of HPV Involvement and Malignant Potential* (PMC12293905, DOI: `10.3390/cancers17142404`). Creator: Open-Access Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12293905/. SHA-256: `bec6d513426013a600a484704e23e9c99a5a6e3d5a9391a66c1a50e46ce34a97`.
+- **app-plate-065** (`assets/app-plate-065.jpg`, Case 054 — *Squamous papilloma*) — *Esophageal Squamous Papilloma and Papillomatosis: Current Evidence of HPV Involvement and Malignant Potential* (PMC12293905, DOI: `10.3390/cancers17142404`). Creator: Miriana Mercurio; Roberto de Sire; Paola Campagnoli; Marco Dal Fante; Linda Fazzini; Luciano Guerra; Massimo Primignani; Maria Giuseppina Tatarella; Mauro Sollai; Sandro Ardizzone; Roberta Maselli. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12293905/. SHA-256: `bec6d513426013a600a484704e23e9c99a5a6e3d5a9391a66c1a50e46ce34a97`.
 - **app-plate-151** (`assets/app-plate-151.jpg`, Case 055 — *Inverted follicular keratosis*) — *Inverted Follicular Keratosis in a Young Female Patient: A Case Report of a Rare Occurrence* (PMC11848229, DOI: `10.7759/cureus.77907`). Creator: Alexander Muacevic; John R Adler; Haifa A Alfalah; Halah O Alamawi; Hamad J Aldhafiri; Alanood M Alharthi. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11848229/. SHA-256: `04da75ccc0c4c35719a9a7e119f85ea7da32ddd81de308f496cd658e31b33992`.
-- **app-plate-071** (`assets/app-plate-071.jpg`, Case 060 — *Steatocystoma*) — *Steatocystoma Multiplex Teaching Case* (PMC11587095, DOI: `10.3390/dermatopathology11040032`). Creator: Dermatopathology (MDPI) Authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11587095/. SHA-256: `267706b1d1c22b7e1b6cf555771d659b7234956d09476c29a5f94d2315023364`.
+- **app-plate-071** (`assets/app-plate-071.jpg`, Case 060 — *Steatocystoma*) — *Steatocystoma Multiplex Teaching Case* (PMC11587095, DOI: `10.3390/dermatopathology11040032`). Creator: Enric Piqué-Duran. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11587095/. SHA-256: `267706b1d1c22b7e1b6cf555771d659b7234956d09476c29a5f94d2315023364`.
 - **app-plate-154** (`assets/app-plate-154.jpg`, Case 060 — *Steatocystoma*) — *Benign Cutaneous Neoplasms with Syndromic Associations* (PMC12551105, DOI: `10.3390/dermatopathology12040034`). Creator: Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/. SHA-256: `80d8d8a07e518be50c7e6ee2c088e01177028e7931f626284a903d362345c94a`.
-- **app-plate-072** (`assets/app-plate-072.jpg`, Case 061 — *Warty dyskeratoma*) — *Oral Warty Dyskeratoma—A Systematic Review of the Literature* (PMC9140982, DOI: `10.3390/diagnostics12051273`). Creator: Open-Access Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9140982/. SHA-256: `578ad24defd5f742ccd5b218e70560239451f1bb0ae196e82e2bb5040bcec64e`.
-- **v03-069-pmc3657267-f2** (`assets/v03-069-pmc3657267-f2.jpg`, Case 069 — *Desmoplastic trichoepithelioma*) — *Histology of Non-Melanoma Skin Cancers: An Update* (PMC5744095, DOI: `10.3390/biomedicines5040071`). Creator: Biomedicines Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5744095/. SHA-256: `0d239def2afa3e7e7d487ac8ec713e62e5aa08ac90f00ac70b002d662435f3a7`.
+- **app-plate-072** (`assets/app-plate-072.jpg`, Case 061 — *Warty dyskeratoma*) — 2-panel composite of *Oral Warty Dyskeratoma—A Systematic Review of the Literature* (PMC9140982, DOI: `10.3390/diagnostics12051273`; Creator: A. Thirumal Raj; Kamran Habib Awan; Shankargouda Patil; Peter Morgan; Saman Warnakulasuriya) and *Claudin-4 Upregulation in Acantholytic and Autoimmune-Mediated Bullous Disorders* (PMC10969394, DOI: `10.3390/dermatopathology11010001`; Creator: Chau M. Bui; Huy G. Vuong; Minh-Khang Le; Kristin J. Rybski; Hatice B. Zengin; Haiming Tang; Bruce R. Smoller). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) for both panels. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC9140982/ and https://pmc.ncbi.nlm.nih.gov/articles/PMC10969394/. SHA-256: `578ad24defd5f742ccd5b218e70560239451f1bb0ae196e82e2bb5040bcec64e`.
+- **v03-069-pmc3657267-f2** (`assets/v03-069-pmc3657267-f2.jpg`, Case 069 — *Desmoplastic trichoepithelioma*) — *Histology of Non-Melanoma Skin Cancers: An Update* (PMC5744095, DOI: `10.3390/biomedicines5040071`). Creator: Giovanni Paolino; Michele Donati; Dario Didona; Santo Raffaele Mercuri; Carmen Cantisani. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5744095/. SHA-256: `0d239def2afa3e7e7d487ac8ec713e62e5aa08ac90f00ac70b002d662435f3a7`.
 - **app-plate-088** (`assets/app-plate-088.jpg`, Case 074 — *Sebaceous carcinoma*) — *Surgical treatment of a solitary pulmonary metastasis from eyelid sebaceous carcinoma: report of a case* (PMC3999735, DOI: `10.1186/1477-7819-12-108`). Creator: Kaoru Kaseda; Takashi Ohtsuka; Yuichiro Hayashi; Katsura Emoto; Keisuke Asakura; Ikuo Kamiyama. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC3999735/. SHA-256: `e2a574dad959b5c0425d47e472cc367395f7205d94853b37ad43ebf0d61be75e`.
 - **app-plate-158** (`assets/app-plate-158.jpg`, Case 074 — *Sebaceous carcinoma*) — *Extraocular Sebaceous Carcinoma of the Scalp in an Elderly Patient* (PMC13180259, DOI: `10.7759/cureus.107209`). Creator: Aliki Vaia Rompou; Andreas Nikolaos Dafnis; Evangelia Boti; Georgios Kitsakis; Dimitris P Korkolis. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13180259/. SHA-256: `23922c1fd36ade042cd5c196daa41a62a476d2c020e3e4d0bc6fc582cb01164e`.
 - **app-plate-098** (`assets/app-plate-098.jpg`, Case 083 — *Apocrine hidrocystoma*) — *Apocrine Hidrocystoma of Foreskin: A Rare Benign Cystic Lesion* (PMC13092328, DOI: `10.7759/cureus.107284`). Creator: Alexander Muacevic; John R Adler; Lin Aung Han; Laura Potter; Mallikarjun Bardapure. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13092328/. SHA-256: `4f144e14d9f2dd926634834444e542a373e5b787d21bdfcd430c60834757ce64`.
-- **app-plate-099** (`assets/app-plate-099.jpg`, Case 084 — *Eccrine hidrocystoma*) — *Hidrocystoma* (PMC13450562, DOI: `10.1016/j.jdcr.2026.06.031`). Creator: JAAD Case Reports Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13450562/. SHA-256: `ea11d190c9b36a97efb1dd9a234b154b2c699f4cbe3503e97b670636856f2cd6`.
-- **app-plate-100** (`assets/app-plate-100.jpg`, Case 085 — *Hidradenoma papilliferum*) — *Hidradenoma papilliferum* (PMC13540739, DOI: `10.1093/jscr/rjag284`). Creator: Journal of Surgical Case Reports Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13540739/. SHA-256: `5d8026b2dfb2a0eabf400af24dce8fd59d9e321ea04176bb21bd962ecb894324`.
+- **app-plate-099** (`assets/app-plate-099.jpg`, Case 084 — *Eccrine hidrocystoma*) — *Hidrocystoma* (PMC13450562, DOI: `10.1016/j.jdcr.2026.06.031`). Creator: Kassidy Leibowitz; Candice E. Brem; Margaret S. Lee. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13450562/. SHA-256: `ea11d190c9b36a97efb1dd9a234b154b2c699f4cbe3503e97b670636856f2cd6`.
+- **app-plate-100** (`assets/app-plate-100.jpg`, Case 085 — *Hidradenoma papilliferum*) — *Hidradenoma papilliferum* (PMC13540739, DOI: `10.1093/jscr/rjag284`). Creator: Amer Alemam; Husam Khaleel; Ghadeer Almuhaisen; Ayman Musleh; Hashem Abu Serhan. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13540739/. SHA-256: `5d8026b2dfb2a0eabf400af24dce8fd59d9e321ea04176bb21bd962ecb894324`.
 - **app-plate-168** (`assets/app-plate-168.jpg`, Case 085 — *Hidradenoma papilliferum*) — *Cutaneous Adnexal Tumours in an Eastern European Cohort: Clinicopathological Spectrum and Rare Malignant Lesions* (PMC13564801, DOI: `10.3390/cancers18172822`). Creator: Andreea Cătălina Tinca; Martin Manole; Raluca-Diana Hagău; Alexandru-Constantin Ioniță; Diana Maria Chiorean; Vicențiu Popa; Adrian-Horațiu Sabău; Sofia Muntean; Iuliu Gabriel Cocuz; Ovidiu Simion Cotoi; Rita Rezzani. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13564801/. SHA-256: `d2d7948bf11fa79f1cdcea267730ebc999f5f075bfa97a93302c0b613593454e`.
-- **app-plate-169** (`assets/app-plate-169.jpg`, Case 093 — *Congenital melanocytic nevus*) — *Congenital melanocytic nevi histopathologic spectrum* (PMC11782411, DOI: `10.1007/s00428-024-04011-3`). Creator: Virchows Archiv Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11782411/. SHA-256: `5c86209135b3e855b3a98943b05bedd3412a16bbd374eaa5c9c3c87c964d43db`.
+- **app-plate-169** (`assets/app-plate-169.jpg`, Case 093 — *Congenital melanocytic nevus*) — *Congenital melanocytic nevi histopathologic spectrum* (PMC11782411, DOI: `10.1007/s00428-024-04011-3`). Creator: Claudia Maria Salgado; Alejandra Tomás-Velázquez; Miguel Reyes-Múgica. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11782411/. SHA-256: `5c86209135b3e855b3a98943b05bedd3412a16bbd374eaa5c9c3c87c964d43db`.
 - **app-plate-110** (`assets/app-plate-110.jpg`, Case 094 — *Dermatofibroma*) — *An Unusual Presentation of Dermatofibroma with Ulcer: A Case Report* (PMC12452420, DOI: `10.3390/dermatopathology12030028`). Creator: Lamia Alakrash; Renad AlKanaan; Rema Aldihan; Alanoud Alsuhibani; Salman Almalki. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12452420/. SHA-256: `b0ff03fbea719781752c514a05b3aba699109ba14fb328beee42c102bcf3f5c1`.
-- **app-plate-117** (`assets/app-plate-117.jpg`, Case 097 — *Plexiform neurofibroma*) — *Benign Cutaneous Neoplasms with Syndromic Associations* (PMC12551105, DOI: `10.3390/dermatopathology12040034`). Creator: Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/. SHA-256: `0dcf7af18d8cca2fe308cbd1d72a442d9517f949a71737b0fbf353440f09ccbf`.
+- **app-plate-117** (`assets/app-plate-117.jpg`, Case 097 — *Plexiform neurofibroma*) — 2-panel composite of *Benign Cutaneous Neoplasms with Syndromic Associations* (PMC12551105, DOI: `10.3390/dermatopathology12040034`; Creator: Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya) and *Benign and Malignant Peripheral Nerve Sheath Tumors of the Oral Cavity: Two-Case Series Emphasizing Diagnostic Challenges* (PMC13359855, DOI: `10.3390/diagnostics16132039`; Creator: Evgeniy Aleksiev; Dimitar Kosturkov; Tihomir Dikov; Vesela Ivanova; Zornitsa Mihaylova). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) for both panels. Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/ and https://pmc.ncbi.nlm.nih.gov/articles/PMC13359855/. SHA-256: `0dcf7af18d8cca2fe308cbd1d72a442d9517f949a71737b0fbf353440f09ccbf`.
 - **app-plate-170** (`assets/app-plate-170.jpg`, Case 098 — *Palisaded encapsulated neuroma*) — *Unraveling Palisaded Encapsulated Neuroma: A Case Report and Diagnostic Challenges* (PMC11512661, DOI: `10.7759/cureus.70256`). Creator: Kawaiola Cael Aoki; Joseph Gofman; Merrick D Elias. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11512661/. SHA-256: `8f699af94442af9cc5f12822695930fc0c5dfed25da630f2dd288fd3092d7bf0`.
-- **app-plate-171** (`assets/app-plate-171.jpg`, Case 099 — *Granular cell tumor: epithelial mimicry*) — *Cutaneous Granular Cell Tumor With Pseudoepitheliomatous Hyperplasia* (PMC12450238, DOI: `10.7759/cureus.90112`). Creator: Cureus & Dermatopathology (MDPI) Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12450238/. SHA-256: `2813bc20297155d813907f3cc9f30136e8d0d817328f430e9eaeda353ac84f2f`.
+- **app-plate-171** (`assets/app-plate-171.jpg`, Case 099 — *Granular cell tumor: epithelial mimicry*) — *Cutaneous Granular Cell Tumor With Pseudoepitheliomatous Hyperplasia* (PMC12450238, DOI: `10.7759/cureus.90112`). Creator: Yousef Almutairi; Humoud Al-Sabah; Alsadat Mosbeh. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12450238/. SHA-256: `2813bc20297155d813907f3cc9f30136e8d0d817328f430e9eaeda353ac84f2f`.
 - **app-plate-172** (`assets/app-plate-172.jpg`, Case 100 — *Glomus tumor*) — *Lateral Surgical Approach for Subungual Glomus Tumors With Low Recurrence Rates: A Single-Center Case Series* (PMC12255482, DOI: `10.7759/cureus.85869`). Creator: Roberto Martínez-Mejorada; Gabriel García-González; Alejandro Curiel-Rivas; David A de la Garza-Kalife; Rodolfo Franco Márquez; Melissa F Ochoa-Cortez; Yanko Castro-Govea; Mauricio M García-Pérez. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12255482/. SHA-256: `6156a367714a0c17be7fd1c41bd3000e3656e5302c3737adb1d90a918ec55bc6`.
-- **app-plate-173** (`assets/app-plate-173.jpg`, Case 103 — *Infantile hemangioma*) — *Infantile Hemangioma Histopathology and GLUT-1 Expression* (PMC11432178, DOI: `10.3390/ijms25179760`). Creator: IJMS (MDPI) Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11432178/. SHA-256: `54afd38579ef8c68ed31a1e3b892055fd231aca3917cce9dd1fffac98d2e4226`.
+- **app-plate-173** (`assets/app-plate-173.jpg`, Case 103 — *Infantile hemangioma*) — *Infantile Hemangioma Histopathology and GLUT-1 Expression* (PMC11432178, DOI: `10.3390/ijms25179760`). Creator: Bruno Lorusso; Antonella Nogara; Rodanthi Fioretzaki; Emilia Corradini; Roberta Bove; Giovanni Roti; Andrea Gherli; Anna Montanaro; Gregorio Monica; Filippo Cavazzini; Sabrina Bonomini; Gallia Graiani; Enrico Maria Silini; Letizia Gnetti; Francesco Paolo Pilato; Giuseppe Cerasoli; Federico Quaini; Costanza Anna Maria Lagrasta. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11432178/. SHA-256: `54afd38579ef8c68ed31a1e3b892055fd231aca3917cce9dd1fffac98d2e4226`.
 - **app-plate-126** (`assets/app-plate-126.jpg`, Case 104 — *Angiokeratoma*) — *Unusual Genital Wart Lesions: A Case Series on Angiokeratoma of Fordyce* (PMC11033828, DOI: `10.7759/cureus.56757`). Creator: Alexander Muacevic; John R Adler; Anannya S; Sharada RG; Afthab Jameela Wahab. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11033828/. SHA-256: `e69305de7d0ea96f98ec729a64c03aca0690491a24f7bb75338297640f449912`.
 - **app-plate-127** (`assets/app-plate-127.jpg`, Case 105 — *Glomeruloid hemangioma*) — *Phenomena of Intussusceptive Angiogenesis and Intussusceptive Lymphangiogenesis in Blood and Lymphatic Vessel Tumors* (PMC10887293, DOI: `10.3390/biomedicines12020258`). Creator: Lucio Díaz-Flores; Ricardo Gutiérrez; Miriam González-Gómez; Maria del Pino García; Jose-Luis Carrasco-Juan; Pablo Martín-Vasallo. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10887293/. SHA-256: `91cc5fcfe331e3f8aa861a9f236f8c50456dfed72d42ea390686f4162b69521b`.
 - **app-plate-174** (`assets/app-plate-174.jpg`, Case 105 — *Glomeruloid hemangioma*) — *Dermoscopic Features of a Solitary Glomeruloid Hemangioma: A Rare Nonsyndromic Presentation* (PMC13651583, DOI: `10.7759/cureus.115994`). Creator: Sofia Elhaitamy; Sara Elloudi; Salma Kozmane; Layla Tahiri Elousrouti; Fatima Zahra Mernissi. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13651583/. SHA-256: `085dce6c1d191a84b0997b47e7958da5afa511611d71dedb87810b44530a0c2d`.
 - **app-plate-130** (`assets/app-plate-130.jpg`, Case 107 — *Primary cutaneous anaplastic large cell lymphoma*) — *Lymphomatoid Papulosis With DUSP22 Rearrangement in a Patient With a Historical Diagnosis of Primary Cutaneous Anaplastic Large Cell Lymphoma* (PMC11366282, DOI: `10.7759/cureus.66022`). Creator: Alexander Muacevic; John R Adler; FNU Monika; Shuai Li; Emily Ambler; David Cantu; Andrew Siref. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11366282/. SHA-256: `73471a12b9a34cf92e87e5ba09827e895777b5d3d56d4885a8b2971c57c4c246`.
-- **app-plate-131** (`assets/app-plate-131.jpg`, Case 108 — *Cutaneous B-cell lymphoma: pattern approach*) — *Primary cutaneous follicle center lymphoma* (PMC10494308, DOI: `10.1016/j.jdcr.2023.07.028`). Creator: JAAD Case Reports Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10494308/. SHA-256: `5be2777fe913482e43d1fb545e90384ba981b07b54cf533ab4fd5e41fe7f2839`.
+- **app-plate-131** (`assets/app-plate-131.jpg`, Case 108 — *Cutaneous B-cell lymphoma: pattern approach*) — *Primary cutaneous follicle center lymphoma* (PMC10494308, DOI: `10.1016/j.jdcr.2023.07.028`). Creator: Gabriella Alvarez; Larissa Rodriguez-Homs; Rami N. Al-Rohil; Meenal Kheterpal; Amber Fresco. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10494308/. SHA-256: `5be2777fe913482e43d1fb545e90384ba981b07b54cf533ab4fd5e41fe7f2839`.
 
 ## Dedicated Non-Overlapping Comparison Images (`assets/cmp/*`)
 
-All side-by-side comparator images representing differential diagnoses or contrasting patterns are sourced from independent open-access histopathology figures and never reuse any of the 276 blind study images.
+All side-by-side comparator images representing differential diagnoses or contrasting patterns are sourced from independent open-access histopathology figures and never reuse any of the 275 blind study images.
 
 - **cmp-aa** (`assets/cmp/cmp-aa.jpg`) — *Coexistence of cicatricial alopecia and alopecia areata: A case series*. Creator: Meshi Paz; Caroline Kreytak; Aubrey Martin; Raymond Z. Ezzat; Divya Sharma; Artur Zembowicz; Jamie MacKelfresh; Maryanne M. Senna. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13251494/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.48, 1.00]. SHA-256: `767bd43fcf3dc26345c3797b85c1d9f79401dd87130d3774de82a57bab667b65`.
 - **cmp-acral_invasive** (`assets/cmp/cmp-acral_invasive.jpg`) — *File:Histopathology of invasive acral lentiginous melanoma.jpg*. Creator: Xavier-Júnior, José & Munhoz, Tania & Souza, Vinicius & Campos, Eloísa & Stolf, Hamilton & Marques, Mariângela.. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_invasive_acral_lentiginous_melanoma.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `ce9b7923a1c09756ba71c6ddf6f5b589251fcb8eeae781197987b0577df12765`.
 - **cmp-acral_mis** (`assets/cmp/cmp-acral_mis.jpg`) — *File:Histopathology of acral lentiginous melanoma in situ, intermediate magnification.jpg*. Creator: Xavier-Júnior, José & Munhoz, Tania & Souza, Vinicius & Campos, Eloísa & Stolf, Hamilton & Marques, Mariângela.. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_acral_lentiginous_melanoma_in_situ,_intermediate_magnification.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `871fe6421dd11edbdc1c9b278658f57b8c3ad79665977248df175b5879959ba5`.
-- **cmp-aga** (`assets/cmp/cmp-aga.jpg`) — *Scalp Biopsies for Alopecia*. Creator: See PMC13605222 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13605222/. Framing: Cropped to high-power H&E histology panel d [0.50, 0.48, 1.00, 1.00]. SHA-256: `e17cf2e1668e35f16c6e5af1a5d0a11651a8105cc70d94fef599419e39e4cbfe`.
+- **cmp-aga** (`assets/cmp/cmp-aga.jpg`) — *Scalp Biopsies for Alopecia*. Creator: Tullio Brunetti; Cosimo Misciali; Luca Rapparini; Francesca Bruni; Michela Starace; Michelangelo La Placa. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13605222/. Framing: Cropped to high-power H&E histology panel d [0.50, 0.48, 1.00, 1.00]. SHA-256: `e17cf2e1668e35f16c6e5af1a5d0a11651a8105cc70d94fef599419e39e4cbfe`.
 - **cmp-angiokeratoma** (`assets/cmp/cmp-angiokeratoma.jpg`) — *Benign Cutaneous Neoplasms with Syndromic Associations*. Creator: Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/. Framing: Full frame (unmodified histology figure). SHA-256: `47b9cb20abd4bdb333f07aca6196305ed5159b23dda1d4e8e19ce9aa36893864`.
 - **cmp-angiosarcoma** (`assets/cmp/cmp-angiosarcoma.jpg`) — *Cutaneous Angiosarcoma Mimicking Masson’s Tumor in an Elderly Male: A Diagnostic Challenge and Treatment Failure*. Creator: Alexander Muacevic; John R Adler; Maryam Alzaabi; Ali Alroumi; Humoud Al-Sabah. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12579539/. Framing: Full frame (unmodified histology figure). SHA-256: `2e65d5d5d3e1e62ad6299bc42b0673a98575c2327d349d24f636fe031056f538`.
 - **cmp-apocrine_hidrocystoma** (`assets/cmp/cmp-apocrine_hidrocystoma.jpg`) — *Unusual location of apocrine hidrocystoma in children: Case series*. Creator: Carmine Noviello; Mercedes Romano; Letizia Trotta; Roberto Alfano; Andrea Ronchi; Alfonso Papparella. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10382773/. Framing: Full frame (unmodified histology figure). SHA-256: `4705d3fa0eca573e21e9ea2270894080fa2e70d02f8c31e20a73d215fc02530d`.
@@ -2311,8 +2277,7 @@ All side-by-side comparator images representing differential diagnoses or contra
 - **cmp-deep_fungi** (`assets/cmp/cmp-deep_fungi.jpg`) — *Chromoblastomycosis Caused by Fonsecaea monophora Mimicking Lichen Planus*. Creator: Yasmine Oprea; Thomas Stringer; Daiva Mattis; Bijal Amin; Ranon Mann. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10924668/. Framing: Full frame (unmodified histology figure). SHA-256: `77d917c60a25fb6dc192b218b19c7935e3c31c6f567fe5840fa1a72a91ec3fa0`.
 - **cmp-dermatofibroma** (`assets/cmp/cmp-dermatofibroma.jpg`) — *Multiple Eruptive Dermatofibromas in a Patient With HIV Infection: A Case Report*. Creator: Alexander Muacevic; John R Adler; Lisa Tchifdjian; Ewa Hainaut; Rodolphe Riviere. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13048361/. Framing: Full frame (unmodified histology figure). SHA-256: `6e57044223a17ecd2b36594d432ee0a294dcd7f458e0691db0bca417fa35b43a`.
 - **cmp-desmoplastic_te** (`assets/cmp/cmp-desmoplastic_te.jpg`) — *Infiltrative Basal Cell Carcinoma (iBCC) Adjacent to a Desmoplastic Trichoepithelioma (DTE): A Case Report and Literature Review of iBCCs and DTEs*. Creator: Alexander Muacevic; John R Adler; Hannah Khan; Lydiah Mpyisi; Martin J Azzam; Kara Braudis. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11227850/. Framing: Full frame (unmodified histology figure). SHA-256: `ac11da113756e9803291a073a396b4fd4f240cd803210fac1baad74281846fa2`.
-- **cmp-dfsp** (`assets/cmp/cmp-dfsp.jpg`) — *File:Histopathology of cartwheel pattern in dermatofibrosarcoma protuberans, original.jpg *. Creator: Mikael Häggström ,  M.D.   Author info   -  Reusing images  - Conflicts of interest:   None  
- Mikael Häggström ,  M.D.   Consent note : Consent from the patient or patient's relatives is regarded as redundant, because of absence of identifiable features ( List of HIPAA identifiers ) in the media and case information ( See also HIPAA case reports guidance ).. License: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en). Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_cartwheel_pattern_in_dermatofibrosarcoma_protuberans,_original.jpg. Framing: Cropped to single H&E histology panel [0.50, 0.00, 1.00, 1.00]. SHA-256: `59224a3b44703ce0f99bc8a2af1c033eb4dfc8a8ddd9a9450bc920134a7e6a64`.
+- **cmp-dfsp** (`assets/cmp/cmp-dfsp.jpg`) — *File:Histopathology of cartwheel pattern in dermatofibrosarcoma protuberans, original.jpg *. Creator: Mikael Häggström, M.D.. License: CC0 (http://creativecommons.org/publicdomain/zero/1.0/deed.en). Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_cartwheel_pattern_in_dermatofibrosarcoma_protuberans,_original.jpg. Framing: Cropped to single H&E histology panel [0.50, 0.00, 1.00, 1.00]. SHA-256: `59224a3b44703ce0f99bc8a2af1c033eb4dfc8a8ddd9a9450bc920134a7e6a64`.
 - **cmp-dh** (`assets/cmp/cmp-dh.jpg`) — *Dermatitis Herpetiformis Revealing Acute Lymphoblastic Leukemia in a Child: A Case Report*. Creator: Alexander Muacevic; John R Adler; Mariam Lagrine; Rabiy Elqadiry; Houda Nassih; Aicha Abourrahouat; Imane Aitsab. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13157266/. Framing: Full frame (unmodified histology figure). SHA-256: `2b35d4df73edcd38576141a1ab4c7641bab533abc3f5f39eaa5be6d64fa48b02`.
 - **cmp-eccrine_hidrocystoma** (`assets/cmp/cmp-eccrine_hidrocystoma.jpg`) — *External Auditory Canal Eccrine Hidrocystoma and Equivocal Actinic Keratosis: A Rare Combination and Review of the Literature*. Creator: Alexander Muacevic; John R Adler; Ved P Narang; Harshita Pai; Avneesh Kumar; Firas Al Hakim. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13089983/. Framing: Full frame (unmodified histology figure). SHA-256: `b2bea583fc83b7d0b6eb9a6d4dbf4773d346bfb9bd810df2743e1b42cf1752b4`.
 - **cmp-en** (`assets/cmp/cmp-en.jpg`) — *Leprosy masquerading as systemic lupus erythematosus: a case report and systematic review of the literature*. Creator: Miguel Marcelo Freire de Melo; Lara Ponte Amadei; João Macedo Coelho Neto; Rejane Maria Rodrigues de Abreu Vieira; Niedja Bezerra Frota; Fábio Távora; Lysiane Maria Adeodato Ramos; Carlos Ewerton Maia Rodrigues. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13528093/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.49, 0.49]. SHA-256: `e0449b3b617dbac0cc2800d1d4a131d0f0e4995e6a38b3979a72018e311e8e6a`.
@@ -2321,7 +2286,7 @@ All side-by-side comparator images representing differential diagnoses or contra
 - **cmp-epidermolytic** (`assets/cmp/cmp-epidermolytic.jpg`) — *Nevus Unius Lateris With Epidermolytic Hyperkeratosis Managed With Radiofrequency Ablation: A Case Report*. Creator: Alexander Muacevic; John R Adler; Joel Jack; Divya Raviprakash; Leena Joseph; Murugan Sundaram. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13528184/. Framing: Full frame (unmodified histology figure). SHA-256: `9344bf955bd36fde4ed680da0b9c16b71a49a8e96072300ede08837d7959cea6`.
 - **cmp-fibrofolliculoma** (`assets/cmp/cmp-fibrofolliculoma.jpg`) — *Benign Cutaneous Neoplasms with Syndromic Associations*. Creator: Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/. Framing: Cropped to single H&E histology panel A [0.00, 0.00, 0.50, 1.00]. SHA-256: `1adfe57698b23fba1f68ebef262e410b165118ed195da747cb9b5659991f0871`.
 - **cmp-ga** (`assets/cmp/cmp-ga.jpg`) — *File:Granuloma annulare - very high mag.jpg *. Creator: Nephron. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Granuloma_annulare_-_very_high_mag.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `070d433f014d9420350725759276df03294c6942cd185bbded00e22b92735c62`.
-- **cmp-gran_rosacea** (`assets/cmp/cmp-gran_rosacea.jpg`) — *Efficacy of ruxolitinib cream in a patient with lupus miliaris disseminatus faciei*. Creator: See PMC13188104 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13188104/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `66267878467adcbbf11eab9d45120d8edf64a5a60e4431477b787e627cd37ba2`.
+- **cmp-gran_rosacea** (`assets/cmp/cmp-gran_rosacea.jpg`) — *Efficacy of ruxolitinib cream in a patient with lupus miliaris disseminatus faciei*. Creator: Emma Chevallier; Nathalie Cardot-Leccia; Thierry Passeron; Henri Montaudié. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13188104/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `66267878467adcbbf11eab9d45120d8edf64a5a60e4431477b787e627cd37ba2`.
 - **cmp-hair_fungi** (`assets/cmp/cmp-hair_fungi.jpg`) — *Majocchi's granuloma of the scalp caused by Trichophyton tonsurans in an immunosuppressed adolescent with Crohn's disease: a case report*. Creator: Gaja Turk; Jakub Hurych; Daniela Lzicarova; Eliska Onderkova; Miroslav Koblizek; Lydia Paroulkova; Tereza Lerchova; Ivana Copova; Ondrej Hradsky; Pavel Drevinek. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13582395/. Framing: Full frame (unmodified histology figure). SHA-256: `ebecc23dbfb679d13440c68ea18ff269cc33632e591f73b4ae8c90f078c4fc99`.
 - **cmp-hidra_papilliferum** (`assets/cmp/cmp-hidra_papilliferum.jpg`) — *A Rare Case of Ectopic Hidradenoma Papilliferum of the External Auditory Canal*. Creator: Alexander Muacevic; John R Adler; Stephanie V Shimon; Sarah M Alenezi; Elisa Camela; Andrea D Maderal; Paolo Romanelli. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11210438/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `bf2451b0de3109998e8fbce363965a38f015dc3159590cd5691596b799ae30f2`.
 - **cmp-hidradenoma** (`assets/cmp/cmp-hidradenoma.jpg`) — *Atypical Nodular Hidradenoma of the Postauricular Region: A Report of a Rare Case With Radiological, Histopathological, and Immunohistochemical Correlation*. Creator: Alexander Muacevic; John R Adler; Raj P Chaudhary; Ajeet K Khilnani; Mahalaxmi Pillai; Shweta Sardhara; Pragati Bharai. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13570558/. Framing: Full frame (unmodified histology figure). SHA-256: `9e0dc799790bebf599d759214b741b365e74a3a5da514650dbf86c8d846f9930`.
@@ -2334,7 +2299,7 @@ All side-by-side comparator images representing differential diagnoses or contra
 - **cmp-ls** (`assets/cmp/cmp-ls.jpg`) — *File:Lichen sclerosus - very high mag.jpg *. Creator: Nephron. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Lichen_sclerosus_-_very_high_mag.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `3224446e7f227b59ca890bcb7d7359ae01300d79aac53cb4df1f778707df2096`.
 - **cmp-lupus_panniculitis** (`assets/cmp/cmp-lupus_panniculitis.jpg`) — *Cytophagic Histiocytic Panniculitis and Kikuchi-Fujimoto-Like Lymphadenitis in a Patient With Systemic Lupus Erythematosus*. Creator: Aref Moshayedi; Sofia Shea; Abhishek Nandan; Sarah Ford. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9547667/. Framing: Full frame (unmodified histology figure). SHA-256: `fa9bfb0fb3cec2a855adba2c160cdc9d4f655b0e99738e89a0e5929b5c68a03c`.
 - **cmp-mac** (`assets/cmp/cmp-mac.jpg`) — *Microcystic Adnexal Carcinoma: A Rare and Locally Aggressive Adnexal Neoplasm*. Creator: Alexander Muacevic; John R Adler; Diana Maria Ibarra Tostado; Teresa Jannete Ortega Valls; Renata Monserrat Espejo Nuño; Alexia Maria Lemus Núñez; José Alfredo Soto-Ortiz. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13521589/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.33, 1.00]. SHA-256: `31c3f0186f1bac19bee344ebf0004d2b849be3b796a952c40074bd63ed495fd5`.
-- **cmp-martorell** (`assets/cmp/cmp-martorell.jpg`) — *Livedoid vasculopathy, calciphylaxis, and Martorell’s hypertensive ulcer: update on ischemic ulcers due to impaired microcirculation of the lower limbs ☆*. Creator: Priscila Neri Lacerda; Lucas Campos Garcia; Izabelle Ferreira da Silva Mazeto; Hélio Amante Miot; Luciana Patricia Fernandes Abbade. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11963012/. Framing: Full frame (unmodified histology figure). SHA-256: `f58a3d6bedabdb1a7ab7d68733cd6ea885e2e4404d51f35c54eba82ed1f3115b`.
+- **cmp-martorell** (`assets/cmp/cmp-martorell.jpg`) — *Livedoid vasculopathy, calciphylaxis, and Martorell’s hypertensive ulcer: update on ischemic ulcers due to impaired microcirculation of the lower limbs*. Creator: Priscila Neri Lacerda; Lucas Campos Garcia; Izabelle Ferreira da Silva Mazeto; Hélio Amante Miot; Luciana Patricia Fernandes Abbade. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11963012/. Framing: Full frame (unmodified histology figure). SHA-256: `f58a3d6bedabdb1a7ab7d68733cd6ea885e2e4404d51f35c54eba82ed1f3115b`.
 - **cmp-molluscum** (`assets/cmp/cmp-molluscum.jpg`) — *Resolution of Molluscum Contagiosum After Discontinuation of Topical Corticosteroids During Dupilumab Therapy for Atopic Dermatitis: A Case Report*. Creator: Marina Yunoki; Kensuke Fukuchi; Toshiharu Fujiyama; Taisuke Ito; Tetsuya Honda. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11415223/. Framing: Full frame (unmodified histology figure). SHA-256: `918e1cdb2d9e587ff717e6de8c9e3c19381f2bfc92216c6bb724a979cd7127a6`.
 - **cmp-morphea** (`assets/cmp/cmp-morphea.jpg`) — *File:Morphea -- intermed mag.jpg*. Creator: Nephron. License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). Source: https://commons.wikimedia.org/wiki/File:Morphea_--_intermed_mag.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `bf0a12a8a496e5aa43df79b5ae5c24b383cb7c7372c536a89e1f7a3f6e2229a7`.
 - **cmp-mycosis_fungoides** (`assets/cmp/cmp-mycosis_fungoides.jpg`) — *Coexistence of Mycosis Fungoides and Hodgkin Lymphoma in a Pediatric Patient: A Report of a Rare Case*. Creator: Alexander Muacevic; John R Adler; Cynthia Shanat Cruz Medina; José Alfredo Barrientos Hernandez; Victor Manuel Vargas Vargas; Miriam Ixell Escamilla López; Eduardo Tellez Bernal. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13456330/. Framing: Full frame (unmodified histology figure). SHA-256: `5df40102af2fa38e56c453a52e6d5b6733163eb3a21dfcab46999454b36c32a0`.
@@ -2346,18 +2311,17 @@ All side-by-side comparator images representing differential diagnoses or contra
 - **cmp-pilar_cyst** (`assets/cmp/cmp-pilar_cyst.jpg`) — *A Rare Presentation of a Pilar (Trichilemmal) Cyst of the Upper Arm in an Elderly Male*. Creator: Alexander Muacevic; John R Adler; Jasndeep Kaler; Ulrica S Armbrister; Taylor Tomko; Frederick Tiesenga. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13625924/. Framing: Full frame (unmodified histology figure). SHA-256: `1b6beba729774b5c96887c7dc074a70f82da17a5d8ea517a9e066f9d6bd07d4b`.
 - **cmp-pilar_sheath** (`assets/cmp/cmp-pilar_sheath.jpg`) — *A Dilated Pore of Winer on the Thigh: Clinical and Histopathological Correlation*. Creator: Alexander Muacevic; John R Adler; Adnan Ahmad; Alsadat Mosbeh; Yashpal Manchanda; Kawthar Safar; Danah Al-Rasheedi; Fai Al-Saleeli; Abeer Albazali. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12638457/. Framing: Full frame (unmodified histology figure). SHA-256: `7183c1ed8ae0875f19310861f6c7c977b7586f82b915a922c7acd823b5f75150`.
 - **cmp-pinkus** (`assets/cmp/cmp-pinkus.jpg`) — *Case for diagnosis. Fibroepithelioma of Pinkus in a 76-year-old patient ⋆*. Creator: Nicole Baldin; Gabriela Galvão Santos; Paulo Ricardo Martins Souza; Laura Luzzatto. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9263628/. Framing: Full frame (unmodified histology figure). SHA-256: `7ca6bc080bfb5be86f2b15e3ff0c33f0110a83fc4f12f9b6ed73cf23de53389c`.
-- **cmp-post_steroid_panniculitis** (`assets/cmp/cmp-post_steroid_panniculitis.jpg`) — *Subcutaneous fat necrosis of the newborn with fluctuant nodules mimicking infection*. Creator: See PMC11101693 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11101693/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `60eb8b996a894ae26535d5a67f99120df12036918d377c4b2e9977665d78f186`.
+- **cmp-post_steroid_panniculitis** (`assets/cmp/cmp-post_steroid_panniculitis.jpg`) — *Subcutaneous fat necrosis of the newborn with fluctuant nodules mimicking infection*. Creator: Allison Holt; Sarah Servattalab; Kaitlyn Yim; A. Yasmine Kirkorian; Patrick O’Donnell; Karen Wiss. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11101693/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `60eb8b996a894ae26535d5a67f99120df12036918d377c4b2e9977665d78f186`.
 - **cmp-prp** (`assets/cmp/cmp-prp.jpg`) — *Pityriasis Rubra Pilaris Following COVID-19 Infection: A Case of Successful Treatment With Ixekizumab*. Creator: Madelyn N Ross; William T Snider; Ian Depew; Shane Cook. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11890502/. Framing: Full frame (unmodified histology figure). SHA-256: `3ca827f449b7378c30d3543101045f490775933e8f1f0a5f9405da99c737ce60`.
 - **cmp-psoriasis** (`assets/cmp/cmp-psoriasis.jpg`) — *Dupilumab-induced generalized pustular psoriasis in an elderly patient: a case report and literature review ؆*. Creator: Sangho Lee; Francis Yi Xing Lai; Senhong Lee. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13279149/. Framing: Full frame (unmodified histology figure). SHA-256: `37129c007ab36c310b69eb838992ea762ca62483f7807425f0338d3b6170aefe`.
-- **cmp-ptt** (`assets/cmp/cmp-ptt.jpg`) — *Proliferating trichilemmal tumor*. Creator: See PMC10589485 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10589485/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `c050378f9e4b4c49d5ddd2d35416e20ed7c710c6a86fc04455efeb7ebd5c27d7`.
-- **cmp-pv** (`assets/cmp/cmp-pv.jpg`) — *File:Pemphigus vulgaris - high mag.jpg *. Creator: Nephron. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Pemphigus_vulgaris_-_high_mag.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `a90deb319983365be335577f4562aa6cfacaed9b99f2d656ad54086409f5303d`.
-- **cmp-reed** (`assets/cmp/cmp-reed.jpg`) — *Acral reed nevus with parallel ridge pattern: an exception to the rule of malignancy*. Creator: See PMC9984706 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9984706/. Framing: Cropped to single H&E histology panel C [0.51, 0.00, 1.00, 0.49]. SHA-256: `f09afa9f69f0e8083f84dd7eb2d1d824ed7d341bd7a1affc57c8558ec364a166`.
+- **cmp-ptt** (`assets/cmp/cmp-ptt.jpg`) — *Proliferating trichilemmal tumor*. Creator: Andrea Abê Pereira; Jéssica Lüders Bueno; Ana Letícia Boff; Paulo Ricardo Martins Souza. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10589485/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `c050378f9e4b4c49d5ddd2d35416e20ed7c710c6a86fc04455efeb7ebd5c27d7`.
+- **cmp-reed** (`assets/cmp/cmp-reed.jpg`) — *Acral reed nevus with parallel ridge pattern: an exception to the rule of malignancy*. Creator: Elena Canal-Garcia; Xavier Soria; Felip Vilardell; Rosa M. Marti. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9984706/. Framing: Cropped to single H&E histology panel C [0.51, 0.00, 1.00, 0.49]. SHA-256: `f09afa9f69f0e8083f84dd7eb2d1d824ed7d341bd7a1affc57c8558ec364a166`.
 - **cmp-sarcoid** (`assets/cmp/cmp-sarcoid.jpg`) — *File:Sarcoidosis histology skin involvement.jpg *. Creator: Jensflorian. License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). Source: https://commons.wikimedia.org/wiki/File:Sarcoidosis_histology_skin_involvement.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `e56c4391300095d321af2acdd32f168e1052de1bac62dc8ffd4c389442337e2d`.
 - **cmp-scap** (`assets/cmp/cmp-scap.jpg`) — *Uncommon but Not Elusive: A Case of Syringocystadenoma Papilliferum in the External Auditory Canal*. Creator: Alexander Muacevic; John R Adler; Tabitha Shirani; Suhana Rahim; Nur Eliana Ahmad Tarmizi; Avatar Singh Mohan Singh; Chua Hui Heng. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10757048/. Framing: Full frame (unmodified H&E histology figure). SHA-256: `b2311a8300222010cf589076245b48fd032c36e09bee4b0c68db74ab0c6c3f7d`.
 - **cmp-sccis** (`assets/cmp/cmp-sccis.jpg`) — *Arsenical keratoses with Bowen disease in Kuwait revealing transnational household well-water exposure*. Creator: Hashem Boalbanat; Ahmad Alsarraf; Daniah Hassan; Mohammad Hasan. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13571251/. Framing: Cropped to single H&E histology panel [0.00, 0.51, 0.49, 1.00]. SHA-256: `55ed51b2edb72cae566c13f95d6ca73f15adc5a255998e522db84e9c9e17cf24`.
 - **cmp-scfn** (`assets/cmp/cmp-scfn.jpg`) — *Subcutaneous Fat Necrosis and Hypercalcemia with Nephrocalcinosis in Infancy: Case Report and Review of the Literature*. Creator: Katerina Chrysaidou; Georgios Sargiotis; Vasiliki Karava; Dimitrios Liasis; Victor Gourvas; Vissarios Moutsanas; Athanasios Christoforidis; Stella Stabouli; Yohei Ikezumi. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8151818/. Framing: Full frame (unmodified histology figure). SHA-256: `c23e276e85eeee7ff1cf11430991903e590d219208b9391f557dc847a544a34c`.
 - **cmp-sebaceous_adenoma** (`assets/cmp/cmp-sebaceous_adenoma.jpg`) — *File:Sebaceous adenoma - very high mag.jpg *. Creator: Nephron. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0). Source: https://commons.wikimedia.org/wiki/File:Sebaceous_adenoma_-_very_high_mag.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `b5013532dd36bc9a6271c3fffff43bc1e6bc4827e6daf7fec28d6d33c097db48`.
-- **cmp-sebaceous_hyperplasia** (`assets/cmp/cmp-sebaceous_hyperplasia.jpg`) — *Eruptive sebaceous hyperplasia induced by oral tacrolimus with good therapeutic response to isotretinoin*. Creator: See PMC13123472 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13123472/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.50, 1.00]. SHA-256: `0112eb042e36317b012a87eccb782f1a8fe9346b870c48fa7f365ac2c8d9f7ff`.
+- **cmp-sebaceous_hyperplasia** (`assets/cmp/cmp-sebaceous_hyperplasia.jpg`) — *Eruptive sebaceous hyperplasia induced by oral tacrolimus with good therapeutic response to isotretinoin*. Creator: Guilherme Paiva da Silva; Flávia Regina Ferreira; Fernanda Gonçalves Moya. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13123472/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.50, 1.00]. SHA-256: `0112eb042e36317b012a87eccb782f1a8fe9346b870c48fa7f365ac2c8d9f7ff`.
 - **cmp-spiradenoma** (`assets/cmp/cmp-spiradenoma.jpg`) — *Spiradenoma: A Case Report and Review of the Literature*. Creator: Jia-Ying Chang; Yen-Chang Chen; Dah-Ching Ding; Giulia Ciccarese. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11763788/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.49, 0.49]. SHA-256: `30df8244e60f3afe87b0520443ce9bd2c6ef89c19739055c05b7a5f4d1e8cdaa`.
 - **cmp-spitz** (`assets/cmp/cmp-spitz.jpg`) — *Pigmented Spitz nevus of the lip*. Creator: João Teixeira; Mariana Pedroso; José Carlos Cardoso; Inês Coutinho; Hugo Schönenberger de Oliveira. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12890817/. Framing: Full frame (unmodified histology figure). SHA-256: `a033a604ea7c85d15d0e16afa742ecc61637e4a3d7629415e26de71436c5e0e0`.
 - **cmp-spongiotic** (`assets/cmp/cmp-spongiotic.jpg`) — *Pembrolizumab and Nivolumab-Induced Late Drug Reaction With Eosinophilia and Systemic Symptoms (DRESS): A Case Report*. Creator: Alexander Muacevic; John R Adler; Ahmed Alqefari; Abdulelah A Aldossari; Mohammed Y Almohaimeed; Khalid A Aldossari; Ayoub Almohaimeed; Naif Aldossari; Hala Elsaka. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13036578/. Framing: Full frame (unmodified high-power H&E histology figure). SHA-256: `2ac4fba3999e04b898986fb145ea156b4311d1c1b14f6bbbc8e04be4f49b178a`.
@@ -2366,13 +2330,13 @@ All side-by-side comparator images representing differential diagnoses or contra
 - **cmp-sweet** (`assets/cmp/cmp-sweet.jpg`) — *File:Sweet Syndrome (neutrophilic dermatosis) (4703038177).jpg*. Creator: Ed Uthman  from Houston, TX, USA. License: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0). Source: https://commons.wikimedia.org/wiki/File:Sweet_Syndrome_(neutrophilic_dermatosis)_(4703038177).jpg. Framing: Full frame (unmodified histology figure). SHA-256: `b8dc1dda536b33623f25dd6553e86764954520f7986ea4085450c9f4b2cee5e2`.
 - **cmp-syncytial_myoepithelioma** (`assets/cmp/cmp-syncytial_myoepithelioma.jpg`) — *Cutaneous Syncytial Myoepithelioma with Positive CD34 Immunohistochemical Staining: An Unusual Tumor and a Challenging Diagnosis*. Creator: Cesare Ariasi; Carola Romanò; Iacopo Ghini; Gaetano Licata; Luca Rubelli; Grazia Linda Artelli; Piergiacomo Calzavara-Pinton; Mariachiara Arisi; Gürkan Kaya. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10529716/. Framing: Cropped to single H&E histology panel [0.51, 0.00, 1.00, 0.49]. SHA-256: `004c07530d4c7b05f1538019d802fd933ec33227a6b7f9596a4d4af96dca3a11`.
 - **cmp-syringoma** (`assets/cmp/cmp-syringoma.jpg`) — *Recurrent Unilateral Vulvar Syringoma Mimicking Treatment-Resistant Condyloma Acuminata: A Case Report and Review of the Literature*. Creator: Saeed Baradwan; Mohammad Alyafi; Haneen Al-Maghrabi; Sumaih Shinawi; Andrea Tittarelli. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13564966/. Framing: Cropped to single H&E histology panel [0.51, 0.00, 1.00, 0.49]. SHA-256: `813395644b4a8513f83ee8f4ccb3f85cab4cad5c3bce6316194463dd46402fbb`.
-- **cmp-te** (`assets/cmp/cmp-te.jpg`) — *Scalp Biopsies for Alopecia*. Creator: See PMC13605222 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13605222/. Framing: Cropped to H&E histology panels [0.33, 0.02, 1.00, 1.00]. SHA-256: `2453609e1ccbc4d6564a6715f7a079b9194d786a44e997fa5ca2cf4e4d87b8df`.
+- **cmp-te** (`assets/cmp/cmp-te.jpg`) — *Scalp Biopsies for Alopecia*. Creator: Tullio Brunetti; Cosimo Misciali; Luca Rapparini; Francesca Bruni; Michela Starace; Michelangelo La Placa. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13605222/. Framing: Cropped to H&E histology panels [0.33, 0.02, 1.00, 1.00]. SHA-256: `2453609e1ccbc4d6564a6715f7a079b9194d786a44e997fa5ca2cf4e4d87b8df`.
 - **cmp-trichilemmoma** (`assets/cmp/cmp-trichilemmoma.jpg`) — *Report of Basal Cell Carcinoma Occurring With a Desmoplastic Trichilemmoma Successfully Treated With Mohs Micrographic Surgery*. Creator: Alexander Muacevic; John R Adler; Haleigh D Stafford; Yelena Dokic; Yve Huttenbach; Carina Wasko; Jennifer S Ranario. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11227905/. Framing: Cropped to single H&E histology panel [0.51, 0.00, 1.00, 1.00]. SHA-256: `206c74f3057b824ee651748b06a2e15982fb4d180b023e48545b9ead1f986db3`.
-- **cmp-trichoblastoma** (`assets/cmp/cmp-trichoblastoma.jpg`) — *The Multiple Faces of Nodular Trichoblastoma: Review of the Literature with Case Presentation*. Creator: See PMC8293240 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8293240/. Framing: Cropped to H&E histology panel [0.00, 0.00, 0.50, 1.00]. SHA-256: `f6963aca3089e47b6e3e9cd2b9fe626d72d15365c61b2dbbf93021a054ad82ed`.
-- **cmp-trichofolliculoma** (`assets/cmp/cmp-trichofolliculoma.jpg`) — *In vivo reflectance confocal microscopic findings in a case of trichofolliculoma ☆*. Creator: Isil Karaarslan; Gokturk Oraloglu; Banu Yaman. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9073312/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.48, 1.00]. SHA-256: `28453e29f620a8bd8c88f7d5021e991aa75a0f917292c7ecdd180e8f9cef6392`.
+- **cmp-trichoblastoma** (`assets/cmp/cmp-trichoblastoma.jpg`) — *The Multiple Faces of Nodular Trichoblastoma: Review of the Literature with Case Presentation*. Creator: Gerardo Cazzato; Antonietta Cimmino; Anna Colagrande; Francesca Arezzo; Lucia Lospalluti; Sara Sablone; Teresa Lettini; Leonardo Resta; Giuseppe Ingravallo. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8293240/. Framing: Cropped to H&E histology panel [0.00, 0.00, 0.50, 1.00]. SHA-256: `f6963aca3089e47b6e3e9cd2b9fe626d72d15365c61b2dbbf93021a054ad82ed`.
+- **cmp-trichofolliculoma** (`assets/cmp/cmp-trichofolliculoma.jpg`) — *In vivo reflectance confocal microscopic findings in a case of trichofolliculoma*. Creator: Isil Karaarslan; Gokturk Oraloglu; Banu Yaman. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9073312/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.48, 1.00]. SHA-256: `28453e29f620a8bd8c88f7d5021e991aa75a0f917292c7ecdd180e8f9cef6392`.
 - **cmp-trichotillomania** (`assets/cmp/cmp-trichotillomania.jpg`) — *Intraosseous hair-induced cyst-like lesion of the maxilla associated with trichotillomania: first reported case and review of the literature*. Creator: Jay Saepoo; Steven Dorris; Kittiphoj Tikkhanarak; Sherry Timmons; Nidhi Handoo; John Hellstein; Adam Holton; Emily Lanzel. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12779652/. Framing: Cropped to single H&E histology panel [0.51, 0.50, 1.00, 1.00]. SHA-256: `84263c6b700797223b1dc1f550a73eb0fc46d5db673f426fe5d01c9b3d54f0a5`.
 - **cmp-tuberculoid** (`assets/cmp/cmp-tuberculoid.jpg`) — *Morbihan disease-like presentation of tuberculoid leprosy*. Creator: Abdullah Al-Omair; Moath Al Busair; Abdulaziz Al Sadhan; Ahmed Alhumidi. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10869309/. Framing: Full frame (unmodified histology figure). SHA-256: `458b98f10541cf2c68c69b36ba481793a13fc84095fbe8c3fe9584b8ee4b21a0`.
-- **cmp-warty_dyskeratoma** (`assets/cmp/cmp-warty_dyskeratoma.jpg`) — *Claudin-4 Upregulation in Acantholytic and Autoimmune-Mediated Bullous Disorders*. Creator: See PMC10969394 authors. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10969394/. Framing: Cropped to single H&E histology panel C [0.00, 0.33, 0.50, 0.67]. SHA-256: `c4ad90be4bc1dfc24fcc743d9e7748abb6055af9aa4fbb2177c819e125594d2b`.
+- **cmp-warty_dyskeratoma** (`assets/cmp/cmp-warty_dyskeratoma.jpg`) — *Claudin-4 Upregulation in Acantholytic and Autoimmune-Mediated Bullous Disorders*. Creator: Chau M. Bui; Huy G. Vuong; Minh-Khang Le; Kristin J. Rybski; Hatice B. Zengin; Haiming Tang; Bruce R. Smoller. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10969394/. Framing: Cropped to single H&E histology panel C [0.00, 0.33, 0.50, 0.67]. SHA-256: `c4ad90be4bc1dfc24fcc743d9e7748abb6055af9aa4fbb2177c819e125594d2b`.
 - **cmp-yeasts** (`assets/cmp/cmp-yeasts.jpg`) — *Disseminated Histoplasmosis: The Great Mimicker in Patients With Advanced HIV Disease*. Creator: Alexander Muacevic; John R Adler; Leslie Atenas Arteaga Bruno; Josue Luis Medina Estrada; Maritza de los Angeles Astudillo Melgar; Moises De la Cruz Cuevas; Marina Romero Navarrete. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13475915/. Framing: Full frame (unmodified histology figure). SHA-256: `ee4c52718fa4a7336a5d670e0d4503531aceef6a59acc4ee0483ee4a3517aef5`.
 - **cmp-zinc** (`assets/cmp/cmp-zinc.jpg`) — *Necrolytic migratory erythema and hypoglycemia revealing a pancreatic neuroendocrine tumor*. Creator: Marine Roux; Aurélie Miot; Damien Boutin. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13320245/. Framing: Full frame (unmodified histology figure). SHA-256: `a3aab422d9f37343c314b15179ef09a567f228ec9f6ceb4a876300a262c684f1`.
 
