@@ -105,6 +105,75 @@ test.describe('Rheum–Derm Clinical Trials Evidence Dashboard', () => {
     }))
     expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport)
 
+    await page.locator('#openFiltersButton').click()
+    await expect(page.locator('#sidebar')).toHaveClass(/open/)
+    await page.locator('#closeSidebarButton').click()
+    await expect(page.locator('#sidebar')).not.toHaveClass(/open/)
+
+    runtime.assertClean()
+  })
+
+  test('renders unreviewed disclaimer, quarantine filter, valid download links, safe highlight(), and keyboard/table provenance', async ({ page, request }) => {
+    const runtime = watchRuntime(page)
+    await page.goto(APP_ROUTE, { waitUntil: 'networkidle' })
+
+    await expect(page.locator('.clinical-disclaimer')).toContainText('clinical faculty review not performed')
+    await expect(page.getByRole('toolbar', { name: 'Page tools' })).toBeVisible()
+
+    // Keyboard Enter on Dermatomyositis card navigates to filtered Study explorer
+    const dmCard = page.locator('.domain-card[data-domain="Dermatomyositis"]')
+    await dmCard.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#studiesView')).toHaveClass(/active/)
+    await expect(page.locator('#stateFilterList')).toContainText('Source mismatch / Quarantined')
+
+    // Checking the quarantine filter returns exactly the 1 quarantined record
+    await page.locator('input[data-state-check="Source mismatch / Quarantined"]').check()
+    await expect(page.locator('#resultsCount')).toHaveText('1 result')
+    await expect(page.locator('.study-card')).toHaveCount(1)
+    await expect(page.locator('.study-card').first()).toContainText('quarantined source-mismatched record')
+    await page.locator('input[data-state-check="Source mismatch / Quarantined"]').uncheck()
+
+    // Searching suppressed s085 efficacy text ("improved") must not match s085
+    await page.locator('#clearFiltersButton').click()
+    await page.locator('#globalSearch').fill('improved')
+    await expect(page.locator('[data-study="s085-phase-2-randomized-trial"]')).toHaveCount(0)
+
+    // Multi-term search with "mark" substring must not corrupt <mark> tags
+    await page.locator('#globalSearch').fill('psoriasis mark')
+    const malformedMarks = await page.locator('#studyResults').evaluate(el =>
+      el.innerHTML.includes('&lt;mark&gt;') || /<\s*<\s*mark/i.test(el.innerHTML)
+    )
+    expect(malformedMarks).toBe(false)
+
+    // Table view retains regimen provenance badge and opens detail modal via Space key
+    await page.locator('[data-result-view="table"]').click()
+    await expect(page.locator('.study-table .regimen-status').first()).toBeVisible()
+    const firstRow = page.locator('.study-table tbody tr[data-study]').first()
+    await firstRow.focus()
+    await page.keyboard.press('Space')
+    await expect(page.locator('#detailDialog')).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+
+    // Overview spotlight card opens detail dialog via Space key
+    await page.locator('.nav-button[data-view="overview"]').click()
+    const firstSpotlight = page.locator('.spotlight-card').first()
+    await firstSpotlight.focus()
+    await page.keyboard.press('Space')
+    await expect(page.locator('#detailDialog')).toBeVisible()
+    await page.getByRole('button', { name: 'Close' }).click()
+
+    // Methods & audit download links all resolve 200 OK
+    await page.locator('.nav-button[data-view="methods"]').click()
+    const hrefs = await page.locator('#downloadGrid a.download-card').evaluateAll(els =>
+      els.map(a => a.getAttribute('href') || '')
+    )
+    expect(hrefs).toHaveLength(4)
+    for (const href of hrefs) {
+      const resp = await request.get(new URL(href, new URL(APP_ROUTE, 'http://127.0.0.1')).pathname)
+      expect(resp.status(), `Download link ${href}`).toBe(200)
+    }
+
     runtime.assertClean()
   })
 })
