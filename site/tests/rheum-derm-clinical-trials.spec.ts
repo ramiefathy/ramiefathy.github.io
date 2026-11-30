@@ -105,6 +105,51 @@ test.describe('Rheum–Derm Clinical Trials Evidence Dashboard', () => {
     }))
     expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport)
 
+    await page.locator('#openFiltersButton').click()
+    await expect(page.locator('#sidebar')).toHaveClass(/open/)
+    await page.locator('#closeSidebarButton').click()
+    await expect(page.locator('#sidebar')).not.toHaveClass(/open/)
+
+    runtime.assertClean()
+  })
+
+  test('renders unreviewed disclaimer, quarantine filter, valid download links, safe highlight(), and keyboard/table provenance', async ({ page, request }) => {
+    const runtime = watchRuntime(page)
+    await page.goto(APP_ROUTE, { waitUntil: 'networkidle' })
+
+    await expect(page.locator('.clinical-disclaimer')).toContainText('clinical faculty review not performed')
+    await expect(page.getByRole('toolbar', { name: 'Page tools' })).toBeVisible()
+
+    // Keyboard Enter on Dermatomyositis card navigates to filtered Study explorer
+    const dmCard = page.locator('.domain-card[data-domain="Dermatomyositis"]')
+    await dmCard.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('#studiesView')).toHaveClass(/active/)
+    await expect(page.locator('#stateFilterList')).toContainText('Source mismatch / Quarantined')
+
+    // Multi-term search with "mark" substring must not corrupt <mark> tags
+    await page.locator('#clearFiltersButton').click()
+    await page.locator('#globalSearch').fill('psoriasis mark')
+    const malformedMarks = await page.locator('#studyResults').evaluate(el =>
+      el.innerHTML.includes('&lt;mark&gt;') || /<\s*<\s*mark/i.test(el.innerHTML)
+    )
+    expect(malformedMarks).toBe(false)
+
+    // Table view retains regimen provenance badge
+    await page.locator('[data-result-view="table"]').click()
+    await expect(page.locator('.study-table .regimen-status').first()).toBeVisible()
+
+    // Methods & audit download links all resolve 200 OK
+    await page.locator('.nav-button[data-view="methods"]').click()
+    const hrefs = await page.locator('#downloadGrid a.download-card').evaluateAll(els =>
+      els.map(a => a.getAttribute('href') || '')
+    )
+    expect(hrefs).toHaveLength(4)
+    for (const href of hrefs) {
+      const resp = await request.get(new URL(href, new URL(APP_ROUTE, 'http://127.0.0.1')).pathname)
+      expect(resp.status(), `Download link ${href}`).toBe(200)
+    }
+
     runtime.assertClean()
   })
 })

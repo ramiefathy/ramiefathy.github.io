@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  buildDownloadArtifacts,
   enhanceDashboardHtml,
   validateEvidenceDetailRelease,
 } from './rheum-derm-evidence-details.mjs';
@@ -39,8 +40,8 @@ const EXPECTED_HTML_BYTES = 864417;
 const EXPECTED_HTML_SHA256 = '7da4751bb81838b1dfd7be71a4209d0b90fbcea0c0235b07d6e1da2f4f4e86dc';
 const EXPECTED_REGISTRY_BYTES = 287865;
 const EXPECTED_REGISTRY_SHA256 = '0744c5d276c2122e0e4a28de39425e7878747ef57d8025c814b00f83f93df8fb';
-const EXPECTED_ENHANCED_BYTES = 1237210;
-const EXPECTED_ENHANCED_SHA256 = '5648daf1a29433105d1a4ec7b83b1bcdf3fdab201b05dbf49ee36d37e076d5a7';
+const EXPECTED_ENHANCED_BYTES = 1247757;
+const EXPECTED_ENHANCED_SHA256 = '4b996a7054537c316648c1d105f720bf6d4a760f0e4da8970042f04913261089';
 
 function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
@@ -57,6 +58,19 @@ function assertExactArtifact(value, expectedBytes, expectedSha256, label) {
   }
 
   return actualSha256;
+}
+
+async function writeIfChanged(filePath, contentBuffer) {
+  try {
+    const existing = await fs.readFile(filePath);
+    if (Buffer.compare(existing, contentBuffer) === 0) {
+      return false;
+    }
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  await fs.writeFile(filePath, contentBuffer);
+  return true;
 }
 
 async function main() {
@@ -128,16 +142,25 @@ async function main() {
     /<script id="dashboard-data" type="application\/json">([\s\S]*?)<\/script>/
   );
   if (!enhancedMatch) throw new Error('Enhanced dashboard is missing its embedded evidence data');
-  validateEvidenceDetailRelease(JSON.parse(enhancedMatch[1]));
+
+  const enhancedApp = validateEvidenceDetailRelease(JSON.parse(enhancedMatch[1]));
   const dashboardSha256 = assertExactArtifact(
     dashboard,
     EXPECTED_ENHANCED_BYTES,
     EXPECTED_ENHANCED_SHA256,
     'Enhanced evidence-detail dashboard'
   );
-  await fs.writeFile(OUTPUT, dashboard);
+  const wroteIndex = await writeIfChanged(OUTPUT, dashboard);
+  const artifacts = buildDownloadArtifacts(enhancedApp);
+  let wroteArtifacts = 0;
+  for (const [filename, content] of Object.entries(artifacts)) {
+    const targetPath = path.join(DASHBOARD_DIR, filename);
+    if (await writeIfChanged(targetPath, Buffer.from(content, 'utf8'))) {
+      wroteArtifacts += 1;
+    }
+  }
   console.log(
-    `Assembled evidence-detail dashboard: ${dashboard.length} bytes, sha256 ${dashboardSha256}`
+    `${wroteIndex ? 'Assembled' : 'Verified up-to-date'} evidence-detail dashboard: ${dashboard.length} bytes, sha256 ${dashboardSha256} (artifacts written: ${wroteArtifacts})`
   );
   console.log(
     `Verified archive: ${archive.length} bytes, sha256 ${archiveSha256}`
