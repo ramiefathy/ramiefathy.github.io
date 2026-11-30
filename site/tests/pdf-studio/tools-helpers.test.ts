@@ -4,7 +4,12 @@ import { fileURLToPath } from 'node:url'
 import * as PDFLib from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 
-import { formatWinAnsiWarning, sanitizeWinAnsiWithReport, toWinAnsiSafeText } from '../../public/apps/shared/pdf-studio/tools/common.js'
+import {
+  formatLocalIsoDate,
+  formatWinAnsiWarning,
+  sanitizeWinAnsiWithReport,
+  toWinAnsiSafeText
+} from '../../public/apps/shared/pdf-studio/tools/common.js'
 import { deepScrubPdfMetadata } from '../../public/apps/shared/pdf-studio/tools/metadata.js'
 import { formatBates, resolvePosition, resolveRotatedDrawCoords } from '../../public/apps/shared/pdf-studio/tools/stamp.js'
 import { getPlacement } from '../../public/apps/shared/pdf-studio/tools/image.js'
@@ -25,17 +30,25 @@ describe('PDF Studio retirement of no-op OCR stub (PDFS-01)', () => {
 })
 
 describe('PDF Studio WinAnsi safety and layout helpers (PDFS-04)', () => {
-  it('preserves U+00B5 micro sign, maps Greek mu to U+00B5, and counts ? replacements', () => {
-    const preserved = sanitizeWinAnsiWithReport('7.5 \u00B5g/mL and 5 \u03BCm')
-    expect(preserved.text).toBe('7.5 \u00B5g/mL and 5 \u00B5m')
-    expect(preserved.replacedCount).toBe(0)
+  it('preserves U+00B5 micro sign, newlines, tabs with real Helvetica font, and formats local dates', async () => {
+    const doc = await PDFLib.PDFDocument.create()
+    const helvetica = await doc.embedFont(PDFLib.StandardFonts.Helvetica)
 
-    const warned = sanitizeWinAnsiWithReport('Derm — “Note” ≤ 5 μm α/β 🧪')
+    const multiline = sanitizeWinAnsiWithReport('First\tline\n\nSecond — 7.5 \u00B5g/mL & 5 \u03BCm', helvetica)
+    expect(multiline.text).toBe('First line\n\nSecond - 7.5 \u00B5g/mL & 5 \u00B5m')
+    expect(multiline.replacedCount).toBe(0)
+    expect(multiline.text.split('\n\n')).toEqual(['First line', 'Second - 7.5 \u00B5g/mL & 5 \u00B5m'])
+
+    const warned = sanitizeWinAnsiWithReport('Derm — “Note” ≤ 5 μm α/β 🧪', helvetica)
     expect(warned.text).toBe('Derm - "Note" <= 5 \u00B5m ?/? ?')
     expect(warned.replacedCount).toBe(3)
-    expect(toWinAnsiSafeText('7.5 µg/mL')).toBe('7.5 µg/mL')
+    expect(toWinAnsiSafeText('7.5 µg/mL', helvetica)).toBe('7.5 µg/mL')
     expect(formatWinAnsiWarning(warned.replacedCount)).toContain('3 unsupported character(s)')
     expect(sanitizeText('Line — 1\nLine α')).toBe('Line - 1\nLine ?')
+
+    // Local date formatting uses local calendar date fields (not UTC slice)
+    const sample = new Date(2026, 10, 30, 23, 30, 0)
+    expect(formatLocalIsoDate(sample)).toBe('2026-11-30')
   })
 
   it('distinguishes footer from bottom-left, clamps negative Bates, and transforms rotated stamp coords', () => {
@@ -80,14 +93,19 @@ describe('PDF Studio WinAnsi safety and layout helpers (PDFS-04)', () => {
     doc.setProducer('OldProducer')
     const infoDict = doc.context.lookupMaybe(doc.context.trailerInfo.Info, PDFLib.PDFDict)
     infoDict?.set(PDFLib.PDFName.of('CustomPHI'), doc.context.obj('MRN-99999'))
-    doc.catalog.set(PDFLib.PDFName.of('Metadata'), doc.context.register(doc.context.flateStream('CATALOG-XMP-PHI')))
-    page.node.set(PDFLib.PDFName.of('Metadata'), doc.context.register(doc.context.flateStream('PAGE-XMP-PHI')))
+    doc.catalog.set(PDFLib.PDFName.of('Metadata'), doc.context.register(doc.context.stream('CATALOG-XMP-PHI')))
+    page.node.set(PDFLib.PDFName.of('Metadata'), doc.context.register(doc.context.stream('PAGE-XMP-PHI')))
     page.node.set(PDFLib.PDFName.of('PieceInfo'), doc.context.obj({ App: doc.context.obj({ Private: 'SECRET-PIECE' }) }))
     doc.context.trailerInfo.ID = doc.context.obj(['1234', '5678'])
     doc.context.register(doc.context.obj({ Author: 'PHI-PATIENT-JANE-DOE', Title: 'MRN 123456' }))
-    doc.context.register(doc.context.flateStream('<x:xmpmeta>ORPHAN-XMP-PHI</x:xmpmeta>'))
+    doc.context.register(doc.context.stream('<x:xmpmeta>ORPHAN-XMP-PHI</x:xmpmeta>'))
 
-    const savedWithOrphans = await doc.save()
+    const savedWithOrphans = await doc.save({ useObjectStreams: false })
+    const beforeLatin1 = Buffer.from(savedWithOrphans).toString('latin1')
+    expect(beforeLatin1).toContain('ORPHAN-XMP-PHI')
+    expect(beforeLatin1).toContain('PHI-PATIENT-JANE-DOE')
+    expect(beforeLatin1).toContain('CATALOG-XMP-PHI')
+
     const loaded = await PDFLib.PDFDocument.load(savedWithOrphans, { ignoreEncryption: true, updateMetadata: false })
     const { removedOrphans } = deepScrubPdfMetadata(loaded, { clearFields: true, clearDates: true })
     expect(removedOrphans).toBeGreaterThanOrEqual(4)

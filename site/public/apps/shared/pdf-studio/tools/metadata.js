@@ -53,23 +53,52 @@ function deleteDictEntriesAndRefs(dict, keepKeys = null) {
   }
 }
 
+function stripMetadataKeysFromGraph(context, rootRef) {
+  const { PDFName, PDFRef, PDFDict, PDFArray, PDFStream } = globalThis.PDFLib
+  const metadataKey = PDFName.of('Metadata')
+  const pieceInfoKey = PDFName.of('PieceInfo')
+  const visited = new Set()
+  const stack = rootRef ? [rootRef] : []
+
+  while (stack.length > 0) {
+    const value = stack.pop()
+    if (!value) continue
+
+    if (value instanceof PDFRef) {
+      const key = value.toString()
+      if (visited.has(key)) continue
+      visited.add(key)
+      const target = context.lookup(value)
+      if (target) stack.push(target)
+    } else if (value instanceof PDFDict) {
+      value.delete(metadataKey)
+      value.delete(pieceInfoKey)
+      for (const [, entry] of value.entries()) {
+        stack.push(entry)
+      }
+    } else if (value instanceof PDFArray) {
+      for (let index = 0; index < value.size(); index += 1) {
+        stack.push(value.get(index))
+      }
+    } else if (value instanceof PDFStream) {
+      if (value.dict) {
+        value.dict.delete(metadataKey)
+        value.dict.delete(pieceInfoKey)
+        stack.push(value.dict)
+      }
+    }
+  }
+}
+
 export function deepScrubPdfMetadata(
   pdfDocument,
   { clearFields = true, clearDates = true, newTitle = '', newAuthor = '' } = {}
 ) {
-  const { PDFName, PDFDict, PDFRef } = globalThis.PDFLib
+  const { PDFDict, PDFRef } = globalThis.PDFLib
   const context = pdfDocument.context
 
   if (clearFields) {
-    const metadataKey = PDFName.of('Metadata')
-    const pieceInfoKey = PDFName.of('PieceInfo')
-    pdfDocument.catalog.delete(metadataKey)
-    pdfDocument.catalog.delete(pieceInfoKey)
-
-    pdfDocument.getPages().forEach((page) => {
-      page.node.delete(metadataKey)
-      page.node.delete(pieceInfoKey)
-    })
+    stripMetadataKeysFromGraph(context, context.trailerInfo.Root)
 
     const infoRef = context.trailerInfo.Info
     const infoDict = infoRef ? context.lookupMaybe(infoRef, PDFDict) : null

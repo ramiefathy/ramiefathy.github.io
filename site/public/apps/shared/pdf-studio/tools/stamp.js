@@ -8,12 +8,12 @@ import {
   createParagraph,
   destroyLoadedPdf,
   formatBytes,
+  formatLocalIsoDate,
   formatWinAnsiWarning,
   loadPdfFromFile,
   renderPreviewPage,
   revokeOutputUrls,
-  sanitizeWinAnsiWithReport,
-  toWinAnsiSafeText
+  sanitizeWinAnsiWithReport
 } from './common.js'
 
 export const id = 'stamp'
@@ -186,7 +186,7 @@ export async function mount(context) {
       lines.push(formatBates(prefix, start, itemIndex))
     }
     if (enableDate) {
-      lines.push(new Date().toISOString().slice(0, 10))
+      lines.push(formatLocalIsoDate())
     }
     return lines
   }
@@ -218,7 +218,7 @@ export async function mount(context) {
 
     canvasContext.font = '10px Helvetica, Arial, sans-serif'
     canvasContext.fillStyle = '#c2674a'
-    const text = toWinAnsiSafeText(lines.join(' | '))
+    const { text } = sanitizeWinAnsiWithReport(lines.join(' | '))
     const textWidth = canvasContext.measureText(text).width
     const position = resolvePosition(
       previewCanvas.width,

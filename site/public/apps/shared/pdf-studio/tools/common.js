@@ -44,6 +44,7 @@ export function clearElement(target) {
 }
 
 const WINANSI_REPLACEMENTS = new Map([
+  ['\t', ' '],
   ['\u2014', '-'],
   ['\u2013', '-'],
   ['\u2212', '-'],
@@ -73,6 +74,10 @@ export function sanitizeWinAnsiWithReport(text, font = null) {
   let replacedCount = 0
   if (font && typeof font.encodeText === 'function') {
     for (const ch of normalized) {
+      if (ch === '\n' || ch === '\r') {
+        safe += ch
+        continue
+      }
       try {
         font.encodeText(ch)
         safe += ch
@@ -101,6 +106,13 @@ export function toWinAnsiSafeText(text, font = null) {
 
 export function formatWinAnsiWarning(replacedCount) {
   return `${replacedCount} unsupported character(s) were replaced with "?" because standard PDF fonts only support Latin/WinAnsi encoding.`
+}
+
+export function formatLocalIsoDate(date = new Date()) {
+  const year = String(date.getFullYear()).padStart(4, '0')
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 export function destroyLoadedPdf(loadedDocument) {

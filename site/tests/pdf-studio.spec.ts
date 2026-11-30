@@ -309,17 +309,20 @@ test.describe('PDF Studio professional suite', () => {
     doc.setCreator('SensitiveCreator App')
     const infoDict = doc.context.lookupMaybe(doc.context.trailerInfo.Info, PDFDict)
     infoDict?.set(PDFName.of('CustomPHI'), doc.context.obj('MRN-99999'))
-    const xmpStream = doc.context.flateStream('<x:xmpmeta>ConfidentialClinic</x:xmpmeta>')
+    const xmpStream = doc.context.stream('<x:xmpmeta>ConfidentialClinic</x:xmpmeta>')
     doc.catalog.set(PDFName.of('Metadata'), doc.context.register(xmpStream))
-    p.node.set(PDFName.of('Metadata'), doc.context.register(doc.context.flateStream('<x:xmpmeta>PAGE-XMP-PHI</x:xmpmeta>')))
+    p.node.set(PDFName.of('Metadata'), doc.context.register(doc.context.stream('<x:xmpmeta>PAGE-XMP-PHI</x:xmpmeta>')))
     p.node.set(PDFName.of('PieceInfo'), doc.context.obj({ App: doc.context.obj({ Private: 'SECRET-PIECE' }) }))
     doc.context.trailerInfo.ID = doc.context.obj(['1234', '5678'])
     doc.context.register(doc.context.obj({ Author: 'PHI-PATIENT-JANE-DOE', Title: 'MRN 123456' }))
-    doc.context.register(doc.context.flateStream('<x:xmpmeta>ORPHAN-XMP-PHI</x:xmpmeta>'))
+    doc.context.register(doc.context.stream('<x:xmpmeta>ORPHAN-XMP-PHI</x:xmpmeta>'))
+    const rawWithOrphans = Buffer.from(await doc.save({ useObjectStreams: false }))
+    expect(rawWithOrphans.toString('latin1')).toContain('ORPHAN-XMP-PHI')
+    expect(rawWithOrphans.toString('latin1')).toContain('PHI-PATIENT-JANE-DOE')
     const fixture = {
       name: 'xss-xmp-fixture.pdf',
       mimeType: 'application/pdf',
-      buffer: Buffer.from(await doc.save())
+      buffer: rawWithOrphans
     }
     const fixturePath = await writeFixtureToTempPath(fixture)
 
@@ -566,7 +569,7 @@ test.describe('PDF Studio professional suite', () => {
     runtime.assertClean()
   })
 
-  test('PDFS-05: textextract extracts content and corrupt PDF triggers an error status', async ({ page }) => {
+  test('PDFS-05: textextract preserves paragraph structure without newline ? corruption and handles corrupt PDF errors', async ({ page }) => {
     const runtime = watchRuntime(page)
     const fixture = await makePdfFixture('textextract-fixture.pdf', 1)
 
@@ -575,6 +578,31 @@ test.describe('PDF Studio professional suite', () => {
     await expect(page.locator('#textextract-file-status')).toContainText('(1 pages)')
     await page.click('button:has-text("Extract text")')
     await expect(page.locator('.pdf-output-list')).toContainText('_text_extract.pdf')
+    await expect(page.locator('.pdf-warning-note')).toHaveCount(0)
+
+    const extractDownload = await captureDownload(
+      page,
+      async () => {
+        await page.click('.pdf-output-list a:has-text("Download")')
+      },
+      { expectedFilename: /_text_extract\.pdf$/i, minBytes: 256 }
+    )
+    const extractedBase64 = Buffer.from(await readFile(extractDownload.path)).toString('base64')
+    const extractedLines = await page.evaluate(async (b64) => {
+      const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+      const pdfjsLib = (window as unknown as { pdfjsLib: any }).pdfjsLib
+      const pdfDoc = await pdfjsLib.getDocument({ data: raw, disableWorker: true }).promise
+      const p1 = await pdfDoc.getPage(1)
+      const content = await p1.getTextContent()
+      const items = content.items.map((it: any) => ({ str: it.str, y: it.transform[5] }))
+      await pdfDoc.destroy()
+      return items
+    }, extractedBase64)
+    const joinedText = extractedLines.map((item) => item.str).join(' ')
+    expect(joinedText).toContain('Body text for OCR and extraction checks')
+    expect(joinedText).not.toContain('?')
+    const uniqueYs = new Set(extractedLines.filter((i) => i.str.trim()).map((i) => Math.round(i.y)))
+    expect(uniqueYs.size).toBeGreaterThanOrEqual(2)
 
     await page.locator('#textextract-file-input').setInputFiles({
       name: 'corrupt.pdf',

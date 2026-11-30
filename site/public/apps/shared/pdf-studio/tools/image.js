@@ -7,6 +7,7 @@ import {
   createOutputLink,
   createParagraph,
   formatBytes,
+  formatLocalIsoDate,
   formatWinAnsiWarning,
   revokeOutputUrls,
   sanitizeWinAnsiWithReport,
@@ -488,7 +489,7 @@ export async function mount(context) {
     const bodyFont = await pdfDocument.embedFont(StandardFonts.Helvetica)
 
     const title = 'Image Packet'
-    const dateLabel = new Date().toISOString().slice(0, 10)
+    const dateLabel = formatLocalIsoDate()
     coverPage.drawText(title, { x: 72, y: 700, size: 28, font: headingFont, color: rgb(0.07, 0.25, 0.24) })
     coverPage.drawText(`Generated ${dateLabel}`, { x: 72, y: 664, size: 13, font: bodyFont, color: rgb(0.2, 0.25, 0.3) })
   }
