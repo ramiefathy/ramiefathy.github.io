@@ -390,6 +390,7 @@
 		                case 'connection_ack': {
 		                    const isReconnect = hasConnectedOnce;
 		                    hasConnectedOnce = true;
+		                    latestNoteSeq = 0;
 		                    currentSessionId = message.sessionId;
 		                    if (message.token) {
 		                        // Server-issued JWTs are short-lived; keep them session-scoped and separate from

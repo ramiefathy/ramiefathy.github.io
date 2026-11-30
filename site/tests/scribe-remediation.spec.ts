@@ -317,12 +317,28 @@ test.describe('RAMIE Scribe remediation regressions', () => {
     // Newer noteSeq=2 cannot be overwritten by stale noteSeq=1 arrival.
     await page.evaluate(() => {
       const sock = (window as any).__sockets.at(-1);
-      sock.emit({ type: 'initial_generation_complete', noteSeq: 2, draftNote: 'NEWER_NOTE_V2', aiAnalysis: 'NEWER_DDX_V2' });
+      sock.emit({ type: 'initial_generation_complete', noteSeq: 3, draftNote: 'NEWER_NOTE_V3', aiAnalysis: 'NEWER_DDX_V3' });
       sock.emit({ type: 'initial_generation_complete', noteSeq: 1, draftNote: 'STALE_NOTE_V1', aiAnalysis: 'STALE_DDX_V1' });
       sock.emit({ type: 'note_updated', noteSeq: 1, draftNote: 'STALE_REFINEMENT_V1' });
     });
-    await expect(page.locator('#soapNoteOutput')).toContainText('NEWER_NOTE_V2');
+    await expect(page.locator('#soapNoteOutput')).toContainText('NEWER_NOTE_V3');
     await expect(page.locator('#soapNoteOutput')).not.toContainText('STALE_');
-    await expect(page.locator('#differentialOutput')).toContainText('NEWER_DDX_V2');
+    await expect(page.locator('#differentialOutput')).toContainText('NEWER_DDX_V3');
+
+    // Reconnecting creates a fresh server session with note_seq starting at 1; lower noteSeq=2 must render after connection_ack.
+    const beforeCount = await page.evaluate(() => (window as any).__sockets.length);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__sockets.at(-1).close();
+      w.connectWebSocket();
+    });
+    await expect.poll(() => page.evaluate(() => (window as any).__sockets.length)).toBe(beforeCount + 1);
+    await page.evaluate(() => {
+      const sock = (window as any).__sockets.at(-1);
+      sock.emit({ type: 'connection_ack', sessionId: 'reconnected-session-2' });
+      sock.emit({ type: 'initial_generation_complete', noteSeq: 2, draftNote: 'POST_RECONNECT_V2', aiAnalysis: 'POST_DDX_V2' });
+    });
+    await expect(page.locator('#soapNoteOutput')).toContainText('POST_RECONNECT_V2');
+    await expect(page.locator('#differentialOutput')).toContainText('POST_DDX_V2');
   });
 });
