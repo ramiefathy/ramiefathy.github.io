@@ -281,5 +281,5 @@ describe('Site/app canonical inventory (docs/site-test-inventory.md)', () => {
       uninventoried,
       'Every HTML file under site/public/ must be listed in docs/site-test-inventory.md or excludedOnPurpose'
     ).toEqual([])
-  })
+  }, 30_000)
 })

@@ -9,7 +9,7 @@
 
 Without migrating deployment to Cloudflare Pages or configuring Cloudflare Transform Rules / a Worker in front of GitHub Pages, the `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `X-Robots-Tag` rules in `site/public/_headers` are not emitted in production HTTP responses.
 
-> **Defense in depth:** Every unlisted static HTML page also embeds `<meta name="robots" content="noindex, nofollow, noarchive">` directly in `<head>` (enforced by `site/src/security/unlisted-pages-no-links.test.ts`), so crawler opt-out still holds in HTML even if a host drops `X-Robots-Tag`. However, HTTP security headers (`CSP`, `HSTS`, `X-Frame-Options`, `Permissions-Policy`, `X-Content-Type-Options`) require edge or hosting enforcement.
+> **Defense in depth:** Every unlisted static HTML page (and excluded `noindex` archive page in `docs/site-test-inventory.md`) also embeds `<meta name="robots" content="noindex, nofollow...">` directly in `<head>` (enforced by `site/src/security/unlisted-pages-no-links.test.ts`), so crawler opt-out still holds in HTML even if a host drops `X-Robots-Tag`. However, HTTP security headers (`CSP`, `HSTS`, `X-Frame-Options`, `Permissions-Policy`, `X-Content-Type-Options`) require edge or hosting enforcement.
 
 ---
 

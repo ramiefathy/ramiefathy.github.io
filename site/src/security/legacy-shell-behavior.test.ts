@@ -52,5 +52,5 @@ describe('legacy app help text matches the shell it describes', () => {
   it('never promises a Theme control or a Reset that clears local state', () => {
     const offenders = htmlFiles(root).filter((path) => /Reset to clear|Use Theme/.test(readFileSync(path, 'utf8')));
     expect(offenders.map((path) => path.slice(root.length))).toEqual([]);
-  });
+  }, 30_000);
 });

@@ -37,6 +37,30 @@ const PALETTE_PATH = path.join(SITE_ROOT, 'src/components/CommandPalette.jsx')
 const loadApps = (): AppEntry[] => JSON.parse(fs.readFileSync(APPS_PATH, 'utf8'))
 const loadLegacy = (): { sections: LegacySection[] } => JSON.parse(fs.readFileSync(LEGACY_PATH, 'utf8'))
 
+function parseHeaderBlocks(headers: string): Map<string, string[]> {
+  const blocks = new Map<string, string[]>()
+  let currentPath: string | null = null
+  for (const rawLine of headers.split(/\r?\n/)) {
+    const trimmed = rawLine.trim()
+    if (!trimmed || trimmed.startsWith('#')) {
+      if (!trimmed) currentPath = null
+      continue
+    }
+    if (!/^[ \t]/.test(rawLine)) {
+      currentPath = trimmed
+      if (!blocks.has(currentPath)) blocks.set(currentPath, [])
+      continue
+    }
+    if (currentPath) blocks.get(currentPath)!.push(trimmed)
+  }
+  return blocks
+}
+
+function hasWildcardInsecureConnectScheme(cspLine: string): boolean {
+  const connectSrc = cspLine.match(/\bconnect-src\s+([^;\n]+)/i)?.[1] ?? ''
+  return /\b(?:http|ws):(?=[\s;]|$)/i.test(connectSrc)
+}
+
 function localRouteResolves(href: string): boolean {
   const clean = href.split(/[?#]/)[0]
   if (clean.startsWith('/apps/mindmaps/')) {
@@ -136,20 +160,31 @@ describe('Apps catalog, legacy links, and header governance', () => {
 
   it('SITE-08: _headers covers /apps/dermatology-scribe/* and drops unused CDNs and wildcard http:/ws:', () => {
     const headers = fs.readFileSync(HEADERS_PATH, 'utf8')
-    const globalCspLine = headers.match(/^\/\*\s*\n(?:\s+[^\n]+\n)*?\s+Content-Security-Policy:[^\n]+/m)?.[0] ?? ''
+    const blocks = parseHeaderBlocks(headers)
 
+    const globalLines = blocks.get('/*') ?? []
+    const globalCspLine = globalLines.find((line) => line.startsWith('Content-Security-Policy:')) ?? ''
+    expect(globalCspLine).not.toBe('')
     expect(globalCspLine).not.toContain('unpkg.com')
     expect(globalCspLine).not.toContain('esm.sh')
     expect(globalCspLine).not.toContain('cdn.jsdelivr.net')
     expect(globalCspLine).not.toContain('cdn.tailwindcss.com')
 
-    const scribeBlock = headers.match(/^\/apps\/dermatology-scribe\/\*\s*\n(?:\s+[^\n]+\n)+/m)?.[0] ?? ''
-    expect(scribeBlock).toContain('Permissions-Policy: microphone=(self)')
-    expect(scribeBlock).toContain('! Content-Security-Policy')
-    expect(scribeBlock).toContain('ws://localhost:*')
-    expect(scribeBlock).toContain('http://localhost:*')
-    expect(scribeBlock).not.toMatch(/connect-src[^;\n]*\bhttp:\s/)
-    expect(scribeBlock).not.toMatch(/connect-src[^;\n]*\bws:\s/)
+    const scribeLines = blocks.get('/apps/dermatology-scribe/*') ?? []
+    const scribeCspLine = scribeLines.find((line) => line.startsWith('Content-Security-Policy:')) ?? ''
+    expect(scribeLines).toContain('Permissions-Policy: microphone=(self), camera=(), geolocation=()')
+    expect(scribeLines).toContain('! Content-Security-Policy')
+    expect(scribeCspLine).toContain('ws://localhost:*')
+    expect(scribeCspLine).toContain('http://localhost:*')
+    expect(scribeCspLine).toContain('ws://127.0.0.1:*')
+    expect(scribeCspLine).toContain('http://127.0.0.1:*')
+    expect(hasWildcardInsecureConnectScheme(scribeCspLine)).toBe(false)
+
+    // Ensure negative cases are caught (no trailing-semicolon or cross-block leakage)
+    expect(hasWildcardInsecureConnectScheme("connect-src 'self' https: wss: http:;")).toBe(true)
+    expect(hasWildcardInsecureConnectScheme("connect-src 'self' https: wss: ws:;")).toBe(true)
+    const synthetic = '/apps/dermatology-scribe/*\n  Permissions-Policy: microphone=(self)\n\n/other/*\n  Content-Security-Policy: connect-src ws://localhost:*\n'
+    expect(parseHeaderBlocks(synthetic).get('/apps/dermatology-scribe/*')?.some((l) => l.includes('ws://localhost:*'))).toBe(false)
   })
 
   it('SITE-10 & SITE-14: /apps search indexes description/slug/category, renders all tags, and CommandPalette includes /legacy', () => {
