@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
+import { PDFDocument, PDFName, StandardFonts, degrees, rgb } from 'pdf-lib'
 import { captureDownload } from './helpers/downloads.js'
 
 const DESKTOP_VIEWPORT = { width: 1280, height: 900 }
@@ -287,22 +287,116 @@ test.describe('PDF Studio professional suite', () => {
     runtime.assertClean()
   })
 
-  test('OCR tool runs queue and emits searchable PDF plus txt output', async ({ page }) => {
+  test('PDFS-01: OCR tab is retired and ?tool=ocr falls back cleanly to organizer', async ({ page }) => {
     const runtime = watchRuntime(page)
-    const fixture = await makePdfFixture('ocr-fixture.pdf', 1)
 
     await page.goto('/apps/pdf-studio.html?tool=ocr', { waitUntil: 'networkidle' })
-    await attachFilesToInput(page, '#ocr-file-input', [fixture])
-    await expect(page.locator('#ocr-file-status')).toContainText('(1 pages)')
+    await expect(page.locator('#pdf-studio-nav [data-tool="ocr"]')).toHaveCount(0)
+    await expect(page.locator('#pdf-studio-nav [data-tool="organizer"]')).toHaveClass(/is-active/)
+    await expect(page.locator('#pdf-studio-nav [data-tool="organizer"]')).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('#pdf-studio-title')).toHaveText('Pages Studio')
 
-    await page.selectOption('#ocr-page-scope', 'selected')
-    await page.fill('#ocr-page-range', '1')
-    await page.click('button:has-text("Run OCR")')
+    runtime.assertClean()
+  })
 
-    await expect(page.locator('.pdf-ocr-queue-item [data-status]')).toHaveText(/done|failed|done \(no text\)/)
-    await expect(page.locator('.pdf-output-list')).toContainText('_searchable.pdf')
-    await expect(page.locator('.pdf-output-list')).toContainText('_ocr.txt')
-    await expect(page.locator('button:has-text("Run OCR")')).toBeEnabled()
+  test('PDFS-02/03: metadata tool prevents DOM XSS and scrubs Producer, Creator, and XMP streams', async ({ page }) => {
+    const runtime = watchRuntime(page)
+    const doc = await PDFDocument.create()
+    doc.addPage([612, 792])
+    doc.setTitle('<img src=x onerror="window.__xss=true">')
+    doc.setAuthor('Dr. Smith')
+    doc.setProducer('SensitiveProducer 9.0')
+    doc.setCreator('SensitiveCreator App')
+    const xmpStream = doc.context.flateStream('<x:xmpmeta>ConfidentialClinic</x:xmpmeta>')
+    doc.catalog.set(PDFName.of('Metadata'), doc.context.register(xmpStream))
+    const fixture = {
+      name: 'xss-xmp-fixture.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await doc.save())
+    }
+    const fixturePath = await writeFixtureToTempPath(fixture)
+
+    await page.goto('/apps/pdf-studio.html?tool=metadata', { waitUntil: 'networkidle' })
+    await page.locator('#metadata-file-input').setInputFiles(fixturePath)
+    await expect(page.locator('.legacy-workflow__section:has-text("Metadata Diff")')).toContainText('<img src=x')
+    await expect(page.locator('.legacy-workflow__section:has-text("Metadata Diff")')).toContainText('Present (XMP stream)')
+    expect(await page.evaluate(() => (window as unknown as { __xss?: boolean }).__xss)).toBeUndefined()
+
+    await page.click('button:has-text("Scrub metadata")')
+    await expect(page.locator('.pdf-output-list')).toContainText('_metadata_scrubbed.pdf')
+
+    const download = await captureDownload(
+      page,
+      async () => {
+        await page.click('.pdf-output-list a:has-text("Download")')
+      },
+      { expectedFilename: /_metadata_scrubbed\.pdf$/i, minBytes: 256 }
+    )
+    const scrubbedDoc = await PDFDocument.load(await readFile(download.path), {
+      ignoreEncryption: true,
+      updateMetadata: false
+    })
+    expect(scrubbedDoc.getTitle() ?? '').toBe('')
+    expect(scrubbedDoc.getAuthor() ?? '').toBe('')
+    expect(scrubbedDoc.getProducer() ?? '').toBe('')
+    expect(scrubbedDoc.getCreator() ?? '').toBe('')
+    expect(scrubbedDoc.catalog.has(PDFName.of('Metadata'))).toBe(false)
+
+    runtime.assertClean()
+  })
+
+  test('PDFS-04: stamp handles non-WinAnsi Unicode labels and organizer composes preexisting /Rotate', async ({ page }) => {
+    const runtime = watchRuntime(page)
+
+    const rotatedDoc = await PDFDocument.create()
+    const p = rotatedDoc.addPage([612, 792])
+    p.setRotation(degrees(90))
+    const rotatedFixture = {
+      name: 'rotated-90.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from(await rotatedDoc.save())
+    }
+
+    await page.goto('/apps/pdf-studio.html?tool=organizer', { waitUntil: 'networkidle' })
+    await attachPdfToFirstInput(page, rotatedFixture)
+    await expect(page.locator('.pdf-thumb-tile')).toHaveCount(1)
+    await page.click('button[data-action="rotate-right"]')
+    const orgDownload = await captureDownload(
+      page,
+      async () => {
+        await page.click('button:has-text("Save Updated PDF")')
+      },
+      { expectedFilename: /_organized\.pdf$/i, minBytes: 256 }
+    )
+    const orgPdf = await PDFDocument.load(await readFile(orgDownload.path))
+    expect(orgPdf.getPage(0).getRotation().angle).toBe(180)
+
+    const stampFixture = await makePdfFixture('unicode-stamp.pdf', 1)
+    await page.goto('/apps/pdf-studio.html?tool=stamp', { waitUntil: 'networkidle' })
+    await attachPdfToFirstInput(page, stampFixture)
+    await page.fill('#stamp-label-text', 'Clinic Packet — Derm’s α/β')
+    await page.click('button:has-text("Apply stamps")')
+    await expect(page.locator('.pdf-output-list')).toContainText('_stamped.pdf')
+
+    runtime.assertClean()
+  })
+
+  test('PDFS-05: textextract extracts content and corrupt PDF triggers an error status', async ({ page }) => {
+    const runtime = watchRuntime(page)
+    const fixture = await makePdfFixture('textextract-fixture.pdf', 1)
+
+    await page.goto('/apps/pdf-studio.html?tool=textextract', { waitUntil: 'networkidle' })
+    await attachPdfToFirstInput(page, fixture)
+    await expect(page.locator('#textextract-file-status')).toContainText('(1 pages)')
+    await page.click('button:has-text("Extract text")')
+    await expect(page.locator('.pdf-output-list')).toContainText('_text_extract.pdf')
+
+    await page.locator('#textextract-file-input').setInputFiles({
+      name: 'corrupt.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('not-a-valid-pdf')
+    })
+    await expect(page.locator('#textextract-file-status')).toContainText('Failed to load PDF')
 
     runtime.assertClean()
   })

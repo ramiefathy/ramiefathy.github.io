@@ -3,11 +3,15 @@ import { parseRangeExpression } from '../core/range-parser.js'
 import {
   clearElement,
   createEmptyState,
+  createFileDropzone,
   createOutputLink,
   createParagraph,
+  destroyLoadedPdf,
   formatBytes,
   loadPdfFromFile,
-  renderPreviewPage
+  renderPreviewPage,
+  revokeOutputUrls,
+  toWinAnsiSafeText
 } from './common.js'
 
 export const id = 'stamp'
@@ -15,8 +19,9 @@ export const navLabel = 'Mark & Number'
 export const label = 'Mark & Number'
 export const description = 'Apply page numbers, Bates labels, and date/document stamps with safe margins and preview-first controls.'
 
-function resolvePosition(pageWidth, pageHeight, textWidth, margin, preset) {
+export function resolvePosition(pageWidth, pageHeight, textWidth, margin, preset) {
   const yBottom = margin
+  const yFooter = Math.max(16, Math.round(margin * 0.5))
   const yTop = pageHeight - margin - 12
 
   switch (preset) {
@@ -27,41 +32,43 @@ function resolvePosition(pageWidth, pageHeight, textWidth, margin, preset) {
     case 'header':
       return { x: margin, y: yTop }
     case 'footer':
-      return { x: margin, y: yBottom }
+      return { x: margin, y: yFooter }
     case 'bottom-right':
     default:
       return { x: pageWidth - textWidth - margin, y: yBottom }
   }
 }
 
-function formatBates(prefix, base, index) {
+export function formatBates(prefix, base, index) {
   const serial = String(base + index).padStart(6, '0')
   return `${prefix}${serial}`
+}
+
+function resolveRotatedDrawCoords(page, targetX, targetY, fontSize) {
+  const { width, height } = page.getSize()
+  const rawAngle = page.getRotation()?.angle || 0
+  const angle = ((rawAngle % 360) + 360) % 360
+  if (angle === 90) {
+    return { x: targetY + fontSize, y: targetX, rotate: PDFLib.degrees(90) }
+  }
+  if (angle === 180) {
+    return { x: width - targetX, y: height - targetY - fontSize, rotate: PDFLib.degrees(180) }
+  }
+  if (angle === 270) {
+    return { x: width - targetY - fontSize, y: height - targetX, rotate: PDFLib.degrees(270) }
+  }
+  return { x: targetX, y: targetY, rotate: PDFLib.degrees(0) }
 }
 
 export async function mount(context) {
   const { primaryPanel, secondaryPanel, createSection } = context
 
   let loadedDocument = null
+  let dropzone = null
   let previewRenderVersion = 0
   let previewRenderChain = Promise.resolve()
 
   const loadSection = createSection('Load PDF')
-  const inputWrapper = document.createElement('div')
-  inputWrapper.className = 'cl-file-input'
-  inputWrapper.innerHTML = `
-    <input type="file" id="stamp-file-input" accept=".pdf">
-    <label for="stamp-file-input" class="cl-file-input__trigger legacy-focus-ring">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="17 8 12 3 7 8"></polyline>
-        <line x1="12" y1="3" x2="12" y2="15"></line>
-      </svg>
-      <span class="cl-file-input__label">Choose PDF file</span>
-    </label>
-    <span class="cl-file-input__status" id="stamp-file-status">No file selected</span>
-  `
-  loadSection.append(inputWrapper)
 
   const formSection = createSection('Stamp Template')
   const formGrid = document.createElement('div')
@@ -110,7 +117,7 @@ export async function mount(context) {
     <label class="legacy-workflow__status"><input type="radio" name="stamp-scope" value="all" checked> Apply to all pages</label>
     <div class="legacy-workflow__field">
       <label for="stamp-range">Selected pages (if scope selected)</label>
-      <input id="stamp-range" type="text" placeholder="e.g., 1-3, 8">
+      <input id="stamp-range" type="text" placeholder="e.g., 1-3, 8" disabled>
     </div>
   `
   const selectedScopeLabel = document.createElement('label')
@@ -121,7 +128,6 @@ export async function mount(context) {
   formSection.append(formGrid, placementGrid, pageScope)
 
   const primaryEmpty = createEmptyState('No PDF loaded', 'Choose a PDF file to configure stamps and preview placement.')
-  primaryPanel.append(loadSection, formSection, primaryEmpty)
 
   const previewSection = createSection('Preview')
   const previewFrame = document.createElement('div')
@@ -147,10 +153,12 @@ export async function mount(context) {
   outputList.append(createEmptyState('No output yet', 'Load a PDF and apply stamps to download the updated file.'))
   outputSection.append(runButton, outputList)
 
-  secondaryPanel.append(previewSection, preflightSection, outputSection)
+  const rangeInput = pageScope.querySelector('#stamp-range')
 
-  const fileInput = inputWrapper.querySelector('#stamp-file-input')
-  const fileStatus = inputWrapper.querySelector('#stamp-file-status')
+  const syncRangeInputState = () => {
+    const scope = formSection.querySelector('input[name="stamp-scope"]:checked')?.value || 'all'
+    rangeInput.disabled = scope !== 'selected'
+  }
 
   const getTemplateLines = (pageNumber, totalPages, itemIndex) => {
     const lines = []
@@ -180,7 +188,7 @@ export async function mount(context) {
       return Array.from({ length: loadedDocument.pageCount }, (_, index) => index + 1)
     }
 
-    const rangeExpression = formSection.querySelector('#stamp-range').value.trim()
+    const rangeExpression = rangeInput.value.trim()
     if (!rangeExpression) return []
     return parseRangeExpression(rangeExpression, loadedDocument.pageCount).pages
   }
@@ -197,9 +205,9 @@ export async function mount(context) {
     const lines = getTemplateLines(1, loadedDocument.pageCount, 0)
     if (!lines.length) return
 
-    canvasContext.font = '16px "IBM Plex Sans", sans-serif'
+    canvasContext.font = '10px Helvetica, Arial, sans-serif'
     canvasContext.fillStyle = '#c2674a'
-    const text = lines.join(' • ')
+    const text = toWinAnsiSafeText(lines.join(' | '))
     const textWidth = canvasContext.measureText(text).width
     const position = resolvePosition(
       previewCanvas.width,
@@ -224,80 +232,125 @@ export async function mount(context) {
   }
 
   const refreshPreflight = () => {
+    syncRangeInputState()
     if (!loadedDocument) {
       preflightText.textContent = 'Load a PDF to configure stamp placement.'
       runButton.disabled = true
       return
     }
 
-    const targetPages = getTargetPages()
-    const margin = Number.parseInt(formSection.querySelector('#stamp-margin').value, 10)
-    preflightText.textContent = `Applying template to ${targetPages.length} page(s). Margin: ${margin}pt.`
-    runButton.disabled = targetPages.length === 0
+    try {
+      const targetPages = getTargetPages()
+      const margin = Number.parseInt(formSection.querySelector('#stamp-margin').value, 10)
+      preflightText.textContent = `Applying template to ${targetPages.length} page(s). Margin: ${margin}pt.`
+      runButton.disabled = targetPages.length === 0
+    } catch (error) {
+      preflightText.textContent = error?.message || 'Invalid page range.'
+      runButton.disabled = true
+    }
   }
 
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0]
+  const handleLoadFiles = async (files) => {
+    const file = files[0]
     if (!file) return
-    loadedDocument = await loadPdfFromFile(file)
-    fileStatus.textContent = `${file.name} (${loadedDocument.pageCount} pages)`
-    primaryEmpty.remove()
-    previewEmpty.remove()
-    previewCanvas.hidden = false
-    clearElement(outputList)
-    outputList.append(createEmptyState('No output yet', 'Apply stamps to generate a downloadable PDF.'))
+    try {
+      context.setStatus('')
+      const nextDocument = await loadPdfFromFile(file)
+      destroyLoadedPdf(loadedDocument)
+      loadedDocument = nextDocument
+      dropzone.setStatus(`${file.name} (${loadedDocument.pageCount} pages)`)
+      primaryEmpty.remove()
+      previewEmpty.remove()
+      previewCanvas.hidden = false
+      clearElement(outputList)
+      outputList.append(createEmptyState('No output yet', 'Apply stamps to generate a downloadable PDF.'))
+      refreshPreflight()
+      schedulePreviewRefresh()
+    } catch (error) {
+      console.warn(error)
+      dropzone.setStatus('Failed to load PDF')
+      context.setStatus(`Could not load ${file.name}: ${error?.message || 'invalid or unsupported PDF.'}`, 'error')
+    }
+  }
+
+  dropzone = createFileDropzone({
+    id: 'stamp-file-input',
+    accept: '.pdf',
+    buttonLabel: 'Choose PDF file',
+    statusId: 'stamp-file-status',
+    statusText: 'No file selected',
+    onFiles: handleLoadFiles
+  })
+  loadSection.append(dropzone.wrapper)
+
+  primaryPanel.append(loadSection, formSection, primaryEmpty)
+  secondaryPanel.append(previewSection, preflightSection, outputSection)
+
+  formSection.addEventListener('input', () => {
     refreshPreflight()
     schedulePreviewRefresh()
   })
-
-  formSection.addEventListener('input', () => {
+  formSection.addEventListener('change', () => {
     refreshPreflight()
     schedulePreviewRefresh()
   })
 
   runButton.addEventListener('click', async () => {
     if (!loadedDocument) return
-    const targetPages = getTargetPages()
-    if (!targetPages.length) return
 
-    const outputPdf = await createPdfDocument()
-    const copiedPages = await outputPdf.copyPages(
-      loadedDocument.pdfLibDoc,
-      Array.from({ length: loadedDocument.pageCount }, (_, index) => index)
-    )
-    copiedPages.forEach((page) => outputPdf.addPage(page))
+    try {
+      context.setStatus('')
+      const targetPages = getTargetPages()
+      if (!targetPages.length) return
 
-    const { StandardFonts, rgb } = PDFLib
-    const font = await outputPdf.embedFont(StandardFonts.Helvetica)
+      const outputPdf = await createPdfDocument()
+      const copiedPages = await outputPdf.copyPages(
+        loadedDocument.pdfLibDoc,
+        Array.from({ length: loadedDocument.pageCount }, (_, index) => index)
+      )
+      copiedPages.forEach((page) => outputPdf.addPage(page))
 
-    targetPages.forEach((pageNumber, index) => {
-      const page = outputPdf.getPage(pageNumber - 1)
-      const lines = getTemplateLines(pageNumber, loadedDocument.pageCount, index)
-      if (!lines.length) return
+      const { StandardFonts, rgb } = PDFLib
+      const font = await outputPdf.embedFont(StandardFonts.Helvetica)
 
-      const margin = Number.parseInt(formSection.querySelector('#stamp-margin').value, 10)
-      const position = formSection.querySelector('#stamp-position').value
-      const text = lines.join(' | ')
-      const textWidth = font.widthOfTextAtSize(text, 10)
-      const pageSize = page.getSize()
-      const placement = resolvePosition(pageSize.width, pageSize.height, textWidth, margin, position)
+      targetPages.forEach((pageNumber, index) => {
+        const page = outputPdf.getPage(pageNumber - 1)
+        const lines = getTemplateLines(pageNumber, loadedDocument.pageCount, index)
+        if (!lines.length) return
 
-      page.drawText(text, {
-        x: placement.x,
-        y: placement.y,
-        size: 10,
-        font,
-        color: rgb(0.12, 0.2, 0.26)
+        const margin = Number.parseInt(formSection.querySelector('#stamp-margin').value, 10)
+        const position = formSection.querySelector('#stamp-position').value
+        const text = toWinAnsiSafeText(lines.join(' | '), font)
+        const fontSize = 10
+        const textWidth = font.widthOfTextAtSize(text, fontSize)
+        const pageSize = page.getSize()
+        const rawAngle = ((page.getRotation()?.angle || 0) % 360 + 360) % 360
+        const visualWidth = rawAngle === 90 || rawAngle === 270 ? pageSize.height : pageSize.width
+        const visualHeight = rawAngle === 90 || rawAngle === 270 ? pageSize.width : pageSize.height
+        const placement = resolvePosition(visualWidth, visualHeight, textWidth, margin, position)
+        const coords = resolveRotatedDrawCoords(page, placement.x, placement.y, fontSize)
+
+        page.drawText(text, {
+          x: coords.x,
+          y: coords.y,
+          size: fontSize,
+          font,
+          rotate: coords.rotate,
+          color: rgb(0.12, 0.2, 0.26)
+        })
       })
-    })
 
-    const bytes = await outputPdf.save()
-    const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_stamped.pdf`
-    clearElement(outputList)
-    outputList.append(
-      createParagraph(`Stamped ${targetPages.length} page(s). Output size: ${formatBytes(bytes.byteLength || bytes.length || 0)}.`, 'legacy-workflow__status'),
-      createOutputLink(filename, bytes)
-    )
+      const bytes = await outputPdf.save()
+      const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_stamped.pdf`
+      clearElement(outputList)
+      outputList.append(
+        createParagraph(`Stamped ${targetPages.length} page(s). Output size: ${formatBytes(bytes.byteLength || bytes.length || 0)}.`, 'legacy-workflow__status'),
+        createOutputLink(filename, bytes, outputList)
+      )
+    } catch (error) {
+      console.error(error)
+      context.setStatus(`Stamping failed: ${error?.message || 'unknown error.'}`, 'error')
+    }
   })
 
   window.LegacyGuidance?.maybeShow('pdf-studio-stamp', [
@@ -306,5 +359,9 @@ export async function mount(context) {
     'Check preview to verify placement before generating output.'
   ])
 
-  return () => {}
+  return () => {
+    dropzone?.destroy()
+    destroyLoadedPdf(loadedDocument)
+    revokeOutputUrls(outputList)
+  }
 }

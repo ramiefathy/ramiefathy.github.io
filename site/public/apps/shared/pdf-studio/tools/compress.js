@@ -1,6 +1,16 @@
 import { createPdfDocument } from '../core/pdflib-runtime.js'
 import { parseRangeExpression } from '../core/range-parser.js'
-import { clearElement, createEmptyState, createOutputLink, createParagraph, formatBytes, loadPdfFromFile } from './common.js'
+import {
+  clearElement,
+  createEmptyState,
+  createFileDropzone,
+  createOutputLink,
+  createParagraph,
+  destroyLoadedPdf,
+  formatBytes,
+  loadPdfFromFile,
+  revokeOutputUrls
+} from './common.js'
 
 export const id = 'compress'
 export const navLabel = 'Reduce Size'
@@ -17,6 +27,9 @@ async function renderPageAsJpeg(pdfJsDoc, pageNumber, scale, quality) {
   await page.render({ canvasContext: context, viewport }).promise
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
+  canvas.width = 0
+  canvas.height = 0
+  if (!blob) throw new Error(`Failed to rasterize page ${pageNumber}`)
   const bytes = new Uint8Array(await blob.arrayBuffer())
   return {
     bytes,
@@ -29,24 +42,10 @@ export async function mount(context) {
   const { primaryPanel, secondaryPanel, createSection } = context
 
   let loadedDocument = null
+  let dropzone = null
   let cancelSignal = { cancelled: false }
 
   const loadSection = createSection('Load PDF')
-  const inputWrapper = document.createElement('div')
-  inputWrapper.className = 'cl-file-input'
-  inputWrapper.innerHTML = `
-    <input type="file" id="compress-file-input" accept=".pdf">
-    <label for="compress-file-input" class="cl-file-input__trigger legacy-focus-ring">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="17 8 12 3 7 8"></polyline>
-        <line x1="12" y1="3" x2="12" y2="15"></line>
-      </svg>
-      <span class="cl-file-input__label">Choose PDF file</span>
-    </label>
-    <span class="cl-file-input__status" id="compress-file-status">No file selected</span>
-  `
-  loadSection.append(inputWrapper)
 
   const optionsSection = createSection('Compression Mode')
   const optionsGrid = document.createElement('div')
@@ -80,7 +79,7 @@ export async function mount(context) {
     </div>
     <div class="legacy-workflow__field">
       <label for="compress-range">Range (if selected scope)</label>
-      <input id="compress-range" type="text" placeholder="e.g., 1-3, 10-12">
+      <input id="compress-range" type="text" placeholder="e.g., 1-3, 10-12" disabled>
     </div>
   `
   optionsSection.append(optionsGrid, scopeGrid)
@@ -91,7 +90,6 @@ export async function mount(context) {
   optionsSection.append(warningText)
 
   const primaryEmpty = createEmptyState('No PDF loaded', 'Choose a PDF file to estimate size and configure compression settings.')
-  primaryPanel.append(loadSection, optionsSection, primaryEmpty)
 
   const preflightSection = createSection('Preflight')
   const preflightText = createParagraph('Load a PDF to compute compression settings.', 'legacy-workflow__status')
@@ -123,10 +121,6 @@ export async function mount(context) {
   outputList.append(createEmptyState('No output yet', 'Load a PDF and run compression to generate output.'))
   outputSection.append(actions, outputList)
 
-  secondaryPanel.append(preflightSection, outputSection)
-
-  const fileInput = inputWrapper.querySelector('#compress-file-input')
-  const fileStatus = inputWrapper.querySelector('#compress-file-status')
   const modeSelect = optionsGrid.querySelector('#compress-mode')
   const dpiSelect = optionsGrid.querySelector('#compress-dpi')
   const scopeSelect = scopeGrid.querySelector('#compress-scope')
@@ -142,33 +136,62 @@ export async function mount(context) {
   }
 
   const refreshPreflight = () => {
+    rangeInput.disabled = scopeSelect.value !== 'selected'
     if (!loadedDocument) {
       runButton.disabled = true
       preflightText.textContent = 'Load a PDF to compute compression settings.'
       return
     }
 
-    const targetPages = getTargetPages()
-    const mode = modeSelect.value === 'raster' ? 'Rasterize selected pages' : 'Preserve-text attempt'
-    preflightText.textContent = `Input size: ${formatBytes(loadedDocument.file.size)}. Target pages: ${targetPages.length}. Mode: ${mode}.`
-    runButton.disabled = targetPages.length === 0
-    warningText.textContent = modeSelect.value === 'raster'
-      ? 'Raster mode usually yields larger quality loss but stronger compression.'
-      : 'Preserve-text attempt keeps text-heavy pages intact and rasterizes image-dominant pages.'
+    try {
+      const targetPages = getTargetPages()
+      const mode = modeSelect.value === 'raster' ? 'Rasterize selected pages' : 'Preserve-text attempt'
+      preflightText.textContent = `Input size: ${formatBytes(loadedDocument.file.size)}. Target pages: ${targetPages.length}. Mode: ${mode}.`
+      runButton.disabled = targetPages.length === 0
+      warningText.textContent = modeSelect.value === 'raster'
+        ? 'Raster mode usually yields larger quality loss but stronger compression.'
+        : 'Preserve-text attempt keeps text-heavy pages intact and rasterizes image-dominant pages.'
+    } catch (error) {
+      preflightText.textContent = error?.message || 'Invalid page range.'
+      runButton.disabled = true
+    }
   }
 
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0]
+  const handleLoadFiles = async (files) => {
+    const file = files[0]
     if (!file) return
-    loadedDocument = await loadPdfFromFile(file)
-    fileStatus.textContent = `${file.name} (${loadedDocument.pageCount} pages)`
-    primaryEmpty.remove()
-    clearElement(outputList)
-    outputList.append(createEmptyState('No output yet', 'Reduce file size to generate a downloadable PDF.'))
-    refreshPreflight()
+    try {
+      context.setStatus('')
+      const nextDocument = await loadPdfFromFile(file)
+      destroyLoadedPdf(loadedDocument)
+      loadedDocument = nextDocument
+      dropzone.setStatus(`${file.name} (${loadedDocument.pageCount} pages)`)
+      primaryEmpty.remove()
+      clearElement(outputList)
+      outputList.append(createEmptyState('No output yet', 'Reduce file size to generate a downloadable PDF.'))
+      refreshPreflight()
+    } catch (error) {
+      console.warn(error)
+      dropzone.setStatus('Failed to load PDF')
+      context.setStatus(`Could not load ${file.name}: ${error?.message || 'invalid or unsupported PDF.'}`, 'error')
+    }
+  }
+
+  dropzone = createFileDropzone({
+    id: 'compress-file-input',
+    accept: '.pdf',
+    buttonLabel: 'Choose PDF file',
+    statusId: 'compress-file-status',
+    statusText: 'No file selected',
+    onFiles: handleLoadFiles
   })
+  loadSection.append(dropzone.wrapper)
+
+  primaryPanel.append(loadSection, optionsSection, primaryEmpty)
+  secondaryPanel.append(preflightSection, outputSection)
 
   optionsSection.addEventListener('input', refreshPreflight)
+  optionsSection.addEventListener('change', refreshPreflight)
 
   cancelButton.addEventListener('click', () => {
     cancelSignal.cancelled = true
@@ -181,84 +204,91 @@ export async function mount(context) {
     runButton.disabled = true
     cancelButton.disabled = false
 
-    const targetPages = new Set(getTargetPages())
-    const mode = modeSelect.value
-    const dpi = Number.parseInt(dpiSelect.value, 10)
-    const scale = dpi / 72
-    const jpegQuality = mode === 'raster' ? 0.65 : 0.75
+    try {
+      context.setStatus('')
+      const targetPages = new Set(getTargetPages())
+      const mode = modeSelect.value
+      const dpi = Number.parseInt(dpiSelect.value, 10)
+      const scale = dpi / 72
+      const jpegQuality = mode === 'raster' ? 0.65 : 0.75
 
-    const outputPdf = await createPdfDocument()
-    const rasterizedPages = []
-    const untouchedPages = []
+      const outputPdf = await createPdfDocument()
+      const rasterizedPages = []
+      const untouchedPages = []
 
-    for (let pageNumber = 1; pageNumber <= loadedDocument.pageCount; pageNumber += 1) {
+      for (let pageNumber = 1; pageNumber <= loadedDocument.pageCount; pageNumber += 1) {
+        if (cancelSignal.cancelled) {
+          break
+        }
+
+        const progressValue = Math.round((pageNumber / loadedDocument.pageCount) * 100)
+        progressBar.value = progressValue
+        progressLabel.textContent = `Processing page ${pageNumber} of ${loadedDocument.pageCount}`
+
+        const shouldProcess = targetPages.has(pageNumber)
+        if (!shouldProcess) {
+          const copied = await outputPdf.copyPages(loadedDocument.pdfLibDoc, [pageNumber - 1])
+          outputPdf.addPage(copied[0])
+          untouchedPages.push(pageNumber)
+          continue
+        }
+
+        let shouldRasterize = mode === 'raster'
+
+        if (mode === 'preserve') {
+          const page = await loadedDocument.pdfJsDoc.getPage(pageNumber)
+          const textContent = await page.getTextContent()
+          const textLength = textContent.items.map((item) => item.str || '').join(' ').trim().length
+          shouldRasterize = textLength < 120
+        }
+
+        if (!shouldRasterize) {
+          const copied = await outputPdf.copyPages(loadedDocument.pdfLibDoc, [pageNumber - 1])
+          outputPdf.addPage(copied[0])
+          untouchedPages.push(pageNumber)
+          continue
+        }
+
+        const rasterized = await renderPageAsJpeg(loadedDocument.pdfJsDoc, pageNumber, scale, jpegQuality)
+        const embedded = await outputPdf.embedJpg(rasterized.bytes)
+        const page = outputPdf.addPage([rasterized.width, rasterized.height])
+        page.drawImage(embedded, {
+          x: 0,
+          y: 0,
+          width: rasterized.width,
+          height: rasterized.height
+        })
+        rasterizedPages.push(pageNumber)
+      }
+
       if (cancelSignal.cancelled) {
-        break
+        clearElement(outputList)
+        outputList.append(createParagraph('Compression cancelled. Partial output discarded.', 'legacy-workflow__status'))
+        progressLabel.textContent = 'Cancelled'
+        return
       }
 
-      const progressValue = Math.round((pageNumber / loadedDocument.pageCount) * 100)
-      progressBar.value = progressValue
-      progressLabel.textContent = `Processing page ${pageNumber} of ${loadedDocument.pageCount}`
+      const bytes = await outputPdf.save()
+      const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_compressed.pdf`
+      clearElement(outputList)
 
-      const shouldProcess = targetPages.has(pageNumber)
-      if (!shouldProcess) {
-        const copied = await outputPdf.copyPages(loadedDocument.pdfLibDoc, [pageNumber - 1])
-        outputPdf.addPage(copied[0])
-        untouchedPages.push(pageNumber)
-        continue
-      }
+      outputList.append(
+        createParagraph(`Output size: ${formatBytes(bytes.byteLength || bytes.length || 0)} (input ${formatBytes(loadedDocument.file.size)}).`, 'legacy-workflow__status'),
+        createParagraph(`Rasterized pages: ${rasterizedPages.length ? rasterizedPages.join(', ') : 'none'}.`, 'legacy-workflow__status'),
+        createParagraph(`Untouched pages: ${untouchedPages.length ? untouchedPages.join(', ') : 'none'}.`, 'legacy-workflow__status'),
+        createOutputLink(filename, bytes, outputList)
+      )
 
-      let shouldRasterize = mode === 'raster'
-
-      if (mode === 'preserve') {
-        const page = await loadedDocument.pdfJsDoc.getPage(pageNumber)
-        const textContent = await page.getTextContent()
-        const textLength = textContent.items.map((item) => item.str || '').join(' ').trim().length
-        shouldRasterize = textLength < 120
-      }
-
-      if (!shouldRasterize) {
-        const copied = await outputPdf.copyPages(loadedDocument.pdfLibDoc, [pageNumber - 1])
-        outputPdf.addPage(copied[0])
-        untouchedPages.push(pageNumber)
-        continue
-      }
-
-      const rasterized = await renderPageAsJpeg(loadedDocument.pdfJsDoc, pageNumber, scale, jpegQuality)
-      const embedded = await outputPdf.embedJpg(rasterized.bytes)
-      const page = outputPdf.addPage([rasterized.width, rasterized.height])
-      page.drawImage(embedded, {
-        x: 0,
-        y: 0,
-        width: rasterized.width,
-        height: rasterized.height
-      })
-      rasterizedPages.push(pageNumber)
-    }
-
-    if (cancelSignal.cancelled) {
-      outputList.replaceChildren(createParagraph('Compression cancelled. Partial output discarded.', 'legacy-workflow__status'))
-      progressLabel.textContent = 'Cancelled'
-      runButton.disabled = false
+      progressBar.value = 100
+      progressLabel.textContent = 'Completed'
+    } catch (error) {
+      console.error(error)
+      progressLabel.textContent = 'Failed'
+      context.setStatus(`Compression failed: ${error?.message || 'unknown error.'}`, 'error')
+    } finally {
+      runButton.disabled = !loadedDocument
       cancelButton.disabled = true
-      return
     }
-
-    const bytes = await outputPdf.save()
-    const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_compressed.pdf`
-    clearElement(outputList)
-
-    outputList.append(
-      createParagraph(`Output size: ${formatBytes(bytes.byteLength || bytes.length || 0)} (input ${formatBytes(loadedDocument.file.size)}).`, 'legacy-workflow__status'),
-      createParagraph(`Rasterized pages: ${rasterizedPages.length ? rasterizedPages.join(', ') : 'none'}.`, 'legacy-workflow__status'),
-      createParagraph(`Untouched pages: ${untouchedPages.length ? untouchedPages.join(', ') : 'none'}.`, 'legacy-workflow__status'),
-      createOutputLink(filename, bytes)
-    )
-
-    progressBar.value = 100
-    progressLabel.textContent = 'Completed'
-    runButton.disabled = false
-    cancelButton.disabled = true
   })
 
   window.LegacyGuidance?.maybeShow('pdf-studio-compress', [
@@ -267,5 +297,10 @@ export async function mount(context) {
     'Review per-page rasterization summary before sharing the compressed output.'
   ])
 
-  return () => {}
+  return () => {
+    cancelSignal.cancelled = true
+    dropzone?.destroy()
+    destroyLoadedPdf(loadedDocument)
+    revokeOutputUrls(outputList)
+  }
 }

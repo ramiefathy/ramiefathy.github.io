@@ -1,9 +1,25 @@
-import { clearElement, createEmptyState, createOutputLink, createParagraph, formatBytes } from './common.js'
+import {
+  clearElement,
+  createEmptyState,
+  createFileDropzone,
+  createOutputLink,
+  createParagraph,
+  formatBytes,
+  revokeOutputUrls
+} from './common.js'
 
 export const id = 'metadata'
 export const navLabel = 'Metadata'
 export const label = 'Metadata Inspector & Scrubber'
-export const description = 'Inspect PDF document information and scrub or reset standard metadata fields before sharing.'
+export const description = 'Inspect PDF document information and scrub or reset standard metadata fields and XMP streams before sharing.'
+
+function hasXmpMetadata(pdfDocument) {
+  try {
+    return Boolean(pdfDocument?.catalog?.has?.(PDFLib.PDFName.of('Metadata')))
+  } catch {
+    return false
+  }
+}
 
 function getStandardMetadata(pdfDocument) {
   const rawKeywords = pdfDocument.getKeywords?.()
@@ -19,7 +35,8 @@ function getStandardMetadata(pdfDocument) {
     Producer: pdfDocument.getProducer() || '',
     Creator: pdfDocument.getCreator() || '',
     CreationDate: pdfDocument.getCreationDate()?.toISOString() || '',
-    ModificationDate: pdfDocument.getModificationDate()?.toISOString() || ''
+    ModificationDate: pdfDocument.getModificationDate()?.toISOString() || '',
+    XMPMetadata: hasXmpMetadata(pdfDocument) ? 'Present (XMP stream)' : ''
   }
 }
 
@@ -29,19 +46,44 @@ function renderMetadataTable(target, current, next) {
   table.style.width = '100%'
   table.style.borderCollapse = 'collapse'
 
-  const header = document.createElement('tr')
-  header.innerHTML = '<th style="text-align:left; padding:8px; border-bottom:1px solid var(--cl-border);">Field</th><th style="text-align:left; padding:8px; border-bottom:1px solid var(--cl-border);">Current</th><th style="text-align:left; padding:8px; border-bottom:1px solid var(--cl-border);">After scrub</th>'
-  table.append(header)
+  const thead = document.createElement('thead')
+  const headerRow = document.createElement('tr')
+  ;['Field', 'Current', 'After scrub'].forEach((headingText) => {
+    const th = document.createElement('th')
+    th.scope = 'col'
+    th.style.textAlign = 'left'
+    th.style.padding = '8px'
+    th.style.borderBottom = '1px solid var(--cl-border)'
+    th.textContent = headingText
+    headerRow.append(th)
+  })
+  thead.append(headerRow)
+  table.append(thead)
 
+  const tbody = document.createElement('tbody')
   Object.keys(current).forEach((fieldName) => {
     const row = document.createElement('tr')
-    row.innerHTML = `
-      <td style="padding:8px; border-bottom:1px solid var(--cl-border); font-weight:600;">${fieldName}</td>
-      <td style="padding:8px; border-bottom:1px solid var(--cl-border);">${current[fieldName] || '—'}</td>
-      <td style="padding:8px; border-bottom:1px solid var(--cl-border);">${next[fieldName] || '—'}</td>
-    `
-    table.append(row)
+
+    const fieldCell = document.createElement('td')
+    fieldCell.style.padding = '8px'
+    fieldCell.style.borderBottom = '1px solid var(--cl-border)'
+    fieldCell.style.fontWeight = '600'
+    fieldCell.textContent = fieldName
+
+    const currentCell = document.createElement('td')
+    currentCell.style.padding = '8px'
+    currentCell.style.borderBottom = '1px solid var(--cl-border)'
+    currentCell.textContent = current[fieldName] || '—'
+
+    const nextCell = document.createElement('td')
+    nextCell.style.padding = '8px'
+    nextCell.style.borderBottom = '1px solid var(--cl-border)'
+    nextCell.textContent = next[fieldName] || '—'
+
+    row.append(fieldCell, currentCell, nextCell)
+    tbody.append(row)
   })
+  table.append(tbody)
 
   target.append(table)
 }
@@ -52,30 +94,15 @@ export async function mount(context) {
   let loadedFile = null
   let loadedBuffer = null
   let currentMetadata = null
+  let dropzone = null
 
   const loadSection = createSection('Load PDF')
-  const inputWrapper = document.createElement('div')
-  inputWrapper.className = 'cl-file-input'
-  inputWrapper.innerHTML = `
-    <input type="file" id="metadata-file-input" accept=".pdf">
-    <label for="metadata-file-input" class="cl-file-input__trigger legacy-focus-ring">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="17 8 12 3 7 8"></polyline>
-        <line x1="12" y1="3" x2="12" y2="15"></line>
-      </svg>
-      <span class="cl-file-input__label">Choose PDF file</span>
-    </label>
-    <span class="cl-file-input__status" id="metadata-file-status">No file selected</span>
-  `
-  loadSection.append(inputWrapper)
-
   const scrubSection = createSection('Scrub Controls')
   const scrubGrid = document.createElement('div')
   scrubGrid.className = 'pdf-form-grid columns-2'
   scrubGrid.innerHTML = `
     <div class="legacy-workflow__field">
-      <label><input type="checkbox" id="metadata-clear-fields" checked> Clear title/author/subject/keywords</label>
+      <label><input type="checkbox" id="metadata-clear-fields" checked> Clear title/author/subject/keywords/producer/creator &amp; XMP</label>
       <label><input type="checkbox" id="metadata-clear-dates" checked> Normalize creation/modification dates</label>
     </div>
     <div class="legacy-workflow__field">
@@ -92,16 +119,13 @@ export async function mount(context) {
   metadataTableHost.append(createEmptyState('No PDF loaded', 'Choose a PDF file to inspect current metadata and preview scrubbed output.'))
   metadataSection.append(metadataTableHost)
 
-  primaryPanel.append(loadSection, scrubSection, metadataSection)
-
   const notesSection = createSection('What this does / does not do')
   const notes = document.createElement('ul')
   notes.className = 'notes-list'
   notes.innerHTML = `
-    <li>Removes or rewrites standard PDF document information fields.</li>
+    <li>Removes or rewrites standard PDF document information fields, Producer/Creator tags, and catalog XMP metadata streams.</li>
     <li>Normalizes metadata timestamps when requested.</li>
     <li><strong>This is not de-identification.</strong> Visible text, images, and page content remain unchanged.</li>
-    <li>Embedded XMP metadata may persist depending on document internals.</li>
   `
   notesSection.append(notes)
 
@@ -116,10 +140,6 @@ export async function mount(context) {
   outputList.append(createEmptyState('No output yet', 'Load a PDF and scrub metadata to generate output.'))
   outputSection.append(runButton, outputList)
 
-  secondaryPanel.append(notesSection, outputSection)
-
-  const fileInput = inputWrapper.querySelector('#metadata-file-input')
-  const fileStatus = inputWrapper.querySelector('#metadata-file-status')
   const clearFields = scrubGrid.querySelector('#metadata-clear-fields')
   const clearDates = scrubGrid.querySelector('#metadata-clear-dates')
   const newTitleInput = scrubGrid.querySelector('#metadata-new-title')
@@ -134,6 +154,9 @@ export async function mount(context) {
       next.Author = ''
       next.Subject = ''
       next.Keywords = ''
+      next.Producer = ''
+      next.Creator = ''
+      next.XMPMetadata = ''
     }
 
     if (newTitleInput.value.trim()) {
@@ -163,70 +186,105 @@ export async function mount(context) {
     renderMetadataTable(metadataTableHost, currentMetadata, projected)
   }
 
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0]
+  const handleLoadFiles = async (files) => {
+    const file = files[0]
     if (!file) return
 
-    loadedFile = file
-    loadedBuffer = await file.arrayBuffer()
-    const pdfDocument = await PDFLib.PDFDocument.load(loadedBuffer, {
-      ignoreEncryption: true,
-      updateMetadata: false
-    })
+    try {
+      context.setStatus('')
+      const buffer = await file.arrayBuffer()
+      const pdfDocument = await PDFLib.PDFDocument.load(buffer, {
+        ignoreEncryption: true,
+        updateMetadata: false
+      })
 
-    currentMetadata = getStandardMetadata(pdfDocument)
-    fileStatus.textContent = file.name
-    runButton.disabled = false
-    refreshMetadataDiff()
-    clearElement(outputList)
-    outputList.append(createEmptyState('No output yet', 'Scrub metadata to generate a downloadable PDF.'))
+      loadedFile = file
+      loadedBuffer = buffer
+      currentMetadata = getStandardMetadata(pdfDocument)
+      dropzone.setStatus(file.name)
+      runButton.disabled = false
+      refreshMetadataDiff()
+      clearElement(outputList)
+      outputList.append(createEmptyState('No output yet', 'Scrub metadata to generate a downloadable PDF.'))
+    } catch (error) {
+      console.warn(error)
+      dropzone.setStatus('Failed to load PDF')
+      context.setStatus(`Could not load ${file.name}: ${error?.message || 'invalid or unsupported PDF.'}`, 'error')
+    }
+  }
+
+  dropzone = createFileDropzone({
+    id: 'metadata-file-input',
+    accept: '.pdf',
+    buttonLabel: 'Choose PDF file',
+    statusId: 'metadata-file-status',
+    statusText: 'No file selected',
+    onFiles: handleLoadFiles
   })
+  loadSection.append(dropzone.wrapper)
+
+  primaryPanel.append(loadSection, scrubSection, metadataSection)
+  secondaryPanel.append(notesSection, outputSection)
 
   scrubSection.addEventListener('input', refreshMetadataDiff)
 
   runButton.addEventListener('click', async () => {
     if (!loadedBuffer || !loadedFile) return
 
-    const pdfDocument = await PDFLib.PDFDocument.load(loadedBuffer, {
-      ignoreEncryption: true,
-      updateMetadata: false
-    })
+    try {
+      context.setStatus('')
+      const pdfDocument = await PDFLib.PDFDocument.load(loadedBuffer, {
+        ignoreEncryption: true,
+        updateMetadata: false
+      })
 
-    if (clearFields.checked) {
-      pdfDocument.setTitle('')
-      pdfDocument.setAuthor('')
-      pdfDocument.setSubject('')
-      pdfDocument.setKeywords([])
+      if (clearFields.checked) {
+        pdfDocument.setTitle('')
+        pdfDocument.setAuthor('')
+        pdfDocument.setSubject('')
+        pdfDocument.setKeywords([])
+        pdfDocument.setProducer('')
+        pdfDocument.setCreator('')
+        const metadataKey = PDFLib.PDFName.of('Metadata')
+        const metadataRef = pdfDocument.catalog.get(metadataKey)
+        pdfDocument.catalog.delete(metadataKey)
+        if (metadataRef instanceof PDFLib.PDFRef) {
+          pdfDocument.context.delete(metadataRef)
+        }
+      }
+
+      if (newTitleInput.value.trim()) {
+        pdfDocument.setTitle(newTitleInput.value.trim())
+      }
+      if (newAuthorInput.value.trim()) {
+        pdfDocument.setAuthor(newAuthorInput.value.trim())
+      }
+
+      if (clearDates.checked) {
+        const fallbackDate = new Date('2000-01-01T00:00:00.000Z')
+        pdfDocument.setCreationDate(fallbackDate)
+        pdfDocument.setModificationDate(fallbackDate)
+      }
+
+      const bytes = await pdfDocument.save()
+      const filename = `${loadedFile.name.replace(/\.pdf$/i, '')}_metadata_scrubbed.pdf`
+
+      const postCheckDocument = await PDFLib.PDFDocument.load(bytes, {
+        ignoreEncryption: true,
+        updateMetadata: false
+      })
+      currentMetadata = getStandardMetadata(postCheckDocument)
+      refreshMetadataDiff()
+
+      clearElement(outputList)
+      outputList.append(
+        createParagraph(`Metadata scrub complete (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
+        createOutputLink(filename, bytes, outputList)
+      )
+    } catch (error) {
+      console.error(error)
+      context.setStatus(`Metadata scrub failed: ${error?.message || 'unknown error.'}`, 'error')
     }
-
-    if (newTitleInput.value.trim()) {
-      pdfDocument.setTitle(newTitleInput.value.trim())
-    }
-    if (newAuthorInput.value.trim()) {
-      pdfDocument.setAuthor(newAuthorInput.value.trim())
-    }
-
-    if (clearDates.checked) {
-      const fallbackDate = new Date('2000-01-01T00:00:00.000Z')
-      pdfDocument.setCreationDate(fallbackDate)
-      pdfDocument.setModificationDate(fallbackDate)
-    }
-
-    const bytes = await pdfDocument.save()
-    const filename = `${loadedFile.name.replace(/\.pdf$/i, '')}_metadata_scrubbed.pdf`
-
-    const postCheckDocument = await PDFLib.PDFDocument.load(bytes, {
-      ignoreEncryption: true,
-      updateMetadata: false
-    })
-    currentMetadata = getStandardMetadata(postCheckDocument)
-    refreshMetadataDiff()
-
-    clearElement(outputList)
-    outputList.append(
-      createParagraph(`Metadata scrub complete (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
-      createOutputLink(filename, bytes)
-    )
   })
 
   window.LegacyGuidance?.maybeShow('pdf-studio-metadata', [
@@ -235,5 +293,8 @@ export async function mount(context) {
     'Export scrubbed output and verify the resulting metadata panel.'
   ])
 
-  return () => {}
+  return () => {
+    dropzone?.destroy()
+    revokeOutputUrls(outputList)
+  }
 }

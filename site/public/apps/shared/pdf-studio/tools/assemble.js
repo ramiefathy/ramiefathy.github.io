@@ -1,5 +1,16 @@
 import { createPdfDocument } from '../core/pdflib-runtime.js'
-import { clearElement, createEmptyState, createOutputLink, createParagraph, formatBytes, loadPdfFromFile } from './common.js'
+import {
+  clearElement,
+  createEmptyState,
+  createFileDropzone,
+  createOutputLink,
+  createParagraph,
+  destroyLoadedPdf,
+  formatBytes,
+  loadPdfFromFile,
+  revokeOutputUrls,
+  toWinAnsiSafeText
+} from './common.js'
 
 export const id = 'assemble'
 export const navLabel = 'Packet Assembler'
@@ -17,23 +28,9 @@ export async function mount(context) {
 
   const blocks = []
   const warnings = []
+  let dropzone = null
 
   const loadSection = createSection('Add PDFs')
-  const loadWrapper = document.createElement('div')
-  loadWrapper.className = 'cl-file-input'
-  loadWrapper.innerHTML = `
-    <input type="file" id="assembler-file-input" accept=".pdf" multiple>
-    <label for="assembler-file-input" class="cl-file-input__trigger legacy-focus-ring">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="17 8 12 3 7 8"></polyline>
-        <line x1="12" y1="3" x2="12" y2="15"></line>
-      </svg>
-      <span class="cl-file-input__label">Choose PDF files</span>
-    </label>
-    <span class="cl-file-input__status" id="assembler-file-status">No files selected</span>
-  `
-  loadSection.append(loadWrapper)
 
   const actionRow = document.createElement('div')
   actionRow.className = 'legacy-workflow__actions'
@@ -43,7 +40,10 @@ export async function mount(context) {
   addSeparatorButton.textContent = '+ Insert separator page'
   const tocLabel = document.createElement('label')
   tocLabel.className = 'legacy-workflow__status'
-  tocLabel.innerHTML = '<input type="checkbox" id="assembler-include-toc"> Add table of contents page'
+  const includeToc = document.createElement('input')
+  includeToc.type = 'checkbox'
+  includeToc.id = 'assembler-include-toc'
+  tocLabel.append(includeToc, document.createTextNode(' Add table of contents page'))
   actionRow.append(addSeparatorButton, tocLabel)
 
   const listSection = createSection('Assembly List')
@@ -51,8 +51,6 @@ export async function mount(context) {
   assemblyList.className = 'pdf-form-grid'
   assemblyList.append(createEmptyState('No items in packet', 'Add PDFs or insert separator pages to build the assembly list.'))
   listSection.append(assemblyList)
-
-  primaryPanel.append(loadSection, actionRow, listSection)
 
   const preflightSection = createSection('Preflight')
   const preflightText = createParagraph('Add PDFs to build your packet sequence.', 'legacy-workflow__status')
@@ -71,12 +69,6 @@ export async function mount(context) {
   outputList.append(createEmptyState('No output yet', 'Add PDFs and assemble a packet to download output.'))
   outputSection.append(assembleButton, outputList)
 
-  secondaryPanel.append(preflightSection, outputSection)
-
-  const fileInput = loadWrapper.querySelector('#assembler-file-input')
-  const fileStatus = loadWrapper.querySelector('#assembler-file-status')
-  const includeToc = actionRow.querySelector('#assembler-include-toc')
-
   const refreshPreflight = () => {
     const pdfBlocks = blocks.filter((block) => block.type === 'pdf')
     const separatorCount = blocks.filter((block) => block.type === 'separator').length
@@ -90,6 +82,15 @@ export async function mount(context) {
       item.textContent = warning
       warningList.append(item)
     })
+  }
+
+  const moveBlock = (index, delta) => {
+    const targetIndex = index + delta
+    if (targetIndex < 0 || targetIndex >= blocks.length) return
+    const [moved] = blocks.splice(index, 1)
+    blocks.splice(targetIndex, 0, moved)
+    renderBlocks()
+    refreshPreflight()
   }
 
   const renderBlocks = () => {
@@ -106,23 +107,47 @@ export async function mount(context) {
       card.draggable = true
       card.dataset.blockId = block.id
 
+      const heading = document.createElement('h3')
+      heading.style.margin = '0 0 0.5rem 0'
+      heading.style.fontSize = '1rem'
+
       if (block.type === 'pdf') {
-        card.innerHTML = `
-          <h3 style="margin:0 0 0.5rem 0; font-size:1rem;">${index + 1}. ${block.file.name}</h3>
-          <p class="legacy-workflow__status">PDF block · ${block.pageCount} pages</p>
-        `
+        heading.textContent = `${index + 1}. ${block.file.name}`
+        const meta = document.createElement('p')
+        meta.className = 'legacy-workflow__status'
+        meta.textContent = `PDF block · ${block.pageCount} pages`
+        card.append(heading, meta)
       } else {
-        card.innerHTML = `
-          <h3 style="margin:0 0 0.5rem 0; font-size:1rem;">${index + 1}. Separator page</h3>
-          <input type="text" class="legacy-workflow__input" value="${block.title}" placeholder="Separator title">
-        `
-        card.querySelector('input').addEventListener('input', (event) => {
+        heading.textContent = `${index + 1}. Separator page`
+        const titleInput = document.createElement('input')
+        titleInput.type = 'text'
+        titleInput.className = 'legacy-workflow__input'
+        titleInput.placeholder = 'Separator title'
+        titleInput.setAttribute('aria-label', `Separator ${index + 1} title`)
+        titleInput.value = block.title
+        titleInput.addEventListener('input', (event) => {
           block.title = event.target.value
         })
+        card.append(heading, titleInput)
       }
 
       const buttons = document.createElement('div')
       buttons.className = 'legacy-workflow__actions'
+
+      const moveUpButton = document.createElement('button')
+      moveUpButton.type = 'button'
+      moveUpButton.className = 'cl-btn-secondary legacy-focus-ring'
+      moveUpButton.textContent = 'Move up'
+      moveUpButton.disabled = index === 0
+      moveUpButton.addEventListener('click', () => moveBlock(index, -1))
+
+      const moveDownButton = document.createElement('button')
+      moveDownButton.type = 'button'
+      moveDownButton.className = 'cl-btn-secondary legacy-focus-ring'
+      moveDownButton.textContent = 'Move down'
+      moveDownButton.disabled = index === blocks.length - 1
+      moveDownButton.addEventListener('click', () => moveBlock(index, 1))
+
       const removeButton = document.createElement('button')
       removeButton.type = 'button'
       removeButton.className = 'cl-btn-secondary legacy-focus-ring'
@@ -135,7 +160,7 @@ export async function mount(context) {
           refreshPreflight()
         }
       })
-      buttons.append(removeButton)
+      buttons.append(moveUpButton, moveDownButton, removeButton)
       card.append(buttons)
 
       card.addEventListener('dragstart', (event) => {
@@ -158,24 +183,17 @@ export async function mount(context) {
     })
   }
 
-  addSeparatorButton.addEventListener('click', () => {
-    blocks.push({ id: nextBlockId(), type: 'separator', title: 'Section Divider' })
-    renderBlocks()
-    refreshPreflight()
-  })
-
-  includeToc.addEventListener('change', refreshPreflight)
-
-  fileInput.addEventListener('change', async () => {
-    const files = Array.from(fileInput.files || [])
+  const handleLoadFiles = async (files) => {
     if (!files.length) return
 
+    context.setStatus('')
     warnings.length = 0
     clearElement(outputList)
     outputList.append(createEmptyState('No output yet', 'Assemble packet to generate a downloadable PDF.'))
     for (const file of files) {
+      let loaded = null
       try {
-        const loaded = await loadPdfFromFile(file)
+        loaded = await loadPdfFromFile(file)
         blocks.push({
           id: nextBlockId(),
           type: 'pdf',
@@ -185,13 +203,40 @@ export async function mount(context) {
         })
       } catch (error) {
         warnings.push(`${file.name}: could not be loaded (${error.message || 'unknown error'}).`)
+      } finally {
+        destroyLoadedPdf(loaded)
       }
     }
 
-    fileStatus.textContent = `${blocks.filter((block) => block.type === 'pdf').length} PDF block(s) ready`
+    dropzone.setStatus(`${blocks.filter((block) => block.type === 'pdf').length} PDF block(s) ready`)
+    if (warnings.length) {
+      context.setStatus(warnings[0], 'error')
+    }
+    renderBlocks()
+    refreshPreflight()
+  }
+
+  dropzone = createFileDropzone({
+    id: 'assembler-file-input',
+    accept: '.pdf',
+    multiple: true,
+    buttonLabel: 'Choose PDF files',
+    statusId: 'assembler-file-status',
+    statusText: 'No files selected',
+    onFiles: handleLoadFiles
+  })
+  loadSection.append(dropzone.wrapper)
+
+  primaryPanel.append(loadSection, actionRow, listSection)
+  secondaryPanel.append(preflightSection, outputSection)
+
+  addSeparatorButton.addEventListener('click', () => {
+    blocks.push({ id: nextBlockId(), type: 'separator', title: 'Section Divider' })
     renderBlocks()
     refreshPreflight()
   })
+
+  includeToc.addEventListener('change', refreshPreflight)
 
   const buildToc = async (pdfDocument, entries) => {
     const tocPage = pdfDocument.addPage([612, 792])
@@ -209,7 +254,9 @@ export async function mount(context) {
 
     let cursorY = 690
     entries.forEach((entry) => {
-      const text = `${entry.title} ................................ ${entry.startPage}`
+      if (cursorY < 60) return
+      const safeTitle = toWinAnsiSafeText(entry.title, bodyFont)
+      const text = `${safeTitle} ................................ ${entry.startPage}`
       tocPage.drawText(text, {
         x: 72,
         y: cursorY,
@@ -225,63 +272,72 @@ export async function mount(context) {
     const pdfBlocks = blocks.filter((block) => block.type === 'pdf')
     if (!pdfBlocks.length) return
 
-    const outputPdf = await createPdfDocument()
-    const tocEntries = []
+    try {
+      context.setStatus('')
+      const outputPdf = await createPdfDocument()
+      const tocEntries = []
 
-    let pageCursor = includeToc.checked ? 2 : 1
-    blocks.forEach((block) => {
-      if (block.type === 'separator') {
-        tocEntries.push({ title: block.title || 'Divider', startPage: pageCursor })
-        pageCursor += 1
-      } else {
-        tocEntries.push({ title: block.file.name, startPage: pageCursor })
-        pageCursor += block.pageCount
-      }
-    })
+      let pageCursor = includeToc.checked ? 2 : 1
+      blocks.forEach((block) => {
+        if (block.type === 'separator') {
+          tocEntries.push({ title: block.title || 'Divider', startPage: pageCursor })
+          pageCursor += 1
+        } else {
+          tocEntries.push({ title: block.file.name, startPage: pageCursor })
+          pageCursor += block.pageCount
+        }
+      })
 
-    if (includeToc.checked) {
-      await buildToc(outputPdf, tocEntries)
-    }
-
-    const { StandardFonts, rgb } = PDFLib
-    const separatorFont = await outputPdf.embedFont(StandardFonts.HelveticaBold)
-
-    for (const block of blocks) {
-      if (block.type === 'separator') {
-        const page = outputPdf.addPage([612, 792])
-        const title = block.title || 'Divider'
-        const size = 28
-        const textWidth = separatorFont.widthOfTextAtSize(title, size)
-        page.drawText(title, {
-          x: (612 - textWidth) / 2,
-          y: 396,
-          size,
-          font: separatorFont,
-          color: rgb(0.12, 0.25, 0.27)
-        })
-        continue
+      if (includeToc.checked) {
+        await buildToc(outputPdf, tocEntries)
       }
 
-      const pageIndexes = Array.from({ length: block.pageCount }, (_, index) => index)
-      const copiedPages = await outputPdf.copyPages(block.pdfLibDoc, pageIndexes)
-      copiedPages.forEach((page) => outputPdf.addPage(page))
+      const { StandardFonts, rgb } = PDFLib
+      const separatorFont = await outputPdf.embedFont(StandardFonts.HelveticaBold)
+
+      for (const block of blocks) {
+        if (block.type === 'separator') {
+          const page = outputPdf.addPage([612, 792])
+          const title = toWinAnsiSafeText(block.title || 'Divider', separatorFont)
+          const size = 28
+          const textWidth = separatorFont.widthOfTextAtSize(title, size)
+          page.drawText(title, {
+            x: Math.max(36, (612 - textWidth) / 2),
+            y: 396,
+            size,
+            font: separatorFont,
+            color: rgb(0.12, 0.25, 0.27)
+          })
+          continue
+        }
+
+        const pageIndexes = Array.from({ length: block.pageCount }, (_, index) => index)
+        const copiedPages = await outputPdf.copyPages(block.pdfLibDoc, pageIndexes)
+        copiedPages.forEach((page) => outputPdf.addPage(page))
+      }
+
+      const bytes = await outputPdf.save()
+      const filename = `assembled_packet_${new Date().toISOString().slice(0, 10)}.pdf`
+
+      clearElement(outputList)
+      outputList.append(
+        createParagraph(`Packet assembled (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
+        createOutputLink(filename, bytes, outputList)
+      )
+    } catch (error) {
+      console.error(error)
+      context.setStatus(`Packet assembly failed: ${error?.message || 'unknown error.'}`, 'error')
     }
-
-    const bytes = await outputPdf.save()
-    const filename = `assembled_packet_${new Date().toISOString().slice(0, 10)}.pdf`
-
-    clearElement(outputList)
-    outputList.append(
-      createParagraph(`Packet assembled (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
-      createOutputLink(filename, bytes)
-    )
   })
 
   window.LegacyGuidance?.maybeShow('pdf-studio-assemble', [
     'Add PDFs and optional separator pages in the assembly list.',
-    'Drag blocks to match your final packet sequence.',
+    'Drag or use Move up/down to match your final packet sequence.',
     'Optionally add a table of contents, then assemble and download.'
   ])
 
-  return () => {}
+  return () => {
+    dropzone?.destroy()
+    revokeOutputUrls(outputList)
+  }
 }

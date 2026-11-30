@@ -201,6 +201,27 @@ test.describe('Mindmap Diagrams view', () => {
     await expect(page.locator('.side-drawer__title')).toBeVisible();
   });
 
+  test('MIND-02: SVG diagram nodes can be activated via keyboard Enter and dismissed with Escape', async ({ page }) => {
+    await blockExternal(page);
+    await waitForHydration(page);
+    await page.getByRole('button', { name: /Cicatricial Alopecia Workup.*DECISION TREE/i }).click();
+    const firstStep = page.locator('[data-step-id]').first();
+    await expect(firstStep).toBeVisible();
+    await expect(firstStep).toHaveAttribute('role', 'button');
+    await expect(firstStep).toHaveAttribute('tabindex', '0');
+    await firstStep.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.side-drawer')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.side-drawer')).toHaveCount(0);
+  });
+
+  test('MIND-04: stubbed topics clearly display Stub / Concept Overview badge', async ({ page }) => {
+    await blockExternal(page);
+    await waitForHydration(page, '/apps/mindmaps/acne');
+    await expect(page.locator('.mindmap-stub-banner')).toContainText('Stub / Concept Overview');
+  });
+
   test('switching to Compare shows the LPP vs FFA vs CCCA matrix', async ({ page }) => {
     await blockExternal(page);
     await waitForHydration(page);
@@ -313,6 +334,21 @@ test.describe('Mindmap Diagrams view (mobile 375x812)', () => {
         `diagram ${i + 1}/${count}: scrollWidth must not exceed viewport`
       ).toBeLessThanOrEqual(overflow.vp + 1);
     }
+  });
+
+  test('MIND-03: SideDrawer open on decision tree does not horizontally overflow at 375px', async ({ page }) => {
+    await blockExternal(page);
+    await waitForHydration(page);
+    await page.getByRole('button', { name: /Cicatricial Alopecia Workup.*DECISION TREE/i }).click();
+    const firstStep = page.locator('[data-step-id]').first();
+    await expect(firstStep).toBeVisible();
+    await firstStep.click();
+    await expect(page.locator('.side-drawer')).toBeVisible();
+    const overflow = await page.evaluate(() => ({
+      doc: document.documentElement.scrollWidth,
+      vp: window.innerWidth,
+    }));
+    expect(overflow.doc, 'scrollWidth with open SideDrawer must not exceed 375px viewport').toBeLessThanOrEqual(overflow.vp + 1);
   });
 });
 
