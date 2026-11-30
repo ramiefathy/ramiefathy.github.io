@@ -99,6 +99,18 @@ test.describe('Dermpath Kodachromes Board Review app', () => {
     await expect(page.locator('#pos')).toHaveText('33/529')
     await expect(page.locator('.q.q-prompt[data-qidx="0"]')).toHaveAttribute('aria-expanded', 'false')
 
+    // Regression check: clicking a button (restoring focus onto it) still lets ArrowRight/ArrowLeft navigate steps
+    await q1.click()
+    await expect.poll(() => page.evaluate(() => (window as any).DECK_API.state().step)).toBe(1)
+    await expect(page.locator('.q.q-prompt[data-qidx="0"]')).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(() => page.evaluate(() => (window as any).DECK_API.state().step)).toBe(2)
+    await expect(page.locator('#pos')).toHaveText('33/529')
+    await page.keyboard.press('ArrowLeft')
+    await expect.poll(() => page.evaluate(() => (window as any).DECK_API.state().step)).toBe(1)
+    await page.keyboard.press('ArrowLeft')
+    await expect.poll(() => page.evaluate(() => (window as any).DECK_API.state().step)).toBe(0)
+
     // Advance through Q4 comparison cards and verify zero ROI overlays despite poisoned storage
     for (let k = 0; k < 4; k++) await page.locator('#nextBtn').click()
     await expect(page.locator('.cmpcard')).toHaveCount(2)

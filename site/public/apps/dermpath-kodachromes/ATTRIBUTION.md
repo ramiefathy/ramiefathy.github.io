@@ -335,7 +335,7 @@ Creator/authors: Riddhi D. Patel; Simran Chadha; Karishma Daftary; Lida Zheng
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12423719/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Label 'von Kossa A; H&E B-C'.
+Changes: Label 'Panel A: H&E · Panel B: von Kossa (zoomed)'.
 SHA-256: cec85d1f03eab0c8bbed205d9a5177fb2a627f081ec21fcb58ecb3793df5217d
 
 ## app-plate-026 — Arteriolosclerotic ulcer of Martorell
@@ -1799,7 +1799,7 @@ Creator/authors: Sean Lider; Chanel Mandap; Pavandeep Gill; Gürkan Kaya
 Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC12551105/
 License: CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
-Changes: Retain source plexiform involving skin; rights NC restriction handled separately. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
+Changes: Retain source plexiform involving skin. | Limited native resolution; use for the source-supported pattern, not fine-detail claims.
 SHA-256: 0dcf7af18d8cca2fe308cbd1d72a442d9517f949a71737b0fbf353440f09ccbf
 
 ## app-plate-118 — Palisaded encapsulated neuroma
