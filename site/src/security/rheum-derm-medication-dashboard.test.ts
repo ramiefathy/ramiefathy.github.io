@@ -185,6 +185,19 @@ describe('Rheum–Derm Therapeutics Field Guide clinical rules and accessibility
     const ruxAza = model.S(model.C['ruxolitinib-oral'], model.C.aza)
     expect(ruxAza.authority).toBe('conservative_policy')
     expect(ruxAza.sourceUrl).toBeUndefined()
+    for (const jak of ['tofacitinib', 'baricitinib', 'upadacitinib', 'deucravacitinib', 'ruxolitinib-oral']) {
+      for (const partner of ['mmf', 'azacitidine']) {
+        const res = model.S(model.C[jak], model.C[partner])
+        expect(res.status, `${jak} + ${partner}`).toBe('avoid')
+        expect(res.authority, `${jak} + ${partner} authority`).toBe('conservative_policy')
+        expect(res.sourceUrl, `${jak} + ${partner} must not cite unsupported label URL`).toBeUndefined()
+      }
+    }
+    const barAza = model.S(model.C.baricitinib, model.C.aza)
+    expect(barAza.authority).toBe('conservative_policy')
+    expect(barAza.sourceUrl).toBeUndefined()
+    expect(model.S(model.C.tofacitinib, model.C.aza).authority).toBe('label_not_recommended')
+    expect(model.S(model.C.baricitinib, model.C.cyclosporine).authority).toBe('label_not_recommended')
     expect(model.S(model.C.tofacitinib, model.C.mtx).status).toBe('caution')
     expect(model.S(model.C.azacitidine, model.C.prednisone).status).toBe('caution')
     expect(model.S(model.C.azacitidine, model.C.tocilizumab).status).toBe('caution')
@@ -206,8 +219,10 @@ describe('Rheum–Derm Therapeutics Field Guide clinical rules and accessibility
       ['bosentan', 'ambrisentan'],
       ['bosentan', 'macitentan'],
       ['ambrisentan', 'macitentan'],
+      ['sildenafil', 'tadalafil-vascular'],
     ]) {
       expect(model.S(model.C[a], model.C[b]).status, `${a} + ${b}`).toBe('avoid')
+      expect(model.S(model.C[b], model.C[a]).status, `${b} + ${a}`).toBe('avoid')
     }
     expect(model.S(model.C.ambrisentan, model.C['tadalafil-vascular']).status).toBe('compatible')
     const bosSil = model.S(model.C.bosentan, model.C.sildenafil)
