@@ -6,22 +6,26 @@
         {
           "name": "Cutaneous T-Cell Lymphoma Analysis (NCDB)",
           "year": 2019,
-          "href": "/legacy/reports/20191028_CTCL.nb2.html"
+          "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy",
+          "note": "Archived in GitHub Release v1.0.0-legacy."
         },
         {
           "name": "Wound Care Webpages",
           "year": 2019,
-          "href": "/legacy/reports/20191121_WoundCareWebpages.html"
+          "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy",
+          "note": "Archived in GitHub Release v1.0.0-legacy."
         },
         {
           "name": "Reddit Dermatology Community Analysis",
           "year": 2020,
-          "href": "/legacy/reports/20200102_r_dermatology_analysis_RAF.html"
+          "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy",
+          "note": "Archived in GitHub Release v1.0.0-legacy."
         },
         {
           "name": "AAD Modules Analysis",
           "year": 2020,
-          "href": "/legacy/reports/20200625_AAD-Modules-Analysis_RAF.html"
+          "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy",
+          "note": "Archived in GitHub Release v1.0.0-legacy."
         }
       ]
     },
@@ -37,13 +41,14 @@
         {
           "name": "DermAI Reference Generator",
           "year": 2025,
-          "href": "/legacy/apps/codegen_project_2025-05-25/README.md",
-          "note": "Agentic pipeline documentation."
+          "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy",
+          "note": "Agentic pipeline documentation (archived in v1.0.0-legacy)."
         },
         {
           "name": "AI Scribe (Legacy HTML)",
           "year": 2023,
-          "href": "/legacy/apps/aiScribe.html"
+          "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy",
+          "note": "Original static prototype (archived in v1.0.0-legacy)."
         }
       ]
     }

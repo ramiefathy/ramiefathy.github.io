@@ -1,11 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Diloti Table Guide</title><meta name="description" content="Interactive guide to Diloti, the Greek fishing card game, with a playable client-side game.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Diloti Table Guide</title><meta name="description" content="Interactive guide to Diloti, the Greek fishing card game, with a playable client-side game."><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <style>
 /* Layout: one reading column; each rule section ends in a felt "table" panel you can play with */
 :root{
   --bg:#EDF0EB; --surface:#F8FAF6; --ink:#1B2420; --muted:#56655F; --line:#C9D2CB;
   --felt:#1E5A4E; --felt-2:#174A40; --felt-ink:#E6EFE8; --felt-muted:#A8C2B8;
-  --ochre:#A97A1F; --ochre-soft:#F2E6CC; --you:#2F6FB0; --opp:#A8402F;
+  --ochre:#8A6012; --ochre-ink:#FFFFFF; --ochre-felt:#E2B24C; --ochre-soft:#F2E6CC; --you:#2F6FB0; --opp:#A8402F;
   --card:#FBFAF6; --card-edge:#D8D4C8; --card-red:#B0362A; --card-black:#1C1F1E; --card-back:#7A2E24;
   --good:#2E7D4F; --bad:#B0362A;
   --f-display:"GFS Didot","Didot","Bodoni 72",Georgia,serif;
@@ -16,12 +15,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#111715; --surface:#18211E; --ink:#E3EAE5; --muted:#94A49D; --line:#2B3833;
   --felt:#174A40; --felt-2:#123C34; --felt-ink:#E6EFE8; --felt-muted:#9DB8AE;
-  --ochre:#D6A746; --ochre-soft:#3A2F17; --you:#6FA6E0; --opp:#E07A66;
+  --ochre:#D6A746; --ochre-ink:#1B1407; --ochre-felt:#E2B24C; --ochre-soft:#3A2F17; --you:#6FA6E0; --opp:#E07A66;
   --good:#5BC285; --bad:#E77A6A; color-scheme:dark;}}
 :root[data-theme="dark"]{
   --bg:#111715; --surface:#18211E; --ink:#E3EAE5; --muted:#94A49D; --line:#2B3833;
   --felt:#174A40; --felt-2:#123C34; --felt-ink:#E6EFE8; --felt-muted:#9DB8AE;
-  --ochre:#D6A746; --ochre-soft:#3A2F17; --you:#6FA6E0; --opp:#E07A66;
+  --ochre:#D6A746; --ochre-ink:#1B1407; --ochre-felt:#E2B24C; --ochre-soft:#3A2F17; --you:#6FA6E0; --opp:#E07A66;
   --good:#5BC285; --bad:#E77A6A; color-scheme:dark;}
 
 *{box-sizing:border-box}
@@ -38,6 +37,7 @@ a{color:var(--you)}
 .greek{font-family:var(--f-display);color:var(--muted);font-size:1.4rem}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+.felt :focus-visible{outline-color:var(--ochre-felt)}
 
 /* top bar */
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);margin-inline:-16px;padding:8px 16px}
@@ -72,7 +72,7 @@ header.hero{padding-block:40px 20px;display:grid;gap:18px}
 .card.back{background:repeating-linear-gradient(45deg,var(--card-back) 0 4px,color-mix(in srgb,var(--card-back) 80%,#fff) 4px 8px);border:3px solid var(--card)}
 .card.back>*{display:none}
 .card.sm{--w:34px}
-.card.taken{transform:translateY(-8px);box-shadow:0 0 0 3px var(--ochre),0 8px 14px rgba(0,0,0,.3)}
+.card.taken{transform:translateY(-8px);box-shadow:0 0 0 3px var(--ochre-felt),0 8px 14px rgba(0,0,0,.3)}
 .card.dim{opacity:.45}
 .card.new{animation:pop .35s ease}
 @keyframes pop{from{transform:scale(.6) translateY(14px);opacity:.2}to{transform:none;opacity:1}}
@@ -109,7 +109,8 @@ section{padding-top:56px;scroll-margin-top:60px}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .ranks{display:flex;flex-wrap:wrap;gap:5px}
 .rank-btn{width:38px;height:38px;border-radius:8px;border:1px solid color-mix(in srgb,var(--felt-ink) 35%,transparent);background:transparent;color:var(--felt-ink);font-weight:600}
-.rank-btn[aria-pressed="true"]{background:var(--ochre);border-color:var(--ochre);color:#1b1407}
+.rank-btn[aria-pressed="true"]{background:var(--ochre-felt);border-color:var(--ochre-felt);color:#1B1407}
+.table-row .lab-card-btn{background:none;border:0;padding:0;display:inline-flex;border-radius:calc(var(--cw)*.12);cursor:pointer}
 .table-row .card{cursor:pointer}
 .result{background:var(--surface);color:var(--ink);border-radius:12px;padding:14px}
 .opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -117,7 +118,7 @@ section{padding-top:56px;scroll-margin-top:60px}
 .opt[aria-pressed="true"]{border-color:var(--ochre);box-shadow:inset 0 0 0 1px var(--ochre)}
 .opt .n{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
 .chip{font-family:var(--f-mono);font-size:.82rem;padding:2px 8px;border-radius:6px;background:var(--ochre-soft);color:var(--ink)}
-.xeri-badge{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;background:var(--ochre);color:#1b1407;padding:2px 8px;border-radius:6px}
+.xeri-badge{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;background:var(--ochre);color:var(--ochre-ink);padding:2px 8px;border-radius:6px}
 .hint{font-size:.85rem;color:var(--felt-muted)}
 
 /* walkthrough */
@@ -449,6 +450,8 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+</head>
+<body>
 
 <div class="topbar"><div class="wrap">
   <nav class="nav" aria-label="Sections">
@@ -457,7 +460,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
   <button class="sound" id="soundBtn" aria-pressed="true" title="Card sounds">Sound on</button>
 </div></div>
 
-<div class="wrap">
+<div class="wrap" id="guideMain">
 <header class="hero" id="deal">
   <div>
     <div class="eyebrow">A Greek fishing game</div>
@@ -498,38 +501,6 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
     </div>
   </div>
 </section>
-
-<div class="zapp" data-zapp hidden role="dialog" aria-modal="true" aria-label="Diloti game">
-  <div class="zstage" data-ref="stage">
-    <div class="zscr zhome" data-ref="home"></div>
-    <div class="zscr zgame" data-ref="game" hidden>
-      <header class="zhud">
-        <button class="zib" data-ref="bMenu" aria-label="Pause menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <div class="zcapw"><div class="zcap" data-ref="cap"></div><div class="zsub" data-ref="sub"></div></div>
-        <button class="zib" data-ref="bUndo" aria-label="Undo your last move"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg></button>
-        <button class="zib" data-ref="bHint" aria-label="Suggest a move"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></button>
-      </header>
-      <div class="zopp">
-        <div class="zav" data-ref="oppAv"></div>
-        <div class="zoinfo"><div class="zoname" data-ref="oppName"></div><div class="zostat" data-ref="oppStat"></div></div>
-        <div class="zohand" data-ref="oppHand"></div>
-        <div class="zbub" data-ref="bub" hidden></div>
-      </div>
-      <div class="zfelt" data-ref="felt">
-        <div class="zdeck" data-ref="deck" aria-hidden="true"><span class="zdstk"></span><span class="zdn" data-ref="deckN"></span></div>
-        <div class="zboard" data-ref="board" role="group" aria-label="Table"></div>
-        <div class="zin" data-ref="incoming"></div>
-      </div>
-      <div class="zstatus" data-ref="status" aria-live="polite"></div>
-      <div class="zmeinfo"><span class="zmename" data-ref="meName"></span><span class="zpilestat" data-ref="myPile"></span></div>
-      <div class="zhand" data-ref="hand" role="group" aria-label="Your hand"></div>
-    </div>
-  </div>
-  <div class="zmodal" data-ref="modal" hidden></div>
-  <div class="ztoast" data-ref="toast" role="status" aria-live="polite"></div>
-  <div class="zbanner" data-ref="banner" hidden></div>
-  <div class="zfx" data-ref="fx" aria-hidden="true"></div>
-</div>
 
 <section id="turn">
   <div class="eyebrow">On every turn</div>
@@ -605,8 +576,8 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
       <div class="field"><span class="fl" id="acesLbl">Aces you captured</span><div class="seg" id="aces" role="group" aria-labelledby="acesLbl"></div></div>
       <div class="field"><span class="fl" id="tenLbl">Who took the 10&#9830;</span><div class="seg" id="ten" role="group" aria-labelledby="tenLbl"></div></div>
       <div class="field"><span class="fl" id="twoLbl">Who took the 2&#9827;</span><div class="seg" id="two" role="group" aria-labelledby="twoLbl"></div></div>
-      <div class="field"><span class="fl">Your xeri</span><div class="step2"><button id="xyM" aria-label="Fewer">−</button><output id="xy">1</output><button id="xyP" aria-label="More">+</button></div></div>
-      <div class="field"><span class="fl">Opponent’s xeri</span><div class="step2"><button id="xoM" aria-label="Fewer">−</button><output id="xo">0</output><button id="xoP" aria-label="More">+</button></div></div>
+      <div class="field"><span class="fl">Your xeri</span><div class="step2"><button id="xyM" aria-label="Decrease your xeri">−</button><output id="xy">1</output><button id="xyP" aria-label="Increase your xeri">+</button></div></div>
+      <div class="field"><span class="fl">Opponent’s xeri</span><div class="step2"><button id="xoM" aria-label="Decrease opponent’s xeri">−</button><output id="xo">0</output><button id="xoP" aria-label="Increase opponent’s xeri">+</button></div></div>
     </div>
     <div class="totals">
       <div class="tot you"><div class="who">You · this round</div><div class="big" id="tY">0</div><div class="brk" id="bY"></div></div>
@@ -632,7 +603,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
       <tr><td>Peek at the bottom</td><td>Dealer may look at the bottom card, so they know one card of their final hand.</td></tr>
       <tr><td>Face-card redeal</td><td>A player dealt 5 or 6 face cards (first deal, or any deal) may demand a reshuffle by the same dealer.</td></tr>
       <tr><td>Three of a kind on the table</td><td>Exactly three equal face cards aren’t redealt; whoever plays the fourth takes all three.</td></tr>
-      <tr><td>Forced capture</td><td>If your card can capture, you must, and you can’t leave behind any card or set it could have taken. You still choose between overlapping options.</td></tr>
+      <tr><td>Forced capture</td><td>By default you may still lay or declare instead of capturing (though any capture you choose must take all non-overlapping matching units at once). Under Forced capture, if your card can capture, you must, and you still choose between overlapping options.</td></tr>
       <tr><td>Liberal declarations</td><td>Plain declarations act like single cards when forming groups, raising, or capturing (a declared 5 plus a loose Ace falls to one 6).</td></tr>
       <tr><td>Soy</td><td>Some call any group a “soy”; one source reserves it for a pair of equal cards that can’t be added to.</td></tr>
       <tr><td>Xeri timing</td><td>Some ban a xeri on the dealer’s very last card; others allow one even on the round’s first card.</td></tr>
@@ -646,6 +617,38 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
 </footer>
 </div>
 
+<div class="zapp" data-zapp hidden role="dialog" aria-modal="true" aria-label="Diloti game">
+  <div class="zstage" data-ref="stage">
+    <div class="zscr zhome" data-ref="home"></div>
+    <div class="zscr zgame" data-ref="game" hidden>
+      <header class="zhud">
+        <button class="zib" data-ref="bMenu" aria-label="Pause menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <div class="zcapw"><div class="zcap" data-ref="cap"></div><div class="zsub" data-ref="sub"></div></div>
+        <button class="zib" data-ref="bUndo" aria-label="Undo your last move"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg></button>
+        <button class="zib" data-ref="bHint" aria-label="Suggest a move"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></button>
+      </header>
+      <div class="zopp">
+        <div class="zav" data-ref="oppAv"></div>
+        <div class="zoinfo"><div class="zoname" data-ref="oppName"></div><div class="zostat" data-ref="oppStat"></div></div>
+        <div class="zohand" data-ref="oppHand"></div>
+        <div class="zbub" data-ref="bub" hidden></div>
+      </div>
+      <div class="zfelt" data-ref="felt">
+        <div class="zdeck" data-ref="deck" aria-hidden="true"><span class="zdstk"></span><span class="zdn" data-ref="deckN"></span></div>
+        <div class="zboard" data-ref="board" role="group" aria-label="Table"></div>
+        <div class="zin" data-ref="incoming"></div>
+      </div>
+      <div class="zstatus" data-ref="status" aria-live="polite"></div>
+      <div class="zmeinfo"><span class="zmename" data-ref="meName"></span><span class="zpilestat" data-ref="myPile"></span></div>
+      <div class="zhand" data-ref="hand" role="group" aria-label="Your hand"></div>
+    </div>
+  </div>
+  <div class="zmodal" data-ref="modal" hidden></div>
+  <div class="ztoast" data-ref="toast" role="status" aria-live="polite"></div>
+  <div class="zbanner" data-ref="banner" hidden></div>
+  <div class="zfx" data-ref="fx" aria-hidden="true"></div>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -655,10 +658,11 @@ const FACES=["J","Q","K"];
 const val=r=>r==="A"?1:(FACES.includes(r)?null:+r);
 const C=(r,s)=>({r,s});
 const parse=t=>{const s=t.slice(-1);return C(t.slice(0,-1),s);};
+const escG=s=>String(s??"").replace(/[&<>'"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]));
 function cardHTML(c,o){o=o||{};
-  if(o.back) return '<span class="card back '+(o.cls||"")+'" aria-hidden="true"><span></span></span>';
+  if(o.back) return '<span class="card back '+(o.cls?escG(o.cls):"")+'" aria-hidden="true"><span></span></span>';
   const red=c.s==="H"||c.s==="D", face=FACES.includes(c.r);
-  return '<span class="card'+(red?" red":"")+(face?" face":"")+" "+(o.cls||"")+'"'+(o.attr||"")+' role="img" aria-label="'+c.r+' of '+({S:"spades",H:"hearts",D:"diamonds",C:"clubs"}[c.s])+'"'+(o.style?' style="'+o.style+'"':"")+'><span class="cr">'+c.r+'</span><span class="cs2">'+SUIT[c.s]+'</span><span class="cc">'+(face?c.r:SUIT[c.s])+'</span></span>';
+  return '<span class="card'+(red?" red":"")+(face?" face":"")+(o.cls?" "+escG(o.cls):"")+'"'+(o.attr||"")+' role="img" aria-label="'+escG(c.r)+' of '+({S:"spades",H:"hearts",D:"diamonds",C:"clubs"}[c.s]||"")+'"'+(o.style?' style="'+escG(o.style)+'"':"")+'><span class="cr">'+escG(c.r)+'</span><span class="cs2">'+(SUIT[c.s]||"")+'</span><span class="cc">'+(face?escG(c.r):(SUIT[c.s]||""))+'</span></span>';
 }
 const $=id=>document.getElementById(id);
 
@@ -675,6 +679,7 @@ function snap(kind){
   if(!soundOn) return;
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==="suspended"&&typeof actx.resume==="function"){actx.resume().catch(()=>{});}
     const t=actx.currentTime, dur=kind==="sweep"?0.35:0.07;
     const buf=actx.createBuffer(1,Math.floor(actx.sampleRate*dur),actx.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,kind==="sweep"?1.5:4);}
@@ -712,7 +717,7 @@ function deal(animate){
   $("dealNote").textContent=redeals?("Three face cards of one rank landed on the table, so the table was redealt"+(redeals>1?" "+redeals+" times":"")+"."):"Non-dealer gets the first 6, dealer the next 6, then 4 go face up.";
   if(animate){for(let k=0;k<16;k++) setTimeout(()=>snap(),k*55);}
 }
-deal(true);
+deal(false);
 $("redeal").addEventListener("click",()=>deal(true));
 
 /* ---------- action tiles ---------- */
@@ -774,14 +779,14 @@ $("addRanks").addEventListener("click",e=>{const b=e.target.closest("button");if
   if(labTable.filter(c=>c.r===r).length>=4){$("labResult").innerHTML='All four '+r+'s are already on the table.';return;}
   labTable.push(C(r,s));clearPreset();labPick=0;snap();renderLab(true,labTable.length-1);});
 $("playRanks").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;labPlay=b.dataset.r;labPick=0;snap();renderLab();});
-$("labTable").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;labTable.splice(+c.dataset.i,1);clearPreset();labPick=0;snap();renderLab();});
+$("labTable").addEventListener("click",e=>{const c=e.target.closest("[data-i]");if(!c)return;labTable.splice(+c.dataset.i,1);clearPreset();labPick=0;snap();renderLab();});
 function clearPreset(){presetsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));}
 function renderLab(fresh,newIdx){
   $("playRanks").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===labPlay)));
   const res=captureOptions(labTable,labPlay);
   const opt=res.options[labPick];
   const takenIdx=new Set(opt?opt.groups.flat():[]);
-  $("labTable").innerHTML=labTable.length?labTable.map((c,i)=>cardHTML(c,{cls:(takenIdx.has(i)?"taken":(opt?"dim":""))+(fresh&&(newIdx===undefined||newIdx===i)?" new":""),attr:' data-i="'+i+'" tabindex="0"'})).join(""):'<span class="hint">Empty table. Add some cards below.</span>';
+  $("labTable").innerHTML=labTable.length?labTable.map((c,i)=>'<button type="button" class="lab-card-btn" data-i="'+i+'" aria-label="Remove '+escG(c.r)+' of '+({S:"spades",H:"hearts",D:"diamonds",C:"clubs"}[c.s]||"")+' from table">'+cardHTML(c,{cls:(takenIdx.has(i)?"taken":(opt?"dim":""))+(fresh&&(newIdx===undefined||newIdx===i)?" new":"")})+'</button>').join(""):'<span class="hint">Empty table. Add some cards below.</span>';
   const name=r=>r==="A"?"Ace":r;
   let h="";
   if(res.face){
@@ -797,7 +802,7 @@ function renderLab(fresh,newIdx){
         const left=labTable.filter((_,i)=>!o.groups.flat().includes(i));
         const xeri=left.length===0;
         return '<button class="opt" data-k="'+k+'" aria-pressed="'+(k===labPick)+'">'+o.groups.map(g=>'<span class="chip">'+g.map(i=>labTable[i].r).join(" + ")+'</span>').join("")+
-          '<span class="n">takes '+(o.count+1)+' cards incl. yours · '+(xeri?'':'leaves '+left.map(c=>c.r).join(", "))+'</span>'+(xeri?'<span class="xeri-badge">Xeri</span>':'')+'</button>';
+          '<span class="n">takes '+(o.count+1)+' cards incl. yours'+(xeri?'':' · leaves '+left.map(c=>c.r).join(", "))+'</span>'+(xeri?'<span class="xeri-badge">Xeri</span>':'')+'</button>';
       }).join("")+'</div>';
     if(opt&&labTable.every((_,i)=>takenIdx.has(i))) h+='<p class="hint" style="color:var(--muted);margin:.6em 0 0">Clearing the table scores a xeri, unless this is the first card played in the round.</p>';
   }
@@ -828,8 +833,9 @@ const WALKS={
  ]}
 };
 let walkKey="group", step=0;
-$("walkTabs").innerHTML=Object.keys(WALKS).map(k=>'<button class="tab" role="tab" data-k="'+k+'" aria-selected="'+(k===walkKey)+'">'+WALKS[k].name+'</button>').join("");
-$("walkTabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;walkKey=b.dataset.k;step=0;$("walkTabs").querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.k===walkKey)));snap();renderWalk();});
+$("walkTabs").innerHTML=Object.keys(WALKS).map((k,i)=>'<button class="tab" role="tab" data-k="'+k+'" aria-selected="'+(k===walkKey)+'" tabindex="'+(k===walkKey?0:-1)+'">'+WALKS[k].name+'</button>').join("");
+$("walkTabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;walkKey=b.dataset.k;step=0;$("walkTabs").querySelectorAll(".tab").forEach(t=>{const on=t.dataset.k===walkKey;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;});snap();renderWalk();});
+$("walkTabs").addEventListener("keydown",e=>{const tabs=[...$("walkTabs").querySelectorAll(".tab")];const idx=tabs.indexOf(document.activeElement);if(idx<0)return;let next=null;if(e.key==="ArrowRight"||e.key==="ArrowDown")next=(idx+1)%tabs.length;else if(e.key==="ArrowLeft"||e.key==="ArrowUp")next=(idx-1+tabs.length)%tabs.length;if(next!==null){e.preventDefault();tabs[next].focus();tabs[next].click();}});
 function renderWalk(){
   const W=WALKS[walkKey], s=W.steps[step], hl=s.hl||"";
   const ch=(c)=>cardHTML(c,{cls:(c.r+c.s)===hl?"new":""});
@@ -881,7 +887,10 @@ function roundScore(st){
 window.__roundScore=roundScore;
   const brk=x=>["cards "+x.cards,"aces "+x.aces,"10\u2666 "+x.ten,"2\u2663 "+x.two,"xeri "+x.xeri].join(" · ");
 let game={y:0,o:0,n:0};
-try{const g=JSON.parse(localStorage.getItem("diloti-game")||"null");if(g&&typeof g.y==="number")game=g;}catch(e){}
+function isValidDilotiGame(g){
+  return !!(g&&typeof g==="object"&&!Array.isArray(g)&&Number.isFinite(g.y)&&Number.isFinite(g.o)&&Number.isInteger(g.n)&&g.y>=0&&g.y<=500&&g.o>=0&&g.o<=500&&g.n>=0&&g.n<=100);
+}
+try{const raw=localStorage.getItem("diloti-game");if(raw){const g=JSON.parse(raw);if(isValidDilotiGame(g))game={y:g.y,o:g.o,n:g.n};else localStorage.removeItem("diloti-game");}}catch(e){}
 function calc(){
   $("cyOut").textContent="You "+S.cards; $("coOut").textContent="Opponent "+(52-S.cards)+(S.cards===26?" · split":"");
   $("xy").textContent=S.xy;$("xo").textContent=S.xo;
@@ -889,10 +898,11 @@ function calc(){
   drawGame();
 }
 function drawGame(){
-  const pct=v=>Math.min(100,v/61*100)+"%";
-  $("gY").style.width=pct(game.y);$("gO").style.width=pct(game.o);$("gYn").textContent=game.y;$("gOn").textContent=game.o;
-  let msg="Game to 61. Rounds added: "+game.n;
-  if(game.y>=61||game.o>=61){msg=game.y===game.o?"Tied at "+game.y+". Play another round.":'<span class="winner">'+(game.y>game.o?"You win":"Opponent wins")+" "+Math.max(game.y,game.o)+"–"+Math.min(game.y,game.o)+".</span>";}
+  if(!isValidDilotiGame(game))game={y:0,o:0,n:0};
+  const pct=v=>Math.max(0,Math.min(100,v/61*100))+"%";
+  $("gY").style.width=pct(game.y);$("gO").style.width=pct(game.o);$("gYn").textContent=String(game.y);$("gOn").textContent=String(game.o);
+  let msg="Game to 61. Rounds added: "+escG(game.n);
+  if(game.y>=61||game.o>=61){msg=game.y===game.o?"Tied at "+escG(game.y)+". Play another round.":'<span class="winner">'+(game.y>game.o?"You win":"Opponent wins")+" "+escG(Math.max(game.y,game.o))+"–"+escG(Math.min(game.y,game.o))+".</span>";}
   $("raceMsg").innerHTML=msg;
   try{localStorage.setItem("diloti-game",JSON.stringify(game));}catch(e){}
 }
@@ -901,7 +911,7 @@ $("resetGame").addEventListener("click",()=>{game={y:0,o:0,n:0};snap();drawGame(
 calc();
 })();
 </script>
-<script>
+<script id="diloti-engine">
 /* Diloti rules engine + AI. Pure functions over a plain-object state; no DOM.
    Rules follow pagat.com/fishing/diloti.html (two-player game, standard rules). */
 (function (root) {
@@ -993,18 +1003,64 @@ calc();
     st.table.forEach((it) => { if (it.kind === "decl" && it.value === V && !(ex && ex.has(it.id))) units.push([it.id]); });
     return units;
   }
-  /** Every non-empty combination of pairwise-disjoint units. Returns arrays of units. */
-  function disjointCombos(units, cap) {
-    cap = cap || 3000;
-    const out = [];
-    (function rec(i, used, acc) {
-      for (let j = i; j < units.length && out.length < cap; j++) {
-        const u = units[j];
-        if (u.some((id) => used.has(id))) continue;
-        const nu = new Set(used); u.forEach((id) => nu.add(id));
-        acc.push(u); out.push(acc.slice()); rec(j + 1, nu, acc); acc.pop();
+  /** Every non-empty combination of pairwise-disjoint units, deduplicated by union card-ID bitmask. */
+  function disjointCombos(units, opts) {
+    let maximal = false, cap;
+    if (typeof opts === "number") cap = opts;
+    else if (opts && typeof opts === "object") {
+      maximal = !!opts.maximal;
+      cap = opts.cap !== undefined ? opts.cap : (maximal ? Infinity : 3000);
+    } else cap = 3000;
+    if (!units.length || cap <= 0) return [];
+    if (units.length === 1) return [[units[0]]];
+    const idToBit = new Map();
+    let nextIdx = 0;
+    for (const u of units) {
+      for (const id of u) {
+        if (!idToBit.has(id)) idToBit.set(id, nextIdx++);
       }
-    })(0, new Set(), []);
+    }
+    const useBig = nextIdx > 30;
+    const ZERO = useBig ? 0n : 0;
+    const masked = units.map((u) => {
+      let mask = ZERO;
+      for (const id of u) mask = useBig ? (mask | (1n << BigInt(idToBit.get(id)))) : (mask | (1 << idToBit.get(id)));
+      return { ids: u, mask };
+    });
+    const out = [];
+    const seenOut = new Set();
+    const bestStart = new Map();
+    (function rec(start, used, acc) {
+      let extended = false;
+      for (let j = start; j < masked.length && out.length < cap; j++) {
+        const u = masked[j];
+        if ((u.mask & used) !== ZERO) continue;
+        extended = true;
+        const nm = used | u.mask;
+        acc.push(u.ids);
+        if (!maximal && !seenOut.has(nm)) {
+          seenOut.add(nm);
+          out.push(acc.slice());
+          if (out.length >= cap) { acc.pop(); return; }
+        }
+        const prev = bestStart.get(nm);
+        if (prev === undefined || prev > j + 1) {
+          bestStart.set(nm, j + 1);
+          rec(j + 1, nm, acc);
+        }
+        acc.pop();
+      }
+      if (maximal && !extended && acc.length && out.length < cap) {
+        let canExtend = false;
+        for (let k = 0; k < masked.length; k++) {
+          if ((masked[k].mask & used) === ZERO) { canExtend = true; break; }
+        }
+        if (!canExtend && !seenOut.has(used)) {
+          seenOut.add(used);
+          out.push(acc.slice());
+        }
+      }
+    })(0, ZERO, []);
     return out;
   }
 
@@ -1012,13 +1068,36 @@ calc();
    * Generate all legal moves for player p.
    * Move: {p, hi, card, type: capture|lay|plain|raise|group, ids, units?, value?, raiseId?, seedIds?, key}
    */
-  function generateMoves(st, p) {
+  function generateMoves(st, p, opts) {
     if (st.roundOver) return [];
+    const capturesOnly = !!(opts && opts.capturesOnly);
+    const defaultGroupCap = st.table.length >= 10 ? 16 : 3000;
+    const groupOpts = (opts && opts.groupCap !== undefined) ? { cap: opts.groupCap } : { cap: defaultGroupCap };
     const hand = st.hands[p];
     const moves = [];
     const seen = new Set();
     const owned = st.table.filter((it) => it.kind === "decl" && it.owner === p);
     const ownsAny = owned.length > 0;
+    const loose = looseNums(st, null);
+    const sumsCache = new Map();
+    const looseSums = (target) => {
+      if (!sumsCache.has(target)) sumsCache.set(target, subsetsSum(loose, target));
+      return sumsCache.get(target);
+    };
+    const unitsCache = new Map();
+    const cachedUnits = (V, exIds) => {
+      if (!exIds || !exIds.length) {
+        if (!unitsCache.has(V)) unitsCache.set(V, unitsFor(st, V, null));
+        return unitsCache.get(V);
+      }
+      const ex = new Set(exIds);
+      return cachedUnits(V, null).filter((u) => !u.some((id) => ex.has(id)));
+    };
+    const capCache = new Map();
+    const captureCombos = (V) => {
+      if (!capCache.has(V)) capCache.set(V, disjointCombos(cachedUnits(V), { maximal: true }));
+      return capCache.get(V);
+    };
 
     hand.forEach((c, hi) => {
       const restHas = (V) => hand.some((h, k) => k !== hi && value(h.r) === V);
@@ -1040,18 +1119,19 @@ calc();
       if (isFace(c.r)) {
         const matches = st.table.filter((it) => it.kind === "card" && it.card.r === c.r);
         if (matches.length) matches.forEach((mt) => add({ type: "capture", ids: [mt.id], units: [[mt.id]] }));
-        else if (!ownsAny) add({ type: "lay", ids: [] });
+        else if (!capturesOnly && !ownsAny) add({ type: "lay", ids: [] });
         return;
       }
       const v = value(c.r);
 
-      disjointCombos(unitsFor(st, v, null)).forEach((us) => add({ type: "capture", ids: us.flat(), units: us }));
+      captureCombos(v).forEach((us) => add({ type: "capture", ids: us.flat(), units: us }));
+      if (capturesOnly) return;
 
       if (!ownsAny) {
         add({ type: "lay", ids: [] });
         for (let V = v + 1; V <= 10; V++) {
           if (!restHas(V)) continue;
-          subsetsSum(looseNums(st), V - v).forEach((S) => add({ type: "plain", ids: S, value: V }));
+          looseSums(V - v).forEach((S) => add({ type: "plain", ids: S, value: V }));
         }
         st.table.forEach((d) => {
           if (d.kind === "decl" && d.type === "plain" && d.owner !== p && d.value + v <= 10 && restHas(d.value + v))
@@ -1064,12 +1144,12 @@ calc();
         if (ownsAny && owned.some((d) => d.value !== V)) continue;
         const seeds = [];
         if (v === V) seeds.push({ ids: [] });
-        if (V > v) subsetsSum(looseNums(st), V - v).forEach((S) => seeds.push({ ids: S }));
+        if (V > v) looseSums(V - v).forEach((S) => seeds.push({ ids: S }));
         st.table.forEach((d) => {
           if (d.kind === "decl" && d.type === "plain" && d.owner !== p && d.value + v === V) seeds.push({ ids: [d.id], raiseId: d.id });
         });
         seeds.forEach((sd) => {
-          disjointCombos(unitsFor(st, V, new Set(sd.ids))).forEach((us) => {
+          disjointCombos(cachedUnits(V, sd.ids), groupOpts).forEach((us) => {
             const all = sd.ids.concat(us.flat());
             if (ownsAny && !owned.every((d) => all.includes(d.id))) return;
             add({ type: "group", ids: all, units: us, seedIds: sd.ids, raiseId: sd.raiseId, value: V });
@@ -1186,7 +1266,7 @@ calc();
   }
 
   /* ---------------- AI ---------------- */
-  const HARD = { oppModel: "medium", follow: 0.9, samples: 24, cand: 14 };
+  const HARD = { oppModel: "medium", follow: 0.9, samples: 24, cand: 14, budgetMs: 150 };
   const W_CARD = 0.15;
   const cardWeight = (c) => W_CARD + (c.r === "A" ? 1 : 0) + (c.id === "10D" ? 2 : 0) + (c.id === "2C" ? 1 : 0);
   const sumW = (cs) => cs.reduce((s, c) => s + cardWeight(c), 0);
@@ -1267,7 +1347,7 @@ calc();
     if (m.type === "plain" || m.type === "raise" || m.type === "group") {
       const k = pool.filter((c) => value(c.r) === m.value).length;
       const pv = pAny(pool.length, k, st.hands[opp].length);
-      s = (1 - pv) * s - pv * (sumW(st2.table.filter((it) => it.kind === "decl" && it.owner === p).flatMap(itemCards)) - cardWeight(m.card));
+      s = (1 - pv) * s - pv * sumW(st2.table.filter((it) => it.kind === "decl" && it.owner === p).flatMap(itemCards));
     }
     if (st2.turn === opp || st2.roundOver) s -= 10 * sweepRisk(st2, pool, opp);
     return { s, st2 };
@@ -1285,9 +1365,12 @@ calc();
    *  medium – greedy plus xeri-risk and declaration-risk estimates from unseen cards
    *  hard   – card counting with Monte Carlo look-ahead over the opponent's possible replies
    */
-  function chooseMove(st, p, level, r) {
+  function chooseMove(st, p, level, r, opts) {
     r = r || Math.random;
-    const moves = generateMoves(st, p);
+    const nowMs = () => (typeof performance !== "undefined" && typeof performance.now === "function" ? performance.now() : Date.now());
+    const t0 = nowMs();
+    const budgetMs = (opts && opts.budgetMs !== undefined) ? opts.budgetMs : HARD.budgetMs;
+    const moves = generateMoves(st, p, (level !== "easy" && st.table.length >= 10) ? { groupCap: 8 } : undefined);
     if (!moves.length) throw new Error("No legal moves for player " + p);
     if (moves.length === 1) return moves[0];
     const pick = (scored) => { scored.sort((a, b) => b.s - a.s); return scored[0].m; };
@@ -1296,58 +1379,90 @@ calc();
       return pick(moves.map((m) => ({ m, s: gainOf(st, m, 0.4) + r() * 2.5 })));
     }
     const pool = unseenFor(st, p);
-    const med = moves.map((m) => Object.assign({ m }, scoreMedium(st, m, pool)));
+    const pre = moves.map((m) => ({ m, g: gainOf(st, m, 0.8) }));
+    if (pre.length > 48) pre.sort((a, b) => b.g - a.g);
+    const evalEntries = pre.slice(0, 48);
+    const med = [];
+    for (let i = 0; i < evalEntries.length; i++) {
+      if (i >= 2 && nowMs() - t0 >= budgetMs) break;
+      med.push(Object.assign({ m: evalEntries[i].m }, scoreMedium(st, evalEntries[i].m, pool)));
+    }
     if (level === "medium") return pick(med.map((x) => ({ m: x.m, s: x.s + r() * 0.05 })));
 
-    // hard
+    // hard (round-robin Monte Carlo rollouts bounded by HARD.budgetMs)
     med.sort((a, b) => b.s - a.s);
     const cand = med.slice(0, HARD.cand);
     const opp = 1 - p;
     const SAMPLES = HARD.samples;
-    const scored = cand.map(({ m, st2 }) => {
-      let s = gainOf(st, m, 0);
+
+    const meta = cand.map(({ m, st2, s: medScore }) => {
+      const base = gainOf(st, m, 0);
       if (st2.roundOver) {
         const lo = sumW(st2.leftover);
-        return { m, s: s + (st2.leftoverTo === p ? lo : -lo) };
+        return { m, st2, medScore, done: true, fixed: base + (st2.leftoverTo === p ? lo : -lo) };
       }
+      const dealtOnMyMove = !!(st2.history.length && st2.history[st2.history.length - 1].newDeal);
       const declId = (m.type === "plain" || m.type === "group") ? st2.nextId - 1 : (m.type === "raise" ? m.raiseId : null);
       const declPile = declId != null ? st2.table.find((it) => it.id === declId) : null;
       const h = st2.turn === opp ? st2.hands[opp].length : 0;
-      if (!h) return { m, s: s + (declPile ? 0.9 * (sumW(itemCards(declPile)) + W_CARD) : 0) };
-      // Unknown to us: the opponent's hand. Sample it from cards we haven't seen.
+      if (!h) return { m, st2, medScore, done: true, fixed: base + (declPile ? 0.9 * (sumW(itemCards(declPile)) + W_CARD) : 0) };
       const myPool = pool.filter((c) => c.id !== m.card.id);
-      let total = 0;
-      for (let k = 0; k < SAMPLES; k++) {
+      return { m, st2, medScore, done: false, base, dealtOnMyMove, declId, declPile, h, myPool };
+    });
+
+    const totals = new Array(cand.length).fill(0);
+    const counts = new Array(cand.length).fill(0);
+
+    for (let k = 0; k < SAMPLES; k++) {
+      if (k > 0 && nowMs() - t0 >= budgetMs) break;
+      for (let ci = 0; ci < meta.length; ci++) {
+        const cinfo = meta[ci];
+        if (cinfo.done) continue;
+        if (k > 0 && nowMs() - t0 >= budgetMs) break;
+        const { m, st2, dealtOnMyMove, declId, declPile, h, myPool } = cinfo;
         const sim = clone(st2);
-        sim.hands[opp] = sampleHand(myPool, h, r);
-        // Opponent reply: greedy on immediate value, aware of what it hands back to us.
-        const oms = generateMoves(sim, opp);
+        if (dealtOnMyMove) {
+          const sampled = shuffle(myPool.slice(), r);
+          sim.hands[opp] = sampled.splice(0, h);
+          sim.hands[p] = sampled.splice(0, st2.hands[p].length);
+          sim.deck = sampled;
+        } else {
+          sim.hands[opp] = sampleHand(myPool, h, r);
+          const oppIds = new Set(sim.hands[opp].map((c) => c.id));
+          const pIds = new Set(sim.hands[p].map((c) => c.id));
+          sim.deck = myPool.filter((c) => !oppIds.has(c.id) && !pIds.has(c.id));
+        }
+        // Opponent reply: greedy on immediate value, bounded on combinatorial group tables.
+        const oms = generateMoves(sim, opp, { groupCap: 8 });
         let best = -Infinity, bestM = null;
         if (HARD.oppModel === "medium" && oms.length > 1) {
           const oppPool = unseenFor(sim, opp);
-          for (const om of oms) {
+          const evalOms = oms.length > 24
+            ? oms.map((om) => ({ om, g: gainOf(sim, om, 0.6) })).sort((a, b) => b.g - a.g).slice(0, 24).map((x) => x.om)
+            : oms;
+          for (const om of evalOms) {
             const g = scoreMedium(sim, om, oppPool).s;
             if (g > best) { best = g; bestM = om; }
           }
-          best = gainOf(sim, bestM, 0.6);
+          best = bestM ? gainOf(sim, bestM, 0.6) : 0;
         } else {
           for (const om of oms) {
             const g = gainOf(sim, om, 0.6);
             if (g > best) { best = g; bestM = om; }
           }
+          if (!bestM) best = 0;
         }
         let v = -best;
         const tookDecl = declPile && bestM && bestM.ids.includes(declId);
         if (declPile && !tookDecl) v += 0.9 * (sumW(itemCards(declPile)) + W_CARD);
-        // Our follow-up: we know our own remaining hand.
+        // Our follow-up: only captures, and only when we did not just deal unknown hands.
         if (bestM) {
           applyMove(sim, bestM);
           if (sim.roundOver) {
             const lo = sumW(sim.leftover); v += sim.leftoverTo === p ? lo : -lo;
-          } else if (sim.turn === p && !(bestM && bestM.p === opp && sim.history[sim.history.length - 1].newDeal)) {
+          } else if (!dealtOnMyMove && sim.turn === p && !(bestM.p === opp && sim.history[sim.history.length - 1].newDeal)) {
             let mine = 0;
-            for (const mm of generateMoves(sim, p)) {
-              if (mm.type !== "capture") continue;
+            for (const mm of generateMoves(sim, p, { capturesOnly: true })) {
               const g = gainOf(sim, mm, 0);
               // a follow-up that would duplicate our pending declaration's credit is not counted twice
               if (declPile && mm.ids.includes(declId)) continue;
@@ -1356,19 +1471,126 @@ calc();
             v += HARD.follow * mine;
           }
         }
-        total += v;
+        totals[ci] += v;
+        counts[ci]++;
+        if (k === 0 && ci >= 1 && nowMs() - t0 >= budgetMs) break;
       }
-      s += total / SAMPLES;
-      return { m, s: s + r() * 0.01 };
+      if (k === 0 && nowMs() - t0 >= budgetMs) break;
+    }
+
+    const scored = meta.map((cinfo, ci) => {
+      if (cinfo.done) return { m: cinfo.m, s: cinfo.fixed + r() * 0.01 };
+      const s = counts[ci] > 0 ? (cinfo.base + totals[ci] / counts[ci]) : cinfo.medScore;
+      return { m: cinfo.m, s: s + r() * 0.01 };
     });
     return pick(scored);
   }
 
+  /** Fast O(|ids|) legality verification for a Worker-returned or paused move without re-enumerating combos. */
+  function verifyMoveOnState(st, m) {
+    if (!st || st.roundOver || !m || m.p !== st.turn || !m.card) return false;
+    const hand = st.hands[m.p];
+    const hi = hand.findIndex((c) => c.id === m.card.id);
+    if (hi < 0) return false;
+    const owned = st.table.filter((it) => it.kind === "decl" && it.owner === m.p);
+    const restHas = (V) => hand.some((h, k) => k !== hi && value(h.r) === V);
+    const ids = Array.isArray(m.ids) ? m.ids : [];
+    const byId = new Map(st.table.map((it) => [it.id, it]));
+    const seenIds = new Set();
+    for (const id of ids) {
+      if (seenIds.has(id) || !byId.has(id)) return false;
+      seenIds.add(id);
+    }
+    const newDecl = m.type === "plain" || m.type === "raise" || m.type === "group";
+    for (const d of owned) {
+      if (!seenIds.has(d.id) && !restHas(d.value)) return false;
+    }
+    if (newDecl && (!Number.isInteger(m.value) || m.value < 1 || m.value > 10 || !restHas(m.value))) return false;
+    if (m.type === "lay") {
+      if (ids.length || owned.length) return false;
+      if (isFace(m.card.r) && st.table.some((it) => it.kind === "card" && it.card.r === m.card.r)) return false;
+      return true;
+    }
+    if (m.type === "capture") {
+      if (!ids.length) return false;
+      if (isFace(m.card.r)) return ids.length === 1 && byId.get(ids[0]).kind === "card" && byId.get(ids[0]).card.r === m.card.r;
+      const v = value(m.card.r);
+      const units = Array.isArray(m.units) ? m.units : null;
+      if (!units || units.flat().length !== ids.length) return false;
+      const seenU = new Set();
+      return units.every((u) => {
+        if (!Array.isArray(u) || !u.length) return false;
+        let sum = 0;
+        for (const id of u) {
+          if (seenU.has(id) || !seenIds.has(id)) return false;
+          seenU.add(id);
+          const it = byId.get(id);
+          if (it.kind === "decl") { if (u.length !== 1 || it.value !== v) return false; sum += v; }
+          else if (isFace(it.card.r)) return false;
+          else sum += value(it.card.r);
+        }
+        return sum === v;
+      }) && seenU.size === ids.length;
+    }
+    if (isFace(m.card.r)) return false;
+    const v = value(m.card.r);
+    if (m.type === "plain") {
+      if (owned.length || !ids.length) return false;
+      let sum = v;
+      for (const id of ids) {
+        const it = byId.get(id);
+        if (it.kind !== "card" || isFace(it.card.r)) return false;
+        sum += value(it.card.r);
+      }
+      return sum === m.value;
+    }
+    if (m.type === "raise") {
+      if (owned.length || ids.length !== 1 || m.raiseId !== ids[0]) return false;
+      const d = byId.get(m.raiseId);
+      return !!(d && d.kind === "decl" && d.type === "plain" && d.owner !== m.p && d.value + v === m.value);
+    }
+    if (m.type === "group") {
+      if (!owned.every((d) => seenIds.has(d.id))) return false;
+      const seedIds = Array.isArray(m.seedIds) ? m.seedIds : [];
+      const units = Array.isArray(m.units) ? m.units : null;
+      if (!units || !units.length) return false;
+      let seedSum = v;
+      if (m.raiseId != null) {
+        if (seedIds.length !== 1 || seedIds[0] !== m.raiseId) return false;
+        const d = byId.get(m.raiseId);
+        if (!d || d.kind !== "decl" || d.type !== "plain" || d.owner === m.p) return false;
+        seedSum += d.value;
+      } else {
+        for (const id of seedIds) {
+          const it = byId.get(id);
+          if (!it || it.kind !== "card" || isFace(it.card.r)) return false;
+          seedSum += value(it.card.r);
+        }
+      }
+      if (seedSum !== m.value) return false;
+      const used = new Set(seedIds);
+      return units.every((u) => {
+        if (!Array.isArray(u) || !u.length) return false;
+        let sum = 0;
+        for (const id of u) {
+          if (used.has(id) || !seenIds.has(id)) return false;
+          used.add(id);
+          const it = byId.get(id);
+          if (it.kind === "decl") { if (u.length !== 1 || it.value !== m.value) return false; sum += m.value; }
+          else if (isFace(it.card.r)) return false;
+          else sum += value(it.card.r);
+        }
+        return sum === m.value;
+      }) && used.size === ids.length;
+    }
+    return false;
+  }
+
   const api = { RANKS, SUITS, FACES, value, isFace, rng, shuffle, makeDeck, emptyState, clone, newRound, dealHands,
-    HARD, itemCards, generateMoves, applyMove, scoreRound, describeMove, chooseMove, canSweep, unseenFor, gainOf };
+    HARD, itemCards, disjointCombos, generateMoves, verifyMoveOnState, applyMove, scoreRound, describeMove, chooseMove, canSweep, unseenFor, gainOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Diloti = api;
-})(typeof window !== "undefined" ? window : this);
+})(typeof window !== "undefined" ? window : (typeof self !== "undefined" ? self : this));
 
 </script>
 <script>
@@ -1395,7 +1617,7 @@ calc();
   const short = (c) => c.r + SUIT[c.s];
   const longName = (c) => (RANKNAME[c.r] || c.r) + " of " + SUITNAME[c.s];
   const isRed = (c) => c.s === "H" || c.s === "D";
-  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  const esc = (s) => String(s ?? "").replace(/[&<>'"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[ch]);
   const reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const T = (ms) => (reduced ? Math.min(ms, 160) : ms);
   const canAnim = () => !reduced && typeof Element !== "undefined" && typeof Element.prototype.animate === "function";
@@ -1414,7 +1636,7 @@ calc();
 
   function cardHTML(c, cls) {
     const face = D.isFace(c.r);
-    return '<span class="card' + (isRed(c) ? " red" : "") + (face ? " face" : "") + (cls ? " " + cls : "") + '" data-cid="' + c.id + '" role="img" aria-label="' + longName(c) + '"><span class="cr">' + c.r + '</span><span class="cs2">' + SUIT[c.s] + '</span><span class="cc">' + (face ? c.r : SUIT[c.s]) + "</span></span>";
+    return '<span class="card' + (isRed(c) ? " red" : "") + (face ? " face" : "") + (cls ? " " + esc(cls) : "") + '" data-cid="' + esc(c.id) + '" role="img" aria-label="' + esc(longName(c)) + '"><span class="cr">' + esc(c.r) + '</span><span class="cs2">' + (SUIT[c.s] || "") + '</span><span class="cc">' + (face ? esc(c.r) : (SUIT[c.s] || "")) + "</span></span>";
   }
   const backHTML = () => '<span class="card back" aria-hidden="true"><span></span></span>';
 
@@ -1422,14 +1644,16 @@ calc();
   let G = null;            // the saved game
   let isOpen = false;
   let screen = "home";
-  let token = 0;           // bumps to cancel pending timers
+  let token = 0;           // bumps to cancel pending UI timers (toast/banner/summary)
+  let aiToken = 0;         // bumps separately to pause/cancel pending AI turns
   let level = LV[store("diloti-level")] ? store("diloti-level") : "medium";
   let reveal = false;
-  const ui = { sel: null, picks: [], hint: null, preview: null, thinking: false, busy: false, modal: null, sig: {}, legal: [], layoutKey: "" };
+  const ui = { sel: null, picks: [], hint: null, preview: null, pausedMove: null, thinking: false, busy: false, modal: null, sig: {}, legal: [], layoutKey: "" };
   const later = (fn, ms) => { const my = token; setTimeout(() => { if (my === token) fn(); }, ms); };
+  const aiLater = (fn, ms) => { const my = aiToken; setTimeout(() => { if (my === aiToken) fn(); }, ms); };
 
   function resetSel() { ui.sel = null; ui.picks = []; ui.hint = null; }
-  function resetUI() { resetSel(); ui.preview = null; ui.thinking = false; ui.busy = false; ui.sig = {}; }
+  function resetUI() { resetSel(); ui.preview = null; ui.pausedMove = null; ui.thinking = false; ui.busy = false; ui.sig = {}; }
   const isMyTurn = () => !!(G && !G.over && G.st && !G.st.roundOver && G.st.turn === 0 && !ui.busy);
   const legalNow = () => (isMyTurn() ? D.generateMoves(G.st, 0) : []);
   function filtered(legal) {
@@ -1437,9 +1661,73 @@ calc();
   }
   function addLog(who, text) { G.log.unshift({ who, text, r: G.round }); if (G.log.length > 150) G.log.length = 150; }
   function save() { if (G) store("diloti-save", G); renderLauncher(); }
+  function isValidCard(c) {
+    return !!(c && typeof c === "object" && !Array.isArray(c) && D.RANKS.includes(c.r) && D.SUITS.includes(c.s) && c.id === c.r + c.s);
+  }
+  function isValidTableItem(it) {
+    if (!it || typeof it !== "object" || !Number.isInteger(it.id) || it.id < 1) return false;
+    if (it.kind === "card") return isValidCard(it.card);
+    if (it.kind === "decl") {
+      return (it.type === "plain" || it.type === "group") &&
+        Number.isInteger(it.value) && it.value >= 1 && it.value <= 10 &&
+        (it.owner === 0 || it.owner === 1) &&
+        Array.isArray(it.comps) && it.comps.length > 0 &&
+        it.comps.every((cp) => Array.isArray(cp) && cp.length > 0 && cp.every(isValidCard));
+    }
+    return false;
+  }
+  function isValidState(st) {
+    if (!st || typeof st !== "object" || Array.isArray(st)) return false;
+    if ((st.dealer !== 0 && st.dealer !== 1) || (st.turn !== 0 && st.turn !== 1)) return false;
+    if (!Array.isArray(st.hands) || st.hands.length !== 2 || !st.hands.every((h) => Array.isArray(h) && h.every(isValidCard))) return false;
+    if (!Array.isArray(st.deck) || !st.deck.every(isValidCard)) return false;
+    if (!Array.isArray(st.captures) || st.captures.length !== 2 || !st.captures.every((p) => Array.isArray(p) && p.every(isValidCard))) return false;
+    if (!Array.isArray(st.table) || !st.table.every(isValidTableItem)) return false;
+    if (!Array.isArray(st.xeri) || st.xeri.length !== 2 || !st.xeri.every((n) => Number.isInteger(n) && n >= 0 && n <= 30)) return false;
+    if (typeof st.roundOver !== "boolean" || typeof st.firstPlay !== "boolean") return false;
+    if (!Number.isInteger(st.dealNo) || st.dealNo < 0 || st.dealNo > 4) return false;
+    if (!Number.isInteger(st.nextId) || st.nextId < 1) return false;
+    if (st.lastCapturer !== null && st.lastCapturer !== 0 && st.lastCapturer !== 1) return false;
+    if (!Array.isArray(st.leftover) || !st.leftover.every(isValidCard)) return false;
+    if (!Array.isArray(st.history) || !st.history.every((h) => h && typeof h === "object")) return false;
+    if (st.redeals !== undefined && (!Number.isInteger(st.redeals) || st.redeals < 0)) return false;
+    return true;
+  }
+  function isValidSave(s) {
+    if (!s || typeof s !== "object" || Array.isArray(s) || s.v !== 1) return false;
+    if (!Object.prototype.hasOwnProperty.call(LV, s.level)) return false;
+    if (!Array.isArray(s.scores) || s.scores.length !== 2 || !s.scores.every((n) => Number.isInteger(n) && n >= 0 && n <= 500)) return false;
+    if (!Number.isInteger(s.round) || s.round < 1 || s.round > 200) return false;
+    if (s.dealer !== 0 && s.dealer !== 1) return false;
+    if (typeof s.over !== "boolean") return false;
+    if (!Array.isArray(s.history) || !s.history.every((h) => h && typeof h === "object" && Number.isInteger(h.round) && Array.isArray(h.pts) && h.pts.length === 2)) return false;
+    if (!Array.isArray(s.log) || !s.log.every((e) => e && typeof e === "object" && (e.who === -1 || e.who === 0 || e.who === 1) && typeof e.text === "string")) return false;
+    if (!isValidState(s.st)) return false;
+    if (s.last !== null && s.last !== undefined && (typeof s.last !== "object" || !Array.isArray(s.last.rows) || s.last.rows.length !== 2 || !Array.isArray(s.last.pts) || s.last.pts.length !== 2)) return false;
+    if (s.pendingSummary && (!s.last || !Array.isArray(s.last.rows) || s.last.rows.length !== 2 || !Array.isArray(s.last.pts) || s.last.pts.length !== 2)) return false;
+    if (s.undo !== null && s.undo !== undefined) {
+      if (typeof s.undo !== "string") return false;
+      try { if (!isValidState(JSON.parse(s.undo))) return false; } catch (e) { return false; }
+    }
+    return true;
+  }
+  function sanitizeRecord(rec) {
+    const out = {};
+    if (!rec || typeof rec !== "object" || Array.isArray(rec)) return out;
+    Object.keys(LV).forEach((k) => {
+      const r = rec[k];
+      if (r && typeof r === "object" && Number.isInteger(r.w) && r.w >= 0 && Number.isInteger(r.l) && r.l >= 0) out[k] = { w: r.w, l: r.l };
+    });
+    return out;
+  }
   function load() {
     const s = store("diloti-save");
-    return s && s.v === 1 && s.st && Array.isArray(s.scores) && Array.isArray(s.st.hands) ? s : null;
+    if (!s) return null;
+    if (!isValidSave(s)) {
+      try { localStorage.removeItem("diloti-save"); } catch (e) { /* storage optional */ }
+      return null;
+    }
+    return s;
   }
 
   /* ---------------- describing moves ---------------- */
@@ -1513,7 +1801,7 @@ calc();
     const k = G.scores.join(",");
     if (ui.sig.hud !== k) {
       const bumped = ui.sig.hud !== undefined;
-      R.cap.innerHTML = '<span class="s y"><small>You</small><b>' + G.scores[0] + '</b></span><span class="t">to ' + TARGET + '</span><span class="s c"><b>' + G.scores[1] + "</b><small>CPU</small></span>";
+      R.cap.innerHTML = '<span class="s y"><small>You</small><b>' + esc(G.scores[0]) + '</b></span><span class="t">to ' + esc(TARGET) + '</span><span class="s c"><b>' + esc(G.scores[1]) + "</b><small>CPU</small></span>";
       if (bumped) { R.cap.classList.remove("zbump"); void R.cap.offsetWidth; R.cap.classList.add("zbump"); }
       ui.sig.hud = k;
     }
@@ -1523,12 +1811,13 @@ calc();
   }
 
   function pileStat(n, x, label) {
-    return '<span class="zpico" aria-hidden="true"></span><span>' + n + " " + label + "</span>" + (x ? '<span class="zxc" aria-label="' + x + ' xeri">Ξ ' + x + "</span>" : "");
+    return '<span class="zpico" aria-hidden="true"></span><span>' + esc(n) + " " + esc(label) + "</span>" + (x ? '<span class="zxc" aria-label="' + esc(x) + ' xeri">Ξ ' + esc(x) + "</span>" : "");
   }
   function renderOpp(st) {
-    R.oppAv.innerHTML = '<span class="zpips" aria-hidden="true">' + [1, 2, 3].map((i) => '<i class="' + (i <= LV[G.level].pips ? "on" : "") + '"></i>').join("") + "</span>";
+    const lvInfo = LV[G.level] || LV.medium;
+    R.oppAv.innerHTML = '<span class="zpips" aria-hidden="true">' + [1, 2, 3].map((i) => '<i class="' + (i <= lvInfo.pips ? "on" : "") + '"></i>').join("") + "</span>";
     R.oppAv.classList.toggle("think", ui.thinking);
-    R.oppName.innerHTML = "Computer<span class=\"lv\">" + LV[G.level].name + "</span>" + (st.dealer === 1 ? '<span class="lv">Dealer</span>' : "");
+    R.oppName.innerHTML = "Computer<span class=\"lv\">" + esc(lvInfo.name) + "</span>" + (st.dealer === 1 ? '<span class="lv">Dealer</span>' : "");
     R.oppStat.innerHTML = pileStat(st.captures[1].length, st.xeri[1], "taken");
     R.oppStat.setAttribute("aria-label", "Computer has taken " + st.captures[1].length + " cards");
     const pid = ui.preview ? ui.preview.m.card.id : null;
@@ -1543,7 +1832,7 @@ calc();
     if (ui.sig.inc !== isig) { R.incoming.innerHTML = ui.preview ? cardHTML(ui.preview.m.card) : ""; ui.sig.inc = isig; }
     // speech bubble
     if (ui.thinking) { R.bub.hidden = false; R.bub.innerHTML = '<span class="ztyping" aria-label="Computer is thinking"><i></i><i></i><i></i></span>'; }
-    else if (ui.preview) { const c = ui.preview.m.card; R.bub.hidden = false; R.bub.innerHTML = "<b class=\"" + (isRed(c) ? "r" : "") + "\">" + short(c) + "</b> " + esc(ui.preview.say); }
+    else if (ui.preview) { const c = ui.preview.m.card; R.bub.hidden = false; R.bub.innerHTML = "<b class=\"" + (isRed(c) ? "r" : "") + "\">" + esc(short(c)) + "</b> " + esc(ui.preview.say); }
     else R.bub.hidden = true;
   }
 
@@ -1557,11 +1846,11 @@ calc();
       R.board.classList.toggle("dense", n > 8 && n <= 12);
       R.board.classList.toggle("vdense", n > 12);
       R.board.innerHTML = st.table.length ? st.table.map((it) => {
-        if (it.kind === "card") return '<button class="zti" data-id="' + it.id + '" aria-label="' + longName(it.card) + '">' + cardHTML(it.card) + "</button>";
+        if (it.kind === "card") return '<button class="zti" data-id="' + esc(it.id) + '" aria-label="' + esc(longName(it.card)) + '">' + cardHTML(it.card) + "</button>";
         const mine = it.owner === 0;
         const label = it.type === "group" ? (mine ? "Your " : "CPU ") + it.value + "s ×" + it.comps.length : (mine ? "Your " : "CPU ") + "pile";
         const stack = it.comps.map((cp) => cp.map((c) => cardHTML(c)).join("")).join('<span class="gap"></span>');
-        return '<button class="zti zp o' + it.owner + '" data-id="' + it.id + '" aria-label="' + (it.type === "group" ? "Group of " + it.value + "s" : "Declared " + it.value) + ", " + (mine ? "yours" : "the computer's") + '"><span class="zstk">' + stack + '</span><span class="zplab">' + label + '</span><span class="zbadge">' + it.value + "</span></button>";
+        return '<button class="zti zp o' + esc(it.owner) + '" data-id="' + esc(it.id) + '" aria-label="' + esc((it.type === "group" ? "Group of " + it.value + "s" : "Declared " + it.value) + ", " + (mine ? "yours" : "the computer's")) + '"><span class="zstk">' + stack + '</span><span class="zplab">' + esc(label) + '</span><span class="zbadge">' + esc(it.value) + "</span></button>";
       }).join("") : '<span class="zempty">The table is empty</span>';
       ui.sig.board = sig;
     }
@@ -1593,7 +1882,7 @@ calc();
       const ml = n > 1 ? Math.min(8, (avail - n * hw) / (n - 1)) : 0;
       R.hand.innerHTML = hand.map((c, i) => {
         const off = i - (n - 1) / 2;
-        return '<button class="zhc" data-cid="' + c.id + '" style="--rot:' + (off * 3.2).toFixed(1) + "deg;--ty:" + (off * off * 2.2).toFixed(1) + "px;--ml:" + ml.toFixed(1) + 'px" aria-label="' + longName(c) + '">' + cardHTML(c) + "</button>";
+        return '<button class="zhc" data-hand-cid="' + esc(c.id) + '" style="--rot:' + (off * 3.2).toFixed(1) + "deg;--ty:" + (off * off * 2.2).toFixed(1) + "px;--ml:" + ml.toFixed(1) + 'px" aria-label="' + esc(longName(c)) + '">' + cardHTML(c) + "</button>";
       }).join("");
       ui.sig.hand = sig;
     }
@@ -1601,7 +1890,7 @@ calc();
     const playable = new Set(ui.legal.map((m) => m.card.id));
     const canUse = !ui.sel && ui.picks.length ? new Set(filtered().map((m) => m.card.id)) : new Set();
     R.hand.querySelectorAll(".zhc").forEach((el) => {
-      const cid = el.dataset.cid;
+      const cid = el.dataset.handCid;
       el.classList.toggle("sel", ui.sel === cid);
       el.classList.toggle("dead", my && !playable.has(cid));
       el.classList.toggle("wait", !my);
@@ -1630,13 +1919,16 @@ calc();
     const my = isMyTurn();
     if (my && (ui.sel || ui.picks.length)) {
       const ms = orderMoves(st, filtered());
+      const MAX_TRAY_MOVES = 40;
+      const shown = ms.slice(0, MAX_TRAY_MOVES);
       const sel = ui.sel ? st.hands[0].find((c) => c.id === ui.sel) : null;
-      const sig = "tray|" + ms.map((m) => m.key).join(";") + "|" + (ui.hint ? ui.hint.key : "");
+      const sig = "tray|" + shown.map((m) => m.key).join(";") + "|" + ms.length + "|" + (ui.hint ? ui.hint.key : "");
       if (ui.sig.status === sig) return;
       ui.sig.status = sig;
-      const head = sel ? "Play " + short(sel) + (ms.length > 1 ? " · tap glowing cards to narrow" : "") : "Moves using the cards you picked";
+      const baseHead = sel ? "Play " + short(sel) + (ms.length > 1 ? " · tap glowing cards to narrow" : "") : "Moves using the cards you picked";
+      const head = ms.length > MAX_TRAY_MOVES ? baseHead + " (top " + MAX_TRAY_MOVES + " of " + ms.length + ")" : baseHead;
       R.status.innerHTML = '<div class="ztray"><div class="ztrh"><span>' + esc(head) + '</span><button class="ztx" data-act="cancel">Cancel</button></div><div class="zmvs">' +
-        ms.map((m) => {
+        shown.map((m) => {
           const p = parts(st, m), sug = ui.hint && ui.hint.key === m.key;
           const withCard = sel ? "" : '<span class="zch' + (isRed(m.card) ? " r" : "") + '">' + short(m.card) + "</span><i>→</i>";
           return '<button class="zmv' + (sug ? " sug" : "") + '" data-key="' + esc(m.key) + '" aria-label="' + esc(short(m.card) + ": " + D.describeMove(st, m)) + '">' + (sug ? "<em>Best</em>" : "") + withCard + "<span>" + esc(p.verb) + '</span><span class="zmvc">' + chipsHTML(p.units) + "</span>" + (p.xeri ? '<span class="zxb">XERI</span>' : "") + "</button>";
@@ -1656,7 +1948,7 @@ calc();
     opts = opts || {};
     const before = new Map();
     if (!opts.fresh && isOpen && canAnim()) {
-      R.game.querySelectorAll("[data-cid]").forEach((el) => { const r = el.getBoundingClientRect(); if (r.width) before.set(el.dataset.cid, { r, html: el.outerHTML }); });
+      R.game.querySelectorAll(".card[data-cid]").forEach((el) => { const r = el.getBoundingClientRect(); if (r.width) before.set(el.dataset.cid, { r, html: el.outerHTML }); });
       if (opts.override) Object.keys(opts.override).forEach((k) => { const b = before.get(k); if (b) b.r = opts.override[k]; });
     }
     const res = mutate();
@@ -1665,7 +1957,7 @@ calc();
     if (!isOpen || !canAnim()) return res;
     const from = typeof opts.from === "function" ? opts.from() : opts.from;
     let k = 0, gi = 0;
-    R.game.querySelectorAll("[data-cid]").forEach((el) => {
+    R.game.querySelectorAll(".card[data-cid]").forEach((el) => {
       const b = before.get(el.dataset.cid), r = el.getBoundingClientRect();
       if (!r.width) return;
       const f = b ? b.r : from;
@@ -1679,7 +1971,7 @@ calc();
     const owner = (cid) => (G.st.captures[0].some((c) => c.id === cid) ? R.myPile : G.st.captures[1].some((c) => c.id === cid) ? R.oppStat : null);
     const landed = new Set();
     before.forEach((b, cid) => {
-      if (R.game.querySelector('[data-cid="' + cid + '"]')) return;
+      if (R.game.querySelector('.card[data-cid="' + cid + '"]')) return;
       const dest = owner(cid);
       if (!dest) return;
       landed.add(dest);
@@ -1708,11 +2000,13 @@ calc();
     clearTimeout(toastT);
     toastT = setTimeout(() => R.toast.classList.remove("show"), 2100);
   }
+  let bannerT = 0;
   function banner(big, small) {
+    clearTimeout(bannerT);
     R.banner.innerHTML = esc(big) + "<small>" + esc(small) + "</small>";
     R.banner.hidden = false;
     R.banner.style.animation = "none"; void R.banner.offsetWidth; R.banner.style.animation = "";
-    setTimeout(() => { R.banner.hidden = true; }, reduced ? 1400 : 1850);
+    bannerT = setTimeout(() => { R.banner.hidden = true; }, reduced ? 1400 : 1850);
   }
   function confetti(n) {
     if (!canAnim()) return;
@@ -1731,7 +2025,8 @@ calc();
 
   /* ---------------- game flow ---------------- */
   function newGame(lv) {
-    token++;
+    token++; aiToken++;
+    clearTimeout(bannerT); R.banner.hidden = true;
     G = { v: 1, level: lv, scores: [0, 0], round: 0, dealer: Math.random() < 0.5 ? 0 : 1, st: null, log: [], over: false, history: [], undo: null, last: null, pendingSummary: false, firstGame: !store("diloti-tipped") };
     closeModal();
     startRound();
@@ -1792,7 +2087,7 @@ calc();
       finishRound();
       save(); render();
       if (st.leftover.length) later(() => toast("Last " + st.leftover.length + " table card" + (st.leftover.length > 1 ? "s go" : " goes") + " to " + (st.leftoverTo === 0 ? "you" : "the computer")), T(400));
-      later(() => openModal("summary"), T(1400));
+      later(() => { if (isOpen && screen === "game" && !ui.modal) openModal("summary"); }, T(1400));
       return;
     }
     save(); render();
@@ -1810,30 +2105,111 @@ calc();
     const hi = Math.max(G.scores[0], G.scores[1]);
     if (hi >= TARGET && G.scores[0] !== G.scores[1]) {
       G.over = true;
-      const rec = store("diloti-record") || {};
+      const rec = sanitizeRecord(store("diloti-record"));
       const r = rec[G.level] || { w: 0, l: 0 };
       if (G.scores[0] > G.scores[1]) r.w++; else r.l++;
       rec[G.level] = r; store("diloti-record", rec);
     }
   }
 
+  let aiWorker = null, aiWorkerReq = 0;
+  const aiWorkerCallbacks = new Map();
+  function ensureAIWorker() {
+    if (aiWorker !== null) return aiWorker || null;
+    if (typeof Worker === "undefined" || typeof Blob === "undefined" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
+      aiWorker = false; return null;
+    }
+    const engEl = document.getElementById("diloti-engine");
+    if (!engEl || !engEl.textContent) { aiWorker = false; return null; }
+    try {
+      const src = engEl.textContent + "\nself.onmessage = function(e) { var d = e.data; self.postMessage({ reqId: d.reqId, move: Diloti.chooseMove(d.st, d.p, d.lv) }); };";
+      const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+      const w = new Worker(url);
+      w.onmessage = function (e) {
+        const fn = aiWorkerCallbacks.get(e.data && e.data.reqId);
+        if (fn) { aiWorkerCallbacks.delete(e.data.reqId); fn(null, e.data.move); }
+      };
+      w.onerror = function (err) {
+        aiWorker = false;
+        aiWorkerCallbacks.forEach((fn) => fn(err));
+        aiWorkerCallbacks.clear();
+        try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+      };
+      aiWorker = w;
+      return w;
+    } catch (err) {
+      aiWorker = false;
+      return null;
+    }
+  }
+  function pickAIMoveAsync(st, lv, cb) {
+    if (lv === "hard") {
+      const w = ensureAIWorker();
+      if (w) {
+        const reqId = ++aiWorkerReq;
+        aiWorkerCallbacks.set(reqId, (err, move) => {
+          if (!err && move) { cb(move); return; }
+          let m;
+          try { m = D.chooseMove(st, 1, lv, Math.random); }
+          catch (e) { m = D.generateMoves(st, 1)[0]; }
+          cb(m);
+        });
+        try { w.postMessage({ reqId, st, p: 1, lv }); return; }
+        catch (e) { aiWorkerCallbacks.delete(reqId); }
+      }
+    }
+    let m;
+    try { m = D.chooseMove(st, 1, lv, Math.random); }
+    catch (e) { m = D.generateMoves(st, 1)[0]; }
+    cb(m);
+  }
+  function finishAIPreview(st, m) {
+    if (!m) { ui.thinking = false; ui.busy = false; render(); return; }
+    ui.thinking = false;
+    ui.preview = { m, say: aiSay(st, m) };
+    animate(() => {}, { from: () => rectOf(R.oppHand) });
+    snap();
+    aiLater(() => {
+      if (!isOpen || ui.modal || !G || G.st !== st || st.roundOver || st.turn !== 1 || G.over) {
+        ui.preview = null; ui.busy = false; return;
+      }
+      ui.preview = null; ui.pausedMove = null; ui.busy = false;
+      playMove(m, 1);
+      afterMove();
+    }, T(reduced ? 500 : 1150));
+  }
   function scheduleAI() {
     const st = G && G.st;
-    if (!st || st.roundOver || st.turn !== 1 || G.over || !isOpen) return;
+    if (!st || st.roundOver || st.turn !== 1 || G.over || !isOpen || ui.modal) return;
+    if (ui.pausedMove) {
+      const pm = ui.pausedMove;
+      ui.pausedMove = null;
+      if (D.verifyMoveOnState(st, pm)) {
+        ui.busy = true; ui.thinking = false; resetSel(); render();
+        aiLater(() => {
+          if (!isOpen || ui.modal || !G || G.st !== st || st.roundOver || st.turn !== 1 || G.over) {
+            ui.busy = false; return;
+          }
+          finishAIPreview(st, pm);
+        }, T(reduced ? 150 : 300));
+        return;
+      }
+    }
     ui.busy = true; ui.thinking = true; resetSel(); render();
-    later(() => {
-      let m;
-      try { m = D.chooseMove(st, 1, G.level, Math.random); }
-      catch (e) { m = D.generateMoves(st, 1)[0]; }
-      ui.thinking = false;
-      ui.preview = { m, say: aiSay(st, m) };
-      animate(() => {}, { from: () => rectOf(R.oppHand) });
-      snap();
-      later(() => {
-        ui.preview = null; ui.busy = false;
-        playMove(m, 1);
-        afterMove();
-      }, T(reduced ? 500 : 1150));
+    aiLater(() => {
+      if (!isOpen || ui.modal || !G || G.st !== st || st.roundOver || st.turn !== 1 || G.over) {
+        ui.thinking = false; ui.busy = false; return;
+      }
+      const snapshot = D.clone(st);
+      const lv = G.level;
+      const myAi = aiToken;
+      pickAIMoveAsync(snapshot, lv, (m) => {
+        if (myAi !== aiToken || !isOpen || ui.modal || !G || G.st !== st || st.roundOver || st.turn !== 1 || G.over) {
+          ui.thinking = false; ui.busy = false; return;
+        }
+        const liveMove = (m && D.verifyMoveOnState(st, m)) ? m : D.generateMoves(st, 1, { groupCap: 8 })[0];
+        finishAIPreview(st, liveMove);
+      });
     }, T(reduced ? 300 : 700));
   }
 
@@ -1847,7 +2223,7 @@ calc();
     const st = G.st;
     if (!isMyTurn()) { if (!st.roundOver) toast(ui.busy ? "Wait for the computer" : "Not your turn"); return; }
     const mine = ui.legal.filter((m) => m.card.id === cid);
-    const btn = R.hand.querySelector('.zhc[data-cid="' + cid + '"]');
+    const btn = R.hand.querySelector('.zhc[data-hand-cid="' + cid + '"]');
     if (!mine.length) { shake(btn); buzz(25); toast(deadReason(st)); return; }
     if (ui.sel === cid) { resetSel(); render(); return; }
     ui.sel = cid;
@@ -1876,7 +2252,7 @@ calc();
     snap(); render();
   }
   function playKey(key) {
-    const m = legalNow().find((x) => x.key === key);
+    const m = ui.legal.find((x) => x.key === key) || (isMyTurn() ? D.generateMoves(G.st, 0).find((x) => x.key === key) : null);
     if (m) humanPlay(m);
   }
   function hint() {
@@ -1887,7 +2263,7 @@ calc();
   }
   function undo() {
     if (!G || !G.undo || !isMyTurn()) return;
-    token++;
+    token++; aiToken++;
     G.st = JSON.parse(G.undo); G.undo = null;
     resetUI(); addLog(-1, "You took back your last move.");
     render(); toast("Move undone"); snap(); save();
@@ -1895,10 +2271,20 @@ calc();
 
   /* drag a hand card onto the table */
   let drag = null, justDragged = false;
+  function cancelDrag() {
+    if (drag && drag.active) {
+      if (drag.ghost) drag.ghost.remove();
+      if (drag.btn) drag.btn.classList.remove("out");
+    }
+    drag = null;
+    app.classList.remove("dragging");
+    if (R.felt) R.felt.classList.remove("over");
+    if (R.board) R.board.querySelectorAll(".zti.over").forEach((el) => el.classList.remove("over"));
+  }
   R.hand.addEventListener("pointerdown", (e) => {
     const b = e.target.closest(".zhc");
     if (!b || !isMyTurn() || (e.pointerType === "mouse" && e.button !== 0)) return;
-    drag = { cid: b.dataset.cid, btn: b, x: e.clientX, y: e.clientY, pid: e.pointerId, active: false };
+    drag = { cid: b.dataset.handCid, btn: b, x: e.clientX, y: e.clientY, pid: e.pointerId, active: false };
   });
   window.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.pid) return;
@@ -1914,7 +2300,7 @@ calc();
     const d = drag; drag = null;
     if (d.active) endDrag(d, e.clientX, e.clientY);
   });
-  window.addEventListener("pointercancel", () => { if (drag && drag.active) { drag.ghost.remove(); drag.btn.classList.remove("out"); app.classList.remove("dragging"); } drag = null; });
+  window.addEventListener("pointercancel", cancelDrag);
   function startDrag() {
     if (!ui.legal.some((m) => m.card.id === drag.cid)) return false;
     ui.sel = drag.cid; ui.picks = []; ui.hint = null; render();
@@ -1976,7 +2362,7 @@ calc();
     toast("Choose a move below"); shake(R.status);
   }
 
-  R.hand.addEventListener("click", (e) => { if (justDragged) return; const b = e.target.closest(".zhc"); if (b) onHandTap(b.dataset.cid); });
+  R.hand.addEventListener("click", (e) => { if (justDragged) return; const b = e.target.closest(".zhc"); if (b) onHandTap(b.dataset.handCid); });
   R.board.addEventListener("click", (e) => { if (justDragged) return; const b = e.target.closest(".zti"); if (b) { onItemTap(+b.dataset.id); e.stopPropagation(); } });
   R.felt.addEventListener("click", (e) => { if (justDragged || e.target.closest(".zti")) return; if (ui.sel || ui.picks.length) { resetSel(); render(); } });
   R.status.addEventListener("click", (e) => {
@@ -1997,10 +2383,10 @@ calc();
     else { layout(); if (!keepSig) ui.sig = {}; render(); }
   }
   function levelTiles() {
-    const rec = store("diloti-record") || {};
+    const rec = sanitizeRecord(store("diloti-record"));
     return Object.keys(LV).map((k) => {
       const r = rec[k];
-      return '<button class="zlvl" role="radio" data-lv="' + k + '" aria-checked="' + (k === level) + '"><span class="zpips" aria-hidden="true">' + [1, 2, 3].map((i) => '<i class="' + (i <= LV[k].pips ? "on" : "") + '"></i>').join("") + "</span><b>" + LV[k].name + "</b><small>" + LV[k].blurb + "</small>" + (r ? "<em>Won " + r.w + " · Lost " + r.l + "</em>" : "") + "</button>";
+      return '<button class="zlvl" role="radio" data-lv="' + esc(k) + '" aria-checked="' + (k === level) + '" tabindex="' + (k === level ? 0 : -1) + '"><span class="zpips" aria-hidden="true">' + [1, 2, 3].map((i) => '<i class="' + (i <= LV[k].pips ? "on" : "") + '"></i>').join("") + "</span><b>" + esc(LV[k].name) + "</b><small>" + esc(LV[k].blurb) + "</small>" + (r ? "<em>Won " + esc(r.w) + " · Lost " + esc(r.l) + "</em>" : "") + "</button>";
     }).join("");
   }
   function renderHome() {
@@ -2010,13 +2396,13 @@ calc();
       '<h1 class="ztitle">Diloti</h1><p class="zsubt">Δηλωτή · a Greek fishing card game</p>' +
       '<div class="zlvls" role="radiogroup" aria-label="Difficulty">' + levelTiles() + "</div>" +
       '<div class="zhbtns">' + (resume
-        ? '<button class="zbig" data-act="continue">Continue<small>Round ' + G.round + " · You " + G.scores[0] + " – " + G.scores[1] + " CPU</small></button>" + '<button class="zbig alt" data-act="new">New game</button>'
+        ? '<button class="zbig" data-act="continue">Continue<small>Round ' + esc(G.round) + " · You " + esc(G.scores[0]) + " – " + esc(G.scores[1]) + " CPU</small></button>" + '<button class="zbig alt" data-act="new">New game</button>'
         : '<button class="zbig" data-act="new">Play</button>') + "</div>" +
       '<div class="zlinks"><button data-act="rules">How to play</button></div>';
   }
   R.home.addEventListener("click", (e) => {
     const lv = e.target.closest("[data-lv]");
-    if (lv) { level = lv.dataset.lv; store("diloti-level", level); snap(); renderHome(); return; }
+    if (lv && Object.prototype.hasOwnProperty.call(LV, lv.dataset.lv)) { level = lv.dataset.lv; store("diloti-level", level); snap(); renderHome(); const focused = R.home.querySelector('[data-lv="' + level + '"]'); if (focused) focused.focus(); return; }
     const t = e.target.closest("[data-act]"); if (!t) return;
     const a = t.dataset.act;
     if (a === "close") closeApp();
@@ -2025,34 +2411,66 @@ calc();
     else if (a === "rules") openModal("rules");
   });
 
+  let modalLastFocus = null;
+  function setStageInert(inert) {
+    if (!R.stage) return;
+    R.stage.inert = !!inert;
+    if (inert) R.stage.setAttribute("aria-hidden", "true");
+    else R.stage.removeAttribute("aria-hidden");
+  }
   function openModal(name) {
+    if (!ui.modal) modalLastFocus = document.activeElement;
+    cancelDrag();
+    if (screen === "game" && (ui.busy || ui.thinking || ui.preview)) {
+      aiToken++;
+      if (ui.preview && ui.preview.m) ui.pausedMove = ui.preview.m;
+      ui.busy = false; ui.thinking = false; ui.preview = null;
+      render();
+    }
     ui.modal = name;
     const center = name === "summary" || name === "confirm";
     R.modal.className = "zmodal" + (center ? " center" : "");
     R.modal.innerHTML = modalHTML(name);
     R.modal.hidden = false;
+    setStageInert(true);
     const f = R.modal.querySelector("[data-focus]") || R.modal.querySelector("button");
     if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* focus is best effort */ }
     if (name === "summary" && G.over && G.scores[0] > G.scores[1]) later(() => confetti(110), T(300));
   }
-  function closeModal() { ui.modal = null; R.modal.hidden = true; R.modal.innerHTML = ""; }
+  function closeModal() {
+    const wasOpen = !!ui.modal;
+    ui.modal = null;
+    R.modal.hidden = true;
+    R.modal.innerHTML = "";
+    setStageInert(false);
+    if (wasOpen && isOpen) {
+      if (modalLastFocus && app.contains(modalLastFocus) && modalLastFocus.offsetParent !== null) {
+        try { modalLastFocus.focus({ preventScroll: true }); } catch (e) { /* best effort */ }
+      } else {
+        const fallback = screen === "game" ? R.bMenu : R.home.querySelector("[data-act=continue],[data-act=new]");
+        if (fallback) try { fallback.focus({ preventScroll: true }); } catch (e) { /* best effort */ }
+      }
+    }
+    modalLastFocus = null;
+  }
   function modalHTML(name) {
     if (name === "menu") {
-      return '<div class="zsheet"><div class="zgrab"></div><div class="zsh"><h3>Paused</h3><button class="ztx" data-act="close-modal">Done</button></div>' +
+      const lvInfo = LV[G.level] || LV.medium;
+      return '<div class="zsheet" role="dialog" aria-modal="true" aria-label="Paused"><div class="zgrab"></div><div class="zsh"><h3>Paused</h3><button class="ztx" data-act="close-modal">Done</button></div>' +
         '<div class="zrows"><button class="zrow" data-act="close-modal" data-focus>Resume game<span class="chev">›</span></button></div>' +
-        '<div class="zlabel">Computer</div><div class="zseg" role="radiogroup" aria-label="Difficulty">' + Object.keys(LV).map((k) => '<button role="radio" data-lv="' + k + '" aria-checked="' + (k === G.level) + '">' + LV[k].name + "</button>").join("") + "</div>" +
-        '<p class="zfine">' + LV[G.level].blurb + " A change applies from the computer’s next move.</p>" +
+        '<div class="zlabel">Computer</div><div class="zseg" role="radiogroup" aria-label="Difficulty">' + Object.keys(LV).map((k) => '<button role="radio" data-lv="' + esc(k) + '" aria-checked="' + (k === G.level) + '" tabindex="' + (k === G.level ? 0 : -1) + '">' + esc(LV[k].name) + "</button>").join("") + "</div>" +
+        '<p class="zfine">' + esc(lvInfo.blurb) + " A change applies from the computer’s next move.</p>" +
         '<div class="zrows"><label class="zrow" for="zswReveal"><span>Show the computer’s cards</span><input type="checkbox" class="zsw" id="zswReveal" role="switch"' + (reveal ? " checked" : "") + "></label>" +
         '<label class="zrow" for="zswSound"><span>Sound</span><input type="checkbox" class="zsw" id="zswSound" role="switch"' + (soundOn() ? " checked" : "") + "></label></div>" +
         '<div class="zrows"><button class="zrow" data-act="rules">How to play<span class="chev">›</span></button><button class="zrow" data-act="history">Move history<span class="chev">›</span></button></div>' +
         '<div class="zrows"><button class="zrow danger" data-act="ask-new">New game</button><button class="zrow" data-act="quit">Exit to the guide</button></div></div>';
     }
     if (name === "confirm") {
-      return '<div class="zsheet"><div class="zsum"><h3>Start a new game?</h3></div><p class="zfine" style="text-align:center;margin:0 0 18px">Your current game, ' + G.scores[0] + "–" + G.scores[1] + ", will be lost.</p>" +
+      return '<div class="zsheet" role="dialog" aria-modal="true" aria-label="Start a new game?"><div class="zsum"><h3>Start a new game?</h3></div><p class="zfine" style="text-align:center;margin:0 0 18px">Your current game, ' + esc(G.scores[0]) + "–" + esc(G.scores[1]) + ", will be lost.</p>" +
         '<div class="zbtns"><button class="zbig" data-act="new">Start new game</button><button class="zbig alt" data-act="menu" data-focus>Keep playing</button></div></div>';
     }
     if (name === "rules") {
-      return '<div class="zsheet"><div class="zgrab"></div><div class="zsh"><h3>How to play</h3><button class="ztx" data-act="back">Done</button></div><dl class="zrules">' +
+      return '<div class="zsheet" role="dialog" aria-modal="true" aria-label="How to play"><div class="zgrab"></div><div class="zsh"><h3>How to play</h3><button class="ztx" data-act="back">Done</button></div><dl class="zrules">' +
         "<dt>Goal</dt><dd>Capture cards from the table. First to 61 points wins.</dd>" +
         "<dt>Values</dt><dd>Ace is 1 and 2–10 count their number. J, Q and K only take a matching face card, one at a time.</dd>" +
         "<dt>Take</dt><dd>Play a card to take table cards of the same value, or cards that add up to it. Several separate sets can go at once.</dd>" +
@@ -2065,35 +2483,43 @@ calc();
     }
     if (name === "history") {
       const items = G.log.slice(0, 80).map((e) => '<li class="' + (e.who === 0 ? "p0" : e.who === 1 ? "p1" : "") + (/xeri/i.test(e.text) ? " x" : "") + '">' + esc(e.text) + "</li>").join("");
-      return '<div class="zsheet"><div class="zgrab"></div><div class="zsh"><h3>Move history</h3><button class="ztx" data-act="back">Done</button></div><ol class="zhist">' + (items || "<li>No moves yet</li>") + "</ol></div>";
+      return '<div class="zsheet" role="dialog" aria-modal="true" aria-label="Move history"><div class="zgrab"></div><div class="zsh"><h3>Move history</h3><button class="ztx" data-act="back">Done</button></div><ol class="zhist">' + (items || "<li>No moves yet</li>") + "</ol></div>";
     }
     if (name === "summary") {
-      const L = G.last, r = L.rows;
+      const L = G.last, r = L.rows, lvInfo = LV[G.level] || LV.medium;
       const head = G.over ? "" : r[0].total > r[1].total ? "You take the round" : r[1].total > r[0].total ? "The computer takes the round" : "An even round";
       const rows = [["Cards captured", r[0].cards, r[1].cards], ["Most cards" + (L.split ? " (split)" : ""), r[0].cardPts, r[1].cardPts], ["Aces", r[0].aces, r[1].aces], ["10\u2666", r[0].tenD, r[1].tenD], ["2\u2663", r[0].twoC, r[1].twoC], ["Xeri", r[0].xeri, r[1].xeri]];
-      const tally = '<div class="ztally"><div class="ztr h"><span></span><b>You</b><b>CPU</b></div>' + rows.map((x, i) => '<div class="ztr" style="animation-delay:' + (i * 90) + 'ms"><span>' + x[0] + '</span><b class="y">' + x[1] + '</b><b class="c">' + x[2] + "</b></div>").join("") +
-        '<div class="ztr tot" style="animation-delay:' + (rows.length * 90) + 'ms"><span>Round points</span><b class="y">' + r[0].total + '</b><b class="c">' + r[1].total + "</b></div></div>";
-      const bar = (who, v, col) => '<div class="zrr"><span>' + who + '</span><div class="zbar"><i style="width:' + Math.min(100, v / TARGET * 100).toFixed(1) + "%;background:" + col + '"></i></div><b>' + v + "</b></div>";
+      const tally = '<div class="ztally"><div class="ztr h"><span></span><b>You</b><b>CPU</b></div>' + rows.map((x, i) => '<div class="ztr" style="animation-delay:' + (i * 90) + 'ms"><span>' + esc(x[0]) + '</span><b class="y">' + esc(x[1]) + '</b><b class="c">' + esc(x[2]) + "</b></div>").join("") +
+        '<div class="ztr tot" style="animation-delay:' + (rows.length * 90) + 'ms"><span>Round points</span><b class="y">' + esc(r[0].total) + '</b><b class="c">' + esc(r[1].total) + "</b></div></div>";
+      const bar = (who, v, col) => '<div class="zrr"><span>' + esc(who) + '</span><div class="zbar"><i style="width:' + Math.max(0, Math.min(100, v / TARGET * 100)).toFixed(1) + "%;background:" + col + '"></i></div><b>' + esc(v) + "</b></div>";
       const race = '<div class="zrace">' + bar("You", G.scores[0], "#7FB6F0") + bar("CPU", G.scores[1], "#F08A74") + "</div>";
       if (G.over) {
         const win = G.scores[0] > G.scores[1];
-        const rec = (store("diloti-record") || {})[G.level];
-        return '<div class="zsheet zsum"><div class="eb">Game over · ' + LV[G.level].name + '</div><div class="zwin">' + (win ? "You win!" : "Computer wins") + '</div><div class="zfinal">' + G.scores[0] + " – " + G.scores[1] + "</div>" + (rec ? '<p class="zfine" style="text-align:center;margin:0 0 12px">Your record on ' + LV[G.level].name + ": won " + rec.w + ", lost " + rec.l + "</p>" : "") + tally + race +
+        const rec = sanitizeRecord(store("diloti-record"))[G.level];
+        return '<div class="zsheet zsum" role="dialog" aria-modal="true" aria-label="Game over"><div class="eb">Game over · ' + esc(lvInfo.name) + '</div><div class="zwin">' + (win ? "You win!" : "Computer wins") + '</div><div class="zfinal">' + esc(G.scores[0]) + " – " + esc(G.scores[1]) + "</div>" + (rec ? '<p class="zfine" style="text-align:center;margin:0 0 12px">Your record on ' + esc(lvInfo.name) + ": won " + esc(rec.w) + ", lost " + esc(rec.l) + "</p>" : "") + tally + race +
           '<div class="zbtns"><button class="zbig" data-act="again" data-focus>Play again</button><button class="zbig alt" data-act="home">Change difficulty</button></div></div>';
       }
       const tie = Math.max(...G.scores) >= TARGET;
-      return '<div class="zsheet zsum"><div class="eb">Round ' + G.round + " scored</div><h3>" + head + "</h3>" + tally + race + (tie ? '<p class="zfine" style="text-align:center;margin:-8px 0 14px">Tied past ' + TARGET + ". One more round decides it.</p>" : "") +
-        '<div class="zbtns"><button class="zbig" data-act="next" data-focus>Deal round ' + (G.round + 1) + "<small>" + (G.dealer === 0 ? "Computer deals" : "You deal") + "</small></button></div></div>";
+      return '<div class="zsheet zsum" role="dialog" aria-modal="true" aria-label="Round summary"><div class="eb">Round ' + esc(G.round) + " scored</div><h3>" + esc(head) + "</h3>" + tally + race + (tie ? '<p class="zfine" style="text-align:center;margin:-8px 0 14px">Tied past ' + esc(TARGET) + ". One more round decides it.</p>" : "") +
+        '<div class="zbtns"><button class="zbig" data-act="next" data-focus>Deal round ' + esc(G.round + 1) + "<small>" + (G.dealer === 0 ? "Computer deals" : "You deal") + "</small></button></div></div>";
     }
     return "";
+  }
+  function resumeGameFromModal() {
+    closeModal();
+    render();
+    if (screen === "game" && G) {
+      if (G.pendingSummary) openModal("summary");
+      else scheduleAI();
+    }
   }
   R.modal.addEventListener("click", (e) => {
     if (e.target === R.modal) { if (ui.modal !== "summary") back(); return; }
     const lv = e.target.closest("[data-lv]");
-    if (lv && G) { G.level = level = lv.dataset.lv; store("diloti-level", level); snap(); openModal("menu"); render(); save(); return; }
+    if (lv && G && Object.prototype.hasOwnProperty.call(LV, lv.dataset.lv)) { G.level = level = lv.dataset.lv; store("diloti-level", level); snap(); openModal("menu"); const focused = R.modal.querySelector('[data-lv="' + level + '"]'); if (focused) focused.focus(); render(); save(); return; }
     const t = e.target.closest("[data-act]"); if (!t) return;
     const a = t.dataset.act;
-    if (a === "close-modal") { closeModal(); render(); }
+    if (a === "close-modal") resumeGameFromModal();
     else if (a === "back") back();
     else if (a === "rules" || a === "history" || a === "menu") openModal(a);
     else if (a === "ask-new") openModal("confirm");
@@ -2110,16 +2536,25 @@ calc();
   });
   function back() {
     if (screen === "game" && (ui.modal === "rules" || ui.modal === "history")) openModal("menu");
-    else { closeModal(); render(); }
+    else resumeGameFromModal();
   }
 
   /* ---------------- open / close ---------------- */
   let lastFocus = null, prevOverflow = "";
+  function setGuideInert(inert) {
+    [document.querySelector(".topbar"), document.getElementById("guideMain")].forEach((el) => {
+      if (!el) return;
+      el.inert = !!inert;
+      if (inert) el.setAttribute("aria-hidden", "true");
+      else el.removeAttribute("aria-hidden");
+    });
+  }
   function openApp() {
     if (isOpen) return;
     isOpen = true;
     lastFocus = document.activeElement;
     app.hidden = false;
+    setGuideInert(true);
     prevOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
@@ -2130,10 +2565,14 @@ calc();
   }
   function closeApp() {
     if (!isOpen) return;
-    isOpen = false; token++;
-    ui.busy = false; ui.thinking = false; ui.preview = null;
+    isOpen = false; token++; aiToken++;
+    clearTimeout(bannerT);
+    if (R.banner) R.banner.hidden = true;
+    cancelDrag();
+    ui.busy = false; ui.thinking = false; ui.preview = null; ui.pausedMove = null;
     closeModal();
     app.hidden = true;
+    setGuideInert(false);
     document.documentElement.style.overflow = prevOverflow;
     document.body.style.overflow = "";
     renderLauncher();
@@ -2144,15 +2583,42 @@ calc();
     if (!info || !btn) return;
     if (G && !G.over && G.st) { btn.textContent = "Continue game"; info.textContent = "Round " + G.round + " in progress · you " + G.scores[0] + ", computer " + G.scores[1]; }
     else {
-      const rec = store("diloti-record") || {};
+      const rec = sanitizeRecord(store("diloti-record"));
       const bits = Object.keys(LV).filter((k) => rec[k]).map((k) => LV[k].name + " " + rec[k].w + "–" + rec[k].l);
       btn.textContent = "Play Diloti";
       info.textContent = bits.length ? "Your record: " + bits.join(" · ") : "Three difficulty levels. Your game is saved if you leave.";
     }
   }
+  function focusableIn(root) {
+    return [...root.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+  }
   document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-open-game]"); if (t) { e.preventDefault(); openApp(); } });
   document.addEventListener("keydown", (e) => {
-    if (!isOpen || e.key !== "Escape") return;
+    if (!isOpen) return;
+    if (e.key === "Tab") {
+      const scope = ui.modal ? R.modal : app;
+      const items = focusableIn(scope);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (!scope.contains(document.activeElement)) { e.preventDefault(); first.focus(); return; }
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); return; }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); return; }
+      return;
+    }
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+      const rg = document.activeElement && document.activeElement.closest && document.activeElement.closest('[role="radiogroup"]');
+      if (rg && app.contains(rg)) {
+        const radios = [...rg.querySelectorAll('[role="radio"]')];
+        const idx = radios.indexOf(document.activeElement);
+        if (idx >= 0) {
+          e.preventDefault();
+          const next = (e.key === "ArrowRight" || e.key === "ArrowDown") ? (idx + 1) % radios.length : (idx - 1 + radios.length) % radios.length;
+          radios[next].click();
+        }
+        return;
+      }
+    }
+    if (e.key !== "Escape") return;
     if (ui.modal && ui.modal !== "summary") back();
     else if (screen === "game" && (ui.sel || ui.picks.length)) { resetSel(); render(); }
     else if (screen === "game" && !ui.modal) openModal("menu");
@@ -2167,7 +2633,7 @@ calc();
     try { hot.snapshot(() => ({ G, open: isOpen, screen, reveal })); } catch (e) { /* optional */ }
   }
   function start(data) {
-    G = (data && data.G && data.G.st) ? data.G : load();
+    G = (data && isValidSave(data.G)) ? data.G : load();
     if (data && typeof data.reveal === "boolean") reveal = data.reveal;
     renderLauncher();
     if (data && data.open) {
@@ -2176,7 +2642,7 @@ calc();
     }
   }
   if (hot && typeof hot.ready === "function") hot.ready(start); else start((hot && hot.data) || {});
-  window.__diloti = { get: () => G, ui, R, open: openApp, close: closeApp, isMyTurn };
+  window.__diloti = { get: () => G, ui, R, open: openApp, close: closeApp, isMyTurn, isValidSave, isValidState };
 })();
 
 </script>

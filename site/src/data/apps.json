@@ -1,11 +1,13 @@
 [
   {
-    "name": "RAMIE - Realtime Articulate Medical Intelligence Explorer",
+    "name": "RAMIE — Realtime Articulate Medical Intelligence Explorer",
     "slug": "dermatology-scribe",
     "description": "Advanced AI-powered dermatology assistant with real-time transcription, differential diagnosis, and clinical documentation generation.",
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
-      "WebRTC Audio",
+      "Web Speech API",
+      "WebSocket",
       "Gemini API",
       "Realtime Suggestions"
     ],
@@ -16,7 +18,6 @@
     "name": "Diloti Table Guide",
     "slug": "diloti",
     "description": "An interactive guide to Diloti, the Greek fishing card game, with a playable client-side game against the computer.",
-    "featured": true,
     "status": "active",
     "runtimeStatus": "running",
     "stack": [
@@ -49,7 +50,7 @@
   {
     "name": "Dermpath Kodachromes · Board Review",
     "slug": "dermpath-kodachromes",
-    "description": "Interactive Kodachromes-style dermatopathology board review deck covering 114 unknown cases, 276 open-access histology fields, differential comparisons, and 134 multi-order board review MCQs.",
+    "description": "Interactive Kodachromes-style dermatopathology board review deck covering 114 unknown cases, 275 open-access histology fields, differential comparisons, and 134 multi-order board review MCQs.",
     "featured": true,
     "status": "active",
     "runtimeStatus": "running",
@@ -68,15 +69,14 @@
   {
     "name": "Dermatopathology Navigator",
     "slug": "dermatopathology-navigator",
-    "description": "Modern React-powered learning platform with AI study assistant, spaced repetition, multiple view modes, and comprehensive differential diagnosis builder.",
+    "description": "Interactive React-powered dermatopathology learning platform with D3 network visualization, list and flashcard study modes, local notes, and differential diagnosis browser.",
     "featured": true,
     "status": "active",
     "runtimeStatus": "running",
     "stack": [
       "React 18",
-      "Gemini AI",
-      "WebGL Shaders",
-      "Spaced Repetition"
+      "D3.js",
+      "Fuse.js"
     ],
     "href": "/apps/dermatopathology-modern/index-fixed.html",
     "preview": "/apps/dermatopathology-modern/index-fixed.html",
@@ -89,7 +89,7 @@
   {
     "name": "Interactive Dermatology Mind Maps",
     "slug": "mindmaps",
-    "description": "Accessible, annotation-ready mind maps covering alopecia, CTCL, psoriasis, pruritus, and autoimmune bullous disease with advanced search and export tools.",
+    "description": "Accessible mind maps across 16 dermatology topics (acne, allergic contact dermatitis, alopecia, atopic dermatitis, autoimmune bullous disease, CTCL, drug eruptions, hidradenitis suppurativa, nail disease, oral ulcers, pigmented lesions, pruritus, psoriasis, rosacea, urticaria-angioedema, and vasculitis-purpura) with search, comparisons, and export tools.",
     "featured": true,
     "status": "active",
     "runtimeStatus": "growing",
@@ -106,8 +106,8 @@
     "name": "Rheum–Derm Immune Atlas",
     "slug": "rheum-derm-immune-atlas",
     "description": "Interactive evidence-graded atlas connecting immune pathways, clinical manifestations, and therapeutic mechanisms across rheumatologic–dermatologic disease.",
-    "featured": true,
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
       "Vanilla JS",
       "Interactive Data Viz",
@@ -126,6 +126,7 @@
     "description": "Searchable evidence dashboard covering 214 landmark and emerging studies across rheumatologic–dermatologic and autoimmune skin disease, with quantitative outcomes, administration routes, citations, comparisons, and audit views.",
     "featured": true,
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
       "Vanilla JS",
       "Clinical Trials",
@@ -142,10 +143,10 @@
     "name": "Rheum–Derm Therapeutics Field Guide",
     "slug": "rheum-derm-medication-dashboard",
     "description": "Source-audited teaching dashboard comparing condition-specific medication options, representative dosing, combination cautions, contraindications, selection notes, and evidence status across rheumatologic–dermatologic disease.",
-    "featured": true,
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
-      "Vanilla JS",
+      "React 19",
       "Clinical Pharmacology",
       "Evidence Synthesis"
     ],
@@ -161,6 +162,7 @@
     "slug": "margin-war-reference-v2",
     "description": "A browser-first, education-only surgical-process simulation for an explicitly synthetic right-ala Mohs case. Remote test deployment; not for patient care, competence assessment, or clinical decision-making.",
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
       "Vanilla JS",
       "WebGL",
@@ -178,6 +180,7 @@
     "slug": "dermoscopy-llm-dashboard",
     "description": "Interactive study dashboard exploring multimodal LLM performance on dermoscopic image classification across models, prompting strategies, diagnoses, cost, and latency.",
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
       "Astro",
       "React",
@@ -195,6 +198,7 @@
     "slug": "ksa-sovereign-credit-analytics",
     "description": "Private source-aware sovereign credit dashboard for Saudi Eurobond, CDS, and benchmark monitoring, deployed behind Cloudflare Access with licensed live feeds managed separately.",
     "status": "active",
+    "runtimeStatus": "running",
     "listed": false,
     "stack": [
       "Cloudflare Access",
@@ -215,8 +219,8 @@
     "slug": "biologic-monitoring",
     "description": "Interactive checklist for baseline screening, laboratory follow-up, and safety counseling across dermatology biologics and systemic immunomodulators.",
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
-      "Astro",
       "Vanilla JS",
       "Clinical Safety"
     ],
@@ -232,8 +236,11 @@
     "slug": "skinscores",
     "description": "A modern clinical scoring hub featuring PASI, SCORTEN, BSA, and DLQI with evidence citations and responsive design.",
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
-      "Astro",
+      "React 18",
+      "MUI",
+      "Firebase",
       "Clinical Scoring"
     ],
     "href": "https://www.skinscores.com",
@@ -242,12 +249,13 @@
   {
     "name": "PDF Utility Suite",
     "slug": "pdf-tools",
-    "description": "Single local-first PDF Studio for organizing pages, extraction/splitting, image packet building, stamping, metadata scrubbing, OCR beta, and compression.",
+    "description": "Single local-first PDF Studio for organizing pages, extraction/splitting, image packet building, stamping, metadata scrubbing, and compression.",
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
       "pdf-lib",
       "pdf.js",
-      "Local OCR (beta)"
+      "Local-first"
     ],
     "href": "/apps/pdf-studio.html",
     "preview": "/apps/pdf-studio.html"
@@ -257,6 +265,7 @@
     "slug": "scheduler-pro",
     "description": "Intelligent residency schedule management with Firebase real-time sync, AI-powered rule engine, auto-scheduling optimization, and drag-and-drop calendar interface.",
     "status": "active",
+    "runtimeStatus": "running",
     "stack": [
       "React 18",
       "Firebase",
@@ -279,7 +288,7 @@
       "Celery",
       "Gemini"
     ],
-    "href": "/legacy/apps/codegen_project_2025-05-25/README.md"
+    "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy"
   },
   {
     "name": "AI Dermatology Scribe (Legacy HTML)",
@@ -290,6 +299,6 @@
       "Vanilla JS",
       "Service Worker"
     ],
-    "href": "/legacy/apps/aiScribe.html"
+    "href": "https://github.com/ramiefathy/ramiefathy.github.io/releases/tag/v1.0.0-legacy"
   }
 ]

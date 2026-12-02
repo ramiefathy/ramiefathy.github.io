@@ -64,4 +64,17 @@ describe('ConceptMapDiagram', () => {
     expect(edge.getAttribute('d')).not.toMatch(/NaN|Infinity|-Infinity/);
     expect(svg.querySelectorAll('[data-diagram-node] tspan').length).toBeGreaterThan(2);
   });
+
+  it('MIND-02: supports keyboard Enter/Space activation and role="button"', async () => {
+    const handler = vi.fn();
+    const { container } = render(<ConceptMapDiagram diagram={fixture} onSelect={handler} />);
+    await waitFor(() => expect(container.querySelectorAll('[data-cm-node]').length).toBe(3));
+    const node = container.querySelector('[data-cm-node]')!;
+    expect(node).toHaveAttribute('role', 'button');
+    expect(node).toHaveAttribute('tabindex', '0');
+    expect(node).toHaveAttribute('aria-label', 'A');
+    fireEvent.keyDown(node, { key: 'Enter' });
+    fireEvent.keyDown(node, { key: ' ' });
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
 });

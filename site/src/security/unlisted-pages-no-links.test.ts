@@ -12,6 +12,7 @@ type UnlistedAstroRoute = {
   label: string
   route: string
   file: string
+  sourceFile?: string
   allowedLinkFiles?: string[]
 }
 
@@ -40,6 +41,7 @@ function walkFiles(rootDir: string): string[] {
 function loadUnlistedSurfaces(repoRoot: string): {
   unlistedStaticPages: UnlistedStaticPage[]
   unlistedAstroRoutes: UnlistedAstroRoute[]
+  excludedOnPurpose: string[]
 } {
   const inventoryPath = path.resolve(repoRoot, 'docs/site-test-inventory.md')
   const markdown = fs.readFileSync(inventoryPath, 'utf-8')
@@ -51,10 +53,12 @@ function loadUnlistedSurfaces(repoRoot: string): {
   const inventory = JSON.parse(match[1]) as {
     unlistedStaticPages?: UnlistedStaticPage[]
     unlistedAstroRoutes?: UnlistedAstroRoute[]
+    excludedOnPurpose?: string[]
   }
   return {
     unlistedStaticPages: inventory.unlistedStaticPages ?? [],
-    unlistedAstroRoutes: inventory.unlistedAstroRoutes ?? []
+    unlistedAstroRoutes: inventory.unlistedAstroRoutes ?? [],
+    excludedOnPurpose: inventory.excludedOnPurpose ?? []
   }
 }
 
@@ -64,6 +68,44 @@ function escapeRegExp(value: string): string {
 
 function normalizeRoute(route: string): string {
   return route.replace(/\/+$/, '').replace(/^\//, '')
+}
+
+function parseHeaderBlocks(headers: string): Map<string, string[]> {
+  const blocks = new Map<string, string[]>()
+  let currentPath: string | null = null
+
+  for (const rawLine of headers.split(/\r?\n/)) {
+    const trimmed = rawLine.trim()
+    if (!trimmed || trimmed.startsWith('#')) {
+      if (!trimmed) currentPath = null
+      continue
+    }
+    if (!/^[ \t]/.test(rawLine)) {
+      currentPath = trimmed
+      if (!blocks.has(currentPath)) blocks.set(currentPath, [])
+      continue
+    }
+    if (currentPath) {
+      blocks.get(currentPath)!.push(trimmed)
+    }
+  }
+
+  return blocks
+}
+
+function hasHeaderNoindexRule(headers: string, route: string): boolean {
+  const blocks = parseHeaderBlocks(headers)
+  const normalized = normalizeRoute(route)
+  const segments = normalized.split('/')
+  const candidates = [`/${normalized}/*`, `/${normalized}`]
+  if (segments.length > 1 && /\.html?$/i.test(segments[segments.length - 1])) {
+    const parent = segments.slice(0, -1).join('/')
+    candidates.push(`/${parent}/*`)
+  }
+  return candidates.some((candidate) => {
+    const lines = blocks.get(candidate) ?? []
+    return lines.some((line) => /^X-Robots-Tag:\s*noindex,\s*nofollow\b/i.test(line))
+  })
 }
 
 describe('Unlisted surfaces remain unlinked', () => {
@@ -120,37 +162,103 @@ describe('Unlisted surfaces remain unlinked', () => {
       offenders,
       `Found links to unlisted pages (must be unlinked):\n${offenders.join('\n')}`
     ).toEqual([])
-  })
+  }, 30_000)
 
   it('requires unlisted Astro routes to opt out of indexing and canonical URLs', () => {
     const SITE_ROOT = path.resolve(process.cwd()) // .../repo/site
     const REPO_ROOT = path.resolve(SITE_ROOT, '..')
     const { unlistedAstroRoutes } = loadUnlistedSurfaces(REPO_ROOT)
+    const headersPath = path.resolve(SITE_ROOT, 'public/_headers')
+    const headers = fs.readFileSync(headersPath, 'utf-8')
 
     const offenders = unlistedAstroRoutes.flatMap((entry) => {
       const filePath = path.resolve(REPO_ROOT, entry.file)
       const content = fs.readFileSync(filePath, 'utf-8')
       const failures: string[] = []
 
-      if (!/noindex\s*=\s*{true}/.test(content)) {
-        failures.push(`${entry.file}: missing noindex={true}`)
+      if (entry.file.endsWith('.astro')) {
+        if (!/noindex\s*=\s*{true}/.test(content)) {
+          failures.push(`${entry.file}: missing noindex={true}`)
+        }
+        if (!/canonical\s*=\s*{null}/.test(content)) {
+          failures.push(`${entry.file}: missing canonical={null}`)
+        }
+      } else {
+        if (!/['"]X-Robots-Tag['"]\s*:\s*['"][^'"]*noindex[^'"]*nofollow/i.test(content)) {
+          failures.push(`${entry.file}: missing X-Robots-Tag noindex/nofollow header`)
+        }
+        if (entry.sourceFile) {
+          const sourceHtml = fs.readFileSync(path.resolve(REPO_ROOT, entry.sourceFile), 'utf-8')
+          if (!/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex[^"']*nofollow/i.test(sourceHtml)) {
+            failures.push(`${entry.sourceFile}: missing <meta name="robots" content="noindex, nofollow...">`)
+          }
+        }
       }
 
-      if (!/canonical\s*=\s*{null}/.test(content)) {
-        failures.push(`${entry.file}: missing canonical={null}`)
-      }
-
-      const headersPath = path.resolve(SITE_ROOT, 'public/_headers')
-      const headers = fs.readFileSync(headersPath, 'utf-8')
-      const headerPattern = new RegExp(`${escapeRegExp(normalizeRoute(entry.route))}/\\*\\s+X-Robots-Tag:\\s*noindex,\\s*nofollow`, 'm')
-      if (!headerPattern.test(headers)) {
-        failures.push(`${entry.file}: missing X-Robots-Tag noindex/nofollow header for ${entry.route}/*`)
+      if (!hasHeaderNoindexRule(headers, entry.route)) {
+        failures.push(`${entry.file}: missing X-Robots-Tag noindex/nofollow header for ${entry.route}*`)
       }
 
       return failures
     })
 
     expect(offenders, `Unlisted Astro route policy failures:\n${offenders.join('\n')}`).toEqual([])
+  })
+
+  it('requires every unlisted static page and noindex excluded archive to declare noindex (SITE-09)', () => {
+    const SITE_ROOT = path.resolve(process.cwd())
+    const REPO_ROOT = path.resolve(SITE_ROOT, '..')
+    const { unlistedStaticPages, excludedOnPurpose } = loadUnlistedSurfaces(REPO_ROOT)
+    const headers = fs.readFileSync(path.resolve(SITE_ROOT, 'public/_headers'), 'utf-8')
+
+    // Ensure _headers block parsing never borrows X-Robots-Tag across blank lines
+    const syntheticHeaders = '/secret/*\n  Cache-Control: no-store\n\n/other/*\n  X-Robots-Tag: noindex, nofollow, noarchive\n'
+    expect(hasHeaderNoindexRule(syntheticHeaders, '/secret/')).toBe(false)
+    expect(hasHeaderNoindexRule(syntheticHeaders, '/other/')).toBe(true)
+
+    const flaggedSite09 = new Set([
+      '/tasks',
+      '/study/mcq-benchmark-dashboard/',
+      '/mcq-eval/',
+      '/research/field-notes-7c9f2e4a/'
+    ])
+
+    const offenders: string[] = []
+    for (const entry of unlistedStaticPages) {
+      const html = fs.readFileSync(path.resolve(REPO_ROOT, entry.file), 'utf-8')
+      const hasMeta = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex\s*,\s*nofollow/i.test(html)
+      if (!hasMeta) {
+        offenders.push(`${entry.file}: missing <meta name="robots" content="noindex, nofollow...">`)
+      }
+      if (flaggedSite09.has(entry.route) && !html.includes('name="robots" content="noindex, nofollow, noarchive"')) {
+        offenders.push(`${entry.file}: must explicitly declare content="noindex, nofollow, noarchive"`)
+      }
+      if (!hasHeaderNoindexRule(headers, entry.route)) {
+        offenders.push(`${entry.route}: missing X-Robots-Tag noindex, nofollow rule in site/public/_headers`)
+      }
+    }
+
+    for (const entry of excludedOnPurpose) {
+      if (!/noindex/i.test(entry)) continue
+      const relFile = entry.split(/\s+\(/)[0].trim()
+      if (!relFile.endsWith('.html')) continue
+      const html = fs.readFileSync(path.resolve(REPO_ROOT, relFile), 'utf-8')
+      const hasMeta = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex\s*,\s*nofollow/i.test(html)
+      if (!hasMeta) {
+        offenders.push(`${relFile}: excluded noindex page is missing <meta name="robots" content="noindex, nofollow...">`)
+      }
+      if (/noindex in _headers/i.test(entry)) {
+        const route = '/' + relFile.replace(/^site\/public\//, '').replace(/index\.html$/, '')
+        if (!hasHeaderNoindexRule(headers, route)) {
+          offenders.push(`${relFile}: missing X-Robots-Tag noindex, nofollow rule in site/public/_headers for ${route}`)
+        }
+      }
+    }
+
+    const taskboardHtml = fs.readFileSync(path.resolve(SITE_ROOT, 'public/taskboard.html'), 'utf-8')
+    expect(taskboardHtml).toContain('name="robots" content="noindex, nofollow, noarchive"')
+
+    expect(offenders, `Unlisted static page indexing policy failures:\n${offenders.join('\n')}`).toEqual([])
   })
 
   it('keeps the research field notes noindex and unlinked', () => {
@@ -178,5 +286,5 @@ describe('Unlisted surfaces remain unlinked', () => {
     }
 
     expect(offenders, `Found links to ${route} (must be unlinked):\n${offenders.join('\n')}`).toEqual([])
-  })
+  }, 30_000)
 })

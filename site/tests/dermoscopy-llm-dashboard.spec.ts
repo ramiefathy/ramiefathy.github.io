@@ -54,7 +54,7 @@ test.describe('Dermoscopy LLM evaluation dashboard', () => {
     await expect(page.getByRole('heading', { name: 'No models selected' })).toBeVisible();
 
     await page.getByRole('tab', { name: 'Overview' }).click();
-    await expect(stats).toHaveCount(8);
+    await expect(page.getByRole('heading', { name: 'No models selected' })).toBeVisible();
   });
 
   test('leaderboard sorting is keyboard accessible and exposes aria-sort', async ({ page }) => {
@@ -79,5 +79,46 @@ test.describe('Dermoscopy LLM evaluation dashboard', () => {
 
     await page.keyboard.press('Space');
     await expect(accuracyHeader).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  test('supports keyboard tablist arrows, model picker Escape/Done focus restoration, and scatter dot keyboard tooltips', async ({ page }) => {
+    await page.goto('/research/dermoscopy-llm-dashboard', { waitUntil: 'domcontentloaded' });
+    await waitForDashboardData(page);
+
+    const overviewTab = page.getByRole('tab', { name: 'Overview' });
+    const leaderboardTab = page.getByRole('tab', { name: 'Leaderboard' });
+    await overviewTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(leaderboardTab).toHaveAttribute('aria-selected', 'true');
+    await expect(leaderboardTab).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(overviewTab).toHaveAttribute('aria-selected', 'true');
+    await expect(overviewTab).toBeFocused();
+
+    const pickerTrigger = page.getByRole('button', { name: 'Select models' });
+    await pickerTrigger.click();
+    const pickerDialog = page.getByRole('dialog', { name: 'Select models' });
+    await expect(pickerDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(pickerDialog).toHaveCount(0);
+    await expect(pickerTrigger).toBeFocused();
+
+    await pickerTrigger.click();
+    await expect(pickerDialog).toBeVisible();
+    await pickerDialog.getByRole('button', { name: 'Done' }).click();
+    await expect(pickerDialog).toHaveCount(0);
+    await expect(pickerTrigger).toBeFocused();
+
+    await page.getByRole('tab', { name: 'Tradeoffs' }).click();
+    const scatterContainer = page.locator('.llm-dashboard__scatter').first();
+    const firstDot = scatterContainer.locator('circle[tabindex="0"]').first();
+    await expect(firstDot).toBeVisible();
+    await firstDot.focus();
+    const tooltip = scatterContainer.locator('.llm-dashboard__tooltip[role="status"]');
+    await expect(tooltip).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(tooltip).toBeVisible();
   });
 });

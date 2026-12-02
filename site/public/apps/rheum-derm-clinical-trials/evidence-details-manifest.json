@@ -54,11 +54,11 @@
     }
   ],
   "enhancedArtifact": {
-    "htmlBytes": 1237210,
-    "htmlSha256": "5648daf1a29433105d1a4ec7b83b1bcdf3fdab201b05dbf49ee36d37e076d5a7"
+    "htmlBytes": 1247671,
+    "htmlSha256": "1efcd0e0692bce77bdaf2a27322264a37847037a2b582ff4b8ce9b8cb5f1f702"
   },
   "releaseBoundaries": {
-    "engineeringVerification": "Passed: 5 Node contract tests, 4 focused Chromium tests, 217 repository Vitest tests, exact artifact hash checks, and a production Astro build on 2026-08-12.",
+    "engineeringVerification": "Supersedes the 2026-08-12 1,237,210-byte build. Verified locally in the remediation suite: Node evidence-detail tests, Vitest security/contract tests, Chromium Playwright specs, and exact artifact hash checks.",
     "clinicalFacultyReview": "Not performed; required before treating the normalized regimen text as clinically approved content.",
     "deployment": "Not deployed by this revision."
   }

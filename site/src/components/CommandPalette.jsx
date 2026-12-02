@@ -26,6 +26,7 @@ const DESTINATIONS = [
   { label: 'Apps & projects', href: '/apps', keywords: 'apps projects software tools ramie scribe navigator mind maps skinoculars' },
   { label: 'Research', href: '/research', keywords: 'research publications papers scholarship dermoscopy dashboard' },
   { label: 'Blog', href: '/blog', keywords: 'blog writing essays media' },
+  { label: 'Legacy archive', href: '/legacy', keywords: 'legacy archive reports historical prototypes' },
   { label: 'Contact', href: '/contact', keywords: 'contact email reach collaborate speaking' }
 ];
 

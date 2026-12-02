@@ -232,3 +232,114 @@ test('missing optional checklist-clear control does not prevent reference initia
   await expect(page.locator(cards)).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('acitretin has no REMS badge, unreviewed entries show review-status badge, favorites panel works, and comparison escapes HTML', async ({ page }) => {
+  await blockExternalRequests(page);
+  await page.goto(route, { waitUntil: 'networkidle' });
+
+  await page.fill('#search-input', 'acitretin');
+  const acitretinCard = page.locator(cards, { hasText: 'Acitretin' });
+  await expect(acitretinCard).toHaveCount(1);
+  await expect(acitretinCard.locator('.risk-badge', { hasText: 'REMS program' })).toHaveCount(0);
+  await expect(acitretinCard.locator('.review-status-badge--unreviewed')).toContainText('Unreviewed');
+
+  await acitretinCard.locator('.favorite-btn').click();
+  await expect(page.locator('#favorites-list')).toContainText('Acitretin');
+  await page.click('#reset-filters');
+  await page.click('#favorites-only-btn');
+  await expect(page.locator(cards)).toHaveCount(1);
+  await expect(page.locator(cards).first()).toContainText('Acitretin');
+  await page.click('#favorites-only-btn');
+
+  await page.fill('#search-input', 'methotrexate');
+  const mtxCard = page.locator(cards, { hasText: 'Methotrexate' }).first();
+  await mtxCard.locator('.compare-btn').click();
+  await expect(page.locator('#comparison-view')).toContainText('<50 mL/min');
+  await expect(page.locator('#comparison-view')).toContainText('Contraindications / precautions');
+
+  // Oral thrombosis badges must never display IVIG hydration/infusion text.
+  for (const oralName of ['Upadacitinib', 'Thalidomide']) {
+    await page.fill('#search-input', oralName);
+    const badge = page.locator(cards, { hasText: oralName }).first().locator('.risk-badge', { hasText: 'Thrombosis risk' });
+    await expect(badge).toBeVisible();
+    await expect(badge).not.toHaveAttribute('data-tooltip', /infusion/i);
+    await expect(badge).not.toHaveAttribute('aria-label', /infusion/i);
+  }
+  await page.fill('#search-input', 'IVIG');
+  const ivigBadge = page.locator(cards, { hasText: 'IVIG' }).first().locator('.risk-badge', { hasText: 'Thrombosis risk' });
+  await expect(ivigBadge).toHaveAttribute('data-tooltip', /infusion/i);
+});
+
+test.describe('Biologic monitoring XSS escaping and keyboard/export regressions', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('comparison and cards escape injected HTML payloads without executing scripts', async ({ page }) => {
+    await blockExternalRequests(page);
+    await page.route('**/biologic-monitoring-dashboard/data.js', async (routeReq) => {
+      const response = await routeReq.fetch();
+      const body = await response.text();
+      const poisoned = `${body}\nconst __mtx = monitoringEntries.find((item) => item.id === 'methotrexate'); if (__mtx) { __mtx.summary += ' <img src=x onerror="window.__xss=1">'; __mtx.cautions += ' <script>window.__xss=2</script>'; __mtx.name += ' <b>XSS</b>'; }\n`;
+      await routeReq.fulfill({ response, body: poisoned, contentType: 'application/javascript' });
+    });
+
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await page.fill('#search-input', 'methotrexate');
+    const mtxCard = page.locator(cards).first();
+    await expect(mtxCard).toContainText('<img src=x onerror="window.__xss=1">');
+    await mtxCard.locator('.compare-btn').click();
+
+    const cmp = page.locator('#comparison-view');
+    await expect(cmp).toBeVisible();
+    await expect(cmp).toContainText('<img src=x onerror="window.__xss=1">');
+    await expect(cmp).toContainText('<script>window.__xss=2</script>');
+    await expect(cmp).toContainText('<b>XSS</b>');
+    await expect(cmp.locator('img')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__xss)).toBeUndefined();
+  });
+
+  test('panel Hide/Show round-trip, Escape filter closing, arrow-key detail tabs, and CSV UTF-8 BOM', async ({ page }) => {
+    await blockExternalRequests(page);
+    await page.goto(route, { waitUntil: 'networkidle' });
+
+    const favToggle = page.locator('button.panel-close[data-panel="favorites"]');
+    const favPanel = page.locator('#favorites-panel');
+    await expect(favToggle).toBeVisible();
+    await expect(favToggle).toHaveAttribute('aria-expanded', 'true');
+    await favToggle.click();
+    await expect(favPanel).toHaveClass(/is-collapsed/);
+    await expect(favToggle).toBeVisible();
+    await expect(favToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(favToggle).toHaveText('Show');
+    await favToggle.click();
+    await expect(favPanel).not.toHaveClass(/is-collapsed/);
+    await expect(favToggle).toHaveAttribute('aria-expanded', 'true');
+
+    const riskDropdownToggle = page.locator('[data-dropdown] [data-dropdown-toggle]').first();
+    await riskDropdownToggle.click();
+    await expect(page.locator('[data-dropdown].is-open')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-dropdown].is-open')).toHaveCount(0);
+    await expect(riskDropdownToggle).toBeFocused();
+
+    const firstCard = page.locator(cards).first();
+    await firstCard.locator('[data-action="toggle-details"]').click();
+    const firstTab = firstCard.locator('[role="tab"]').first();
+    const secondTab = firstCard.locator('[role="tab"]').nth(1);
+    await expect(firstTab).toBeVisible();
+    await firstTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(secondTab).toHaveAttribute('aria-selected', 'true');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.click('#export-csv')
+    ]);
+    const stream = await download.createReadStream();
+    expect(stream).not.toBeNull();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream!) chunks.push(Buffer.from(chunk));
+    const csvText = Buffer.concat(chunks).toString('utf8');
+    expect(csvText.charCodeAt(0)).toBe(0xfeff);
+    expect(csvText).toContain('"Name","Category","Agents"');
+  });
+});
