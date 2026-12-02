@@ -451,7 +451,7 @@ async def handler(websocket):
                     }))
                     log_event("rate_limited", client=client_key, session_id=session_id, retry_after=retry_after)
                     continue
-                if message["type"] in AI_GENERATION_TYPES:
+                if message is not None and message["type"] in AI_GENERATION_TYPES:
                     ai_allowed, ai_retry_after = ai_rate_limiter.allow(client_key)
                     if not ai_allowed:
                         await websocket.send(json.dumps({
