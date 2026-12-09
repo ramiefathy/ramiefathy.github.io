@@ -92,8 +92,9 @@ describe('Unlisted surfaces remain unlinked', () => {
 
     // We treat "unlinked" as: no navigational anchors/buttons/forms pointing to unlisted routes.
     // Redirect stubs (meta refresh / window.location.replace) are allowed so old entry points can forward.
-    const linkPatterns: RegExp[] = unlistedPages.flatMap((entry) => {
-      const route = escapeRegExp(normalizeRoute(entry.route))
+    const routes = unlistedPages.map((entry) => escapeRegExp(normalizeRoute(entry.route)))
+    const mentionsUnlistedRoute = new RegExp(routes.join('|'), 'i')
+    const linkPatterns: RegExp[] = routes.flatMap((route) => {
       return [
         new RegExp(`<a\\b[^>]*\\bhref\\s*=\\s*["']/?${route}(?:[/#?]|["'])`, 'i'),
         new RegExp(`<form\\b[^>]*\\baction\\s*=\\s*["']/?${route}(?:[/#?]|["'])`, 'i'),
@@ -110,7 +111,7 @@ describe('Unlisted surfaces remain unlinked', () => {
         if (!['.html', '.htm', '.js', '.ts', '.tsx', '.jsx', '.css', '.md', '.astro', '.json'].includes(ext)) continue
 
         const content = fs.readFileSync(file, 'utf-8')
-        if (linkPatterns.some((re) => re.test(content))) {
+        if (mentionsUnlistedRoute.test(content) && linkPatterns.some((re) => re.test(content))) {
           offenders.push(path.relative(REPO_ROOT, file))
         }
       }

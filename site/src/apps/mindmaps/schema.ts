@@ -18,7 +18,7 @@ const nodeSchema: z.ZodType<MindMapNode> = z.lazy(() =>
     name: z.string().min(1, 'Node name is required'),
     tooltip: tooltipSchema.optional(),
     tags: z.array(z.string()).optional(),
-    metadata: z.record(z.any()).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
     children: z.array(nodeSchema).optional()
   })
 );

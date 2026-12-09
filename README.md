@@ -28,7 +28,7 @@ This repository powers [ramiefathy.com](https://ramiefathy.com) (deployed via Cl
 
 ## Prerequisites
 
-- Node.js **22.12.0** (pinned in `.nvmrc` for CI parity) – download a local copy if your global installation differs.
+- Node.js **22.23.5** (pinned in `.nvmrc` for CI parity) – download a local copy if your global installation differs.
 - Python **3.11+** (for the AI Scribe backend) if you intend to run the websocket service locally.
 
 ## Getting Started
@@ -37,7 +37,7 @@ This repository powers [ramiefathy.com](https://ramiefathy.com) (deployed via Cl
 
 ```bash
 # Use the pinned Node version (matches CI)
-nvm use   # reads .nvmrc → 22.12.0
+nvm use   # reads .nvmrc → 22.23.5
 
 # Install static site dependencies
 npm --prefix site install
