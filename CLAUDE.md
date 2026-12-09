@@ -51,7 +51,7 @@ python -m compileall .                                     # syntax check (match
 
 ### Node version gotcha
 
-Root `.nvmrc` pins **22.12.0** (used by all CI jobs and GitHub Pages deploy). `site/.nvmrc` pins **20**. CI is authoritative — `npm --prefix site install` and `npm run site:build` are expected to work on Node 22.12 even though `site/package.json` declares `engines.node >= 22.12.0`. The README's portable-Node bootstrap (`/tmp/node20`) is legacy and only needed when no system Node is present.
+Use the Node version in the root `.nvmrc` for local installs and builds. The site’s `.nvmrc` and `.node-version`, GitHub CI, and the Pages build use the same version.
 
 ## Architecture
 

@@ -90,7 +90,8 @@ jobs:
           retention-days: 3
 
   e2e-playwright:
-    runs-on: ubuntu-latest
+    # The locked Playwright 1.57 browser binaries support Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2

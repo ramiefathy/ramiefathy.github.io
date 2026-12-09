@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { getMindMapDataset, listAvailableMindMaps } from '../../mindmaps/dataLoader';
-import { validateDiagram, validateMindMapManifest, validateMindMapDataset } from '../../mindmaps/schema';
+import { validateDiagram, validateMindMapManifest, validateMindMapDataset, validateMindMapNode } from '../../mindmaps/schema';
 import type { MindMapDataset } from '../../mindmaps/types';
+
+it('preserves string-keyed metadata on mind map nodes', () => {
+  const node = { id: 'root', name: 'Root', metadata: { source: 'reference', counts: [2, 3] } };
+  expect(validateMindMapNode(node)).toEqual({ ok: true, value: node });
+});
 
 describe('manifestSchema includes diagrams and comparisons (R2)', () => {
   it('manifestSchema preserves diagrams array — not stripped by Zod', () => {
