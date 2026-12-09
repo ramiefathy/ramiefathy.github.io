@@ -7,7 +7,7 @@ import apps from '../data/apps.json';
 import { publications } from '../data/publications.js';
 
 const featuredApps = apps
-  .filter((app) => app.status === 'active' && app.slug !== 'dermatology-scribe')
+  .filter((app) => app.status === 'active' && app.listed !== false && app.featured === true)
   .slice(0, 3);
 
 const featuredPublications = [...publications]
@@ -41,13 +41,13 @@ const activeAppCount = apps.filter((app) => app.status === 'active' && app.liste
             class="f-app"
             href={app.href}
             target={app.href.startsWith('http') ? '_blank' : undefined}
-            rel={app.href.startsWith('http') ? 'noreferrer' : undefined}
+            rel={app.href.startsWith('http') ? 'noopener noreferrer' : undefined}
           >
             <span class="f-app__idx">{String(idx + 1).padStart(2, '0')}</span>
             <span class="f-app__status">{app.runtimeStatus ?? 'running'}</span>
-            <h3 class="f-app__title">{app.name.replace(/^RAMIE - .*/, 'RAMIE')}</h3>
+            <h3 class="f-app__title">{app.name.replace(/^RAMIE\s*[-—]\s*.*/, 'RAMIE')}</h3>
             <p class="f-app__desc">{app.description}</p>
-            <span class="f-app__stack">{(app.stack || []).slice(0, 3).join(' · ').toLowerCase()}</span>
+            <span class="f-app__stack">{(app.stack || []).join(' · ').toLowerCase()}</span>
           </a>
         ))}
       </div>

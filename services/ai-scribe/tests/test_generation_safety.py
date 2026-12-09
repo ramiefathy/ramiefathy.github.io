@@ -205,6 +205,14 @@ async def test_old_encounter_suggestions_cannot_cross_reset(monkeypatch, finish)
     app.session_manager.remove_session(session_id)
 
 
+def test_oversized_image_is_rejected(monkeypatch, service):
+    import base64
+    monkeypatch.setattr(service_module.config, "MAX_IMAGE_BYTES", 8)
+    too_big = base64.b64encode(b"0123456789").decode("ascii")
+    with pytest.raises(GenerationError, match="maximum allowed size"):
+        service._content("synthetic", too_big, "image/png")
+
+
 def test_duration_uses_monotonic_clock_even_at_zero(monkeypatch):
     module = importlib.import_module("session_manager")
     clock = iter([0.0, 61.0])
@@ -308,7 +316,10 @@ async def test_handler_invalidates_before_cancellation_can_return_a_result(monke
 
     class Socket:
         remote_address = ("127.0.0.1", 0)
-        request = NS(path="/", headers={"Authorization": "Bearer " + app.issue_jwt("cancellation-" + operation)})
+        request = NS(path="/", headers={
+            "Authorization": "Bearer " + app.issue_jwt("cancellation-" + operation),
+            "Origin": "http://localhost:8765",
+        })
 
         async def send(self, text):
             messages.append(json.loads(text))
@@ -333,3 +344,90 @@ async def test_handler_invalidates_before_cancellation_can_return_a_result(monke
     assert "SYNTHETIC_STALE_ENCOUNTER" not in json.dumps(messages)
     session_id = next(message["sessionId"] for message in messages if message["type"] == "connection_ack")
     assert app.session_manager.get_session(session_id) is None
+
+
+@pytest.mark.asyncio
+async def test_disconnect_cancels_inflight_generation_without_blocking(monkeypatch):
+    started = asyncio.Event()
+    cancelled = []
+
+    async def slow_call(*args, **kwargs):
+        started.set()
+        try:
+            await asyncio.sleep(60)
+        except asyncio.CancelledError:
+            cancelled.append(True)
+            raise
+
+    monkeypatch.setattr(app, "gemini_service", NS(call_gemini_api=slow_call))
+
+    class ClosingSocket:
+        remote_address = ("127.0.0.1", 0)
+        close_code = None
+        request = NS(path="/", headers={
+            "Authorization": "Bearer " + app.issue_jwt("disconnect-cancel"),
+            "Origin": "http://localhost:8765",
+        })
+
+        async def send(self, text):
+            pass
+
+        async def close(self, **kwargs):
+            raise AssertionError("Unexpected close rejection")
+
+        async def __aiter__(self):
+            yield json.dumps({"type": "stop_finalize_recording", "data": {"transcript": "Synthetic consultation."}})
+            await asyncio.wait_for(started.wait(), timeout=2)
+            # Simulate clean WebSocket EOF after client disconnect.
+            self.close_code = 1000
+
+    await asyncio.wait_for(app.handler(ClosingSocket()), timeout=1.0)
+    assert cancelled == [True]
+
+
+@pytest.mark.asyncio
+async def test_stale_note_generation_cannot_overwrite_newer_note(monkeypatch):
+    first_release = asyncio.Event()
+    first_started = asyncio.Event()
+    messages = []
+
+    sep = "AI_ANALYSIS_SEPARATOR_V2"
+
+    async def sequenced_call(prompt, model_name=None, **kwargs):
+        if "Erythematous plaque" in prompt:
+            return "NEW_IMAGE_NOTE" + sep + "NEW_IMAGE_ANALYSIS"
+        first_started.set()
+        try:
+            await asyncio.wait_for(first_release.wait(), timeout=2)
+        except asyncio.CancelledError:
+            # Simulate a provider wrapper returning stale output during cancellation.
+            pass
+        return "OLD_STALE_NOTE" + sep + "OLD_STALE_ANALYSIS"
+
+    from gemini_service import GeminiService
+    parser = GeminiService.parse_initial_generation.__get__(object(), GeminiService)
+    monkeypatch.setattr(app, "gemini_service", NS(call_gemini_api=sequenced_call, parse_initial_generation=parser))
+
+    class RaceSocket:
+        remote_address = ("127.0.0.1", 0)
+        request = NS(path="/", headers={
+            "Authorization": "Bearer " + app.issue_jwt("note-seq-race"),
+            "Origin": "http://localhost:8765",
+        })
+
+        async def send(self, text):
+            messages.append(json.loads(text))
+
+        async def close(self, **kwargs):
+            raise AssertionError("Unexpected close rejection")
+
+        async def __aiter__(self):
+            yield json.dumps({"type": "stop_finalize_recording", "data": {"transcript": "Initial consultation."}})
+            await asyncio.wait_for(first_started.wait(), timeout=2)
+            yield json.dumps({"type": "integrate_image_description", "data": {"description": "Erythematous plaque."}})
+            first_release.set()
+
+    await asyncio.wait_for(app.handler(RaceSocket()), timeout=5)
+    notes = [m.get("draftNote") for m in messages if m.get("type") == "initial_generation_complete"]
+    assert notes == ["NEW_IMAGE_NOTE"]
+    assert "OLD_STALE_NOTE" not in json.dumps(messages)

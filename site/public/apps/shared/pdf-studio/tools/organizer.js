@@ -3,13 +3,16 @@ import { createPdfDocument } from '../core/pdflib-runtime.js'
 import {
   clearElement,
   createEmptyState,
+  createFileDropzone,
   createOutputLink,
   createParagraph,
   createThumbnailBoard,
+  destroyLoadedPdf,
   downloadBytes,
   formatBytes,
   loadPdfFromFile,
-  renderPreviewPage
+  renderPreviewPage,
+  revokeOutputUrls
 } from './common.js'
 
 export const id = 'organizer'
@@ -33,6 +36,7 @@ export async function mount(context) {
 
   let loadedDocument = null
   let thumbnailBoard = null
+  let dropzone = null
   let pageOrder = []
   let selectedPages = new Set()
   let previewRenderVersion = 0
@@ -41,21 +45,6 @@ export async function mount(context) {
   const pageRotations = new Map()
 
   const fileSection = createSection('Load PDF')
-  const fileInputWrapper = document.createElement('div')
-  fileInputWrapper.className = 'cl-file-input'
-  fileInputWrapper.innerHTML = `
-    <input type="file" id="organizer-file-input" accept=".pdf">
-    <label for="organizer-file-input" class="cl-file-input__trigger legacy-focus-ring">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="17 8 12 3 7 8"></polyline>
-        <line x1="12" y1="3" x2="12" y2="15"></line>
-      </svg>
-      <span class="cl-file-input__label">Choose PDF file</span>
-    </label>
-    <span class="cl-file-input__status" id="organizer-file-status">No file selected</span>
-  `
-  fileSection.append(fileInputWrapper)
 
   const toolbarSection = createSection('Page Actions')
   const toolbar = document.createElement('div')
@@ -63,6 +52,8 @@ export async function mount(context) {
   toolbar.innerHTML = `
     <button class="cl-btn-secondary legacy-focus-ring" type="button" data-action="rotate-left">Rotate ⟲</button>
     <button class="cl-btn-secondary legacy-focus-ring" type="button" data-action="rotate-right">Rotate ⟳</button>
+    <button class="cl-btn-secondary legacy-focus-ring" type="button" data-action="move-left" title="Move selected page earlier (Alt+Left)">Move ◀</button>
+    <button class="cl-btn-secondary legacy-focus-ring" type="button" data-action="move-right" title="Move selected page later (Alt+Right)">Move ▶</button>
     <button class="cl-btn-secondary legacy-focus-ring" type="button" data-action="delete-toggle">Delete / Restore</button>
     <button class="cl-btn-secondary legacy-focus-ring" type="button" data-action="undo">Undo</button>
     <button class="cl-btn-secondary legacy-focus-ring" type="button" data-action="redo">Redo</button>
@@ -77,8 +68,6 @@ export async function mount(context) {
   thumbBoard.className = 'pdf-thumb-board'
   thumbBoard.append(createEmptyState('No pages to show', 'Load a PDF to see page thumbnails.'))
   boardSection.append(thumbBoard)
-
-  primaryPanel.append(fileSection, toolbarSection, boardSection)
 
   const inspectorSection = createSection('Inspector')
   const previewFrame = document.createElement('div')
@@ -114,10 +103,6 @@ export async function mount(context) {
   outputResults.append(createEmptyState('No output yet', 'Load a PDF and run the tool to generate output.'))
   outputSection.append(outputActions, outputResults)
 
-  secondaryPanel.append(inspectorSection, preflightSection, outputSection)
-
-  const fileInput = fileInputWrapper.querySelector('input[type="file"]')
-  const fileStatus = fileInputWrapper.querySelector('#organizer-file-status')
   const selectionSummary = toolbar.querySelector('#organizer-selection-summary')
 
   const refreshSummary = () => {
@@ -173,6 +158,13 @@ export async function mount(context) {
     return previewRenderChain
   }
 
+  const refreshActivePreview = async () => {
+    const firstSelected = Array.from(selectedPages)[0] ?? pageOrder[0]
+    if (firstSelected) {
+      await schedulePreviewForPage(firstSelected)
+    }
+  }
+
   const applyRotation = async (deltaDegrees) => {
     if (!selectedPages.size) return
     const targetPages = Array.from(selectedPages)
@@ -199,6 +191,29 @@ export async function mount(context) {
     if (firstPage) {
       await schedulePreviewForPage(firstPage)
     }
+  }
+
+  const moveSelectedPage = async (delta) => {
+    if (selectedPages.size !== 1 || !thumbnailBoard) return
+    const targetPage = Array.from(selectedPages)[0]
+    const currentIndex = pageOrder.indexOf(targetPage)
+    const nextIndex = Math.min(pageOrder.length - 1, Math.max(0, currentIndex + delta))
+    if (currentIndex < 0 || nextIndex === currentIndex) return
+    const destinationPage = pageOrder[nextIndex]
+    const previousOrder = [...pageOrder]
+    const nextOrder = reorderPages(previousOrder, targetPage, destinationPage)
+    await commandStack.execute({
+      do: async () => {
+        pageOrder = nextOrder
+        thumbnailBoard.updateOrder(pageOrder)
+        refreshSummary()
+      },
+      undo: async () => {
+        pageOrder = previousOrder
+        thumbnailBoard.updateOrder(pageOrder)
+        refreshSummary()
+      }
+    })
   }
 
   const toggleDeleteSelection = async () => {
@@ -234,14 +249,18 @@ export async function mount(context) {
 
     if (action === 'rotate-left') await applyRotation(-90)
     if (action === 'rotate-right') await applyRotation(90)
+    if (action === 'move-left') await moveSelectedPage(-1)
+    if (action === 'move-right') await moveSelectedPage(1)
     if (action === 'delete-toggle') await toggleDeleteSelection()
     if (action === 'undo') {
       await commandStack.undo()
       refreshBoardState()
+      await refreshActivePreview()
     }
     if (action === 'redo') {
       await commandStack.redo()
       refreshBoardState()
+      await refreshActivePreview()
     }
     if (action === 'reset') {
       pageOrder = Array.from({ length: loadedDocument?.pageCount || 0 }, (_, index) => index + 1)
@@ -249,71 +268,96 @@ export async function mount(context) {
       pageRotations.clear()
       commandStack.clear()
       refreshBoardState()
+      await refreshActivePreview()
     }
   })
 
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0]
+  const handleLoadFiles = async (files) => {
+    const file = files[0]
     if (!file) return
 
-    fileStatus.textContent = file.name
-    outputResults.replaceChildren(createEmptyState('No output yet', 'Run the tool to generate an updated PDF.'))
+    try {
+      context.setStatus('')
+      const nextDocument = await loadPdfFromFile(file)
+      destroyLoadedPdf(loadedDocument)
+      loadedDocument = nextDocument
 
-    loadedDocument = await loadPdfFromFile(file)
-    previewEmpty.remove()
-    previewCanvas.hidden = false
-    pageOrder = Array.from({ length: loadedDocument.pageCount }, (_, index) => index + 1)
-    selectedPages = new Set()
-    deletedPages.clear()
-    pageRotations.clear()
-    commandStack.clear()
+      dropzone.setStatus(file.name)
+      clearElement(outputResults)
+      outputResults.append(createEmptyState('No output yet', 'Run the tool to generate an updated PDF.'))
 
-    if (thumbnailBoard) {
-      thumbnailBoard.destroy()
-    }
+      previewEmpty.remove()
+      previewCanvas.hidden = false
+      pageOrder = Array.from({ length: loadedDocument.pageCount }, (_, index) => index + 1)
+      selectedPages = new Set()
+      deletedPages.clear()
+      pageRotations.clear()
+      commandStack.clear()
 
-    thumbnailBoard = createThumbnailBoard({
-      board: thumbBoard,
-      pdfJsDoc: loadedDocument.pdfJsDoc,
-      pages: pageOrder,
-      selectedPages,
-      onSelectionChange(nextSelectedPages) {
-        selectedPages = new Set(nextSelectedPages)
-        refreshSummary()
-        const focusPage = nextSelectedPages[0]
-        if (focusPage) {
-          schedulePreviewForPage(focusPage)
-        }
-      },
-      onOrderChange(fromPage, toPage) {
-        const previousOrder = [...pageOrder]
-        const nextOrder = reorderPages(previousOrder, fromPage, toPage)
-        commandStack.execute({
-          do: async () => {
-            pageOrder = nextOrder
-            thumbnailBoard.updateOrder(pageOrder)
-            refreshSummary()
-          },
-          undo: async () => {
-            pageOrder = previousOrder
-            thumbnailBoard.updateOrder(pageOrder)
-            refreshSummary()
-          }
-        }).catch((error) => console.error(error))
-      },
-      getStateForPage(pageNumber) {
-        return {
-          rotation: pageRotations.get(pageNumber) || 0,
-          deleted: deletedPages.has(pageNumber)
-        }
+      if (thumbnailBoard) {
+        thumbnailBoard.destroy()
       }
-    })
 
-    selectedPages = new Set([1])
-    thumbnailBoard.selectPages([1])
-    await schedulePreviewForPage(1)
-    refreshSummary()
+      thumbnailBoard = createThumbnailBoard({
+        board: thumbBoard,
+        pdfJsDoc: loadedDocument.pdfJsDoc,
+        pages: pageOrder,
+        selectedPages,
+        onSelectionChange(nextSelectedPages) {
+          selectedPages = new Set(nextSelectedPages)
+          refreshSummary()
+          const focusPage = nextSelectedPages[0]
+          if (focusPage) {
+            schedulePreviewForPage(focusPage)
+          }
+        },
+        onOrderChange(fromPage, toPage) {
+          const previousOrder = [...pageOrder]
+          const nextOrder = reorderPages(previousOrder, fromPage, toPage)
+          commandStack.execute({
+            do: async () => {
+              pageOrder = nextOrder
+              thumbnailBoard.updateOrder(pageOrder)
+              refreshSummary()
+            },
+            undo: async () => {
+              pageOrder = previousOrder
+              thumbnailBoard.updateOrder(pageOrder)
+              refreshSummary()
+            }
+          }).catch((error) => console.error(error))
+        },
+        getStateForPage(pageNumber) {
+          return {
+            rotation: pageRotations.get(pageNumber) || 0,
+            deleted: deletedPages.has(pageNumber)
+          }
+        }
+      })
+
+      selectedPages = new Set([1])
+      thumbnailBoard.selectPages([1])
+      await schedulePreviewForPage(1)
+      refreshSummary()
+    } catch (error) {
+      console.warn(error)
+      dropzone.setStatus('Failed to load PDF')
+      context.setStatus(`Could not load ${file.name}: ${error?.message || 'invalid or encrypted PDF.'}`, 'error')
+    }
+  }
+
+  dropzone = createFileDropzone({
+    id: 'organizer-file-input',
+    accept: '.pdf',
+    buttonLabel: 'Choose PDF file',
+    statusId: 'organizer-file-status',
+    statusText: 'No file selected',
+    onFiles: handleLoadFiles
   })
+  fileSection.append(dropzone.wrapper)
+
+  primaryPanel.append(fileSection, toolbarSection, boardSection)
+  secondaryPanel.append(inspectorSection, preflightSection, outputSection)
 
   const exportUpdatedPdf = async (pagesToExport, filename) => {
     if (!loadedDocument) return
@@ -326,18 +370,19 @@ export async function mount(context) {
 
     copiedPages.forEach((page, index) => {
       const sourcePageNumber = pagesToExport[index]
-      const rotation = pageRotations.get(sourcePageNumber) || 0
-      if (rotation) {
-        page.setRotation(degrees(rotation))
+      const deltaRotation = pageRotations.get(sourcePageNumber) || 0
+      if (deltaRotation) {
+        const existingAngle = page.getRotation()?.angle || 0
+        page.setRotation(degrees(((existingAngle + deltaRotation) % 360 + 360) % 360))
       }
       outputPdf.addPage(page)
     })
 
     const bytes = await outputPdf.save()
     downloadBytes(bytes, filename)
-    const outputLink = createOutputLink(filename, bytes)
-
     clearElement(outputResults)
+    const outputLink = createOutputLink(filename, bytes, outputResults)
+
     outputResults.append(
       createParagraph(`Generated ${filename} (${formatBytes(bytes.byteLength || bytes.length || 0)}).`, 'legacy-workflow__status'),
       outputLink
@@ -346,15 +391,27 @@ export async function mount(context) {
 
   exportButton.addEventListener('click', async () => {
     if (!loadedDocument) return
-    const finalPages = pageOrder.filter((page) => !deletedPages.has(page))
-    await exportUpdatedPdf(finalPages, `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_organized.pdf`)
+    try {
+      context.setStatus('')
+      const finalPages = pageOrder.filter((page) => !deletedPages.has(page))
+      await exportUpdatedPdf(finalPages, `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_organized.pdf`)
+    } catch (error) {
+      console.error(error)
+      context.setStatus(`Export failed: ${error?.message || 'unknown error.'}`, 'error')
+    }
   })
 
   extractSelectionButton.addEventListener('click', async () => {
     if (!loadedDocument || selectedPages.size === 0) return
-    const selection = pageOrder.filter((page) => selectedPages.has(page) && !deletedPages.has(page))
-    if (!selection.length) return
-    await exportUpdatedPdf(selection, `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_selection.pdf`)
+    try {
+      context.setStatus('')
+      const selection = pageOrder.filter((page) => selectedPages.has(page) && !deletedPages.has(page))
+      if (!selection.length) return
+      await exportUpdatedPdf(selection, `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_selection.pdf`)
+    } catch (error) {
+      console.error(error)
+      context.setStatus(`Extract selection failed: ${error?.message || 'unknown error.'}`, 'error')
+    }
   })
 
   const handleKeyDown = async (event) => {
@@ -380,12 +437,15 @@ export async function mount(context) {
 
   window.LegacyGuidance?.maybeShow('pdf-studio-organizer', [
     'Load a PDF and select one or more pages in the thumbnail board.',
-    'Use toolbar actions to rotate, delete, or reorder pages with drag and drop.',
+    'Use toolbar actions, drag-and-drop, or Alt+Arrow keys to rotate, delete, or reorder pages.',
     'Review preflight counts and export your updated PDF.'
   ])
 
   return () => {
     thumbnailBoard?.destroy()
+    dropzone?.destroy()
+    destroyLoadedPdf(loadedDocument)
+    revokeOutputUrls(outputResults)
     document.removeEventListener('keydown', handleKeyDown)
   }
 }

@@ -9,12 +9,12 @@ export interface DecisionTreeDiagramProps {
 
 const NODE_FILL: Record<DecisionTreeStep['type'], string> = {
   decision: 'var(--mm-node-fill, #fbf8f1)',
-  action: 'color-mix(in oklab, var(--moss, #5b7058), white 88%)',
-  terminal: 'color-mix(in oklab, var(--terracotta, #c2674a), white 78%)',
+  action: 'color-mix(in oklab, var(--mm-moss, #485e45), white 86%)',
+  terminal: 'color-mix(in oklab, var(--mm-accent, #b54d30), white 80%)',
 };
 
 function renderShape(node: DecisionTreeLayoutNode) {
-  const stroke = 'var(--mm-node-stroke, var(--ink, #0a0a0a))';
+  const stroke = 'var(--mm-node-stroke, #0a0a0a)';
   if (node.type === 'decision') {
     return (
       <polygon
@@ -60,7 +60,7 @@ function MultilineText({
       fontFamily="var(--font-display, sans-serif)"
       fontWeight={500}
       fontSize={fontSize}
-      fill="var(--mm-text, var(--ink, #0a0a0a))"
+      fill="var(--mm-text, #0a0a0a)"
     >
       {lines.map((line, index) => (
         <tspan key={`${line}-${index}`} x={x} y={firstY + index * lineHeight}>
@@ -73,20 +73,34 @@ function MultilineText({
 
 export function DecisionTreeDiagram({ diagram, onSelect }: DecisionTreeDiagramProps) {
   const [layout, setLayout] = useState<DiagramLayout<DecisionTreeLayoutNode> | null>(null);
+  const [layoutError, setLayoutError] = useState<string | null>(null);
   const stepById = new Map(diagram.data.steps.map((step) => [step.id, step]));
 
   useEffect(() => {
     let cancelled = false;
     setLayout(null);
+    setLayoutError(null);
     import('./layoutEngine')
       .then(({ layoutDecisionTreeDiagram }) => layoutDecisionTreeDiagram(diagram))
       .then((nextLayout) => {
         if (!cancelled) setLayout(nextLayout);
+      })
+      .catch((error) => {
+        console.error('Failed to lay out decision tree diagram', error);
+        if (!cancelled) setLayoutError('Unable to lay out this decision tree diagram.');
       });
     return () => {
       cancelled = true;
     };
   }, [diagram]);
+
+  if (layoutError) {
+    return (
+      <div className="diagram-canvas diagram-canvas--decision-tree diagram-canvas--placeholder" role="alert">
+        <p>{layoutError}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="diagram-canvas diagram-canvas--decision-tree">
@@ -94,7 +108,7 @@ export function DecisionTreeDiagram({ diagram, onSelect }: DecisionTreeDiagramPr
         viewBox={`0 0 ${layout?.viewBox.width ?? 1} ${layout?.viewBox.height ?? 1}`}
         width={layout?.viewBox.width ?? 1}
         height={layout?.viewBox.height ?? 1}
-        role="img"
+        role="group"
         aria-label={diagram.title}
       >
         <defs>
@@ -107,7 +121,7 @@ export function DecisionTreeDiagram({ diagram, onSelect }: DecisionTreeDiagramPr
             markerHeight={6}
             orient="auto"
           >
-            <path d="M0,-5L10,0L0,5" fill="var(--mm-link, var(--rule-soft, rgba(10,10,10,0.42)))" />
+            <path d="M0,-5L10,0L0,5" fill="var(--mm-link, rgba(10,10,10,0.42))" />
           </marker>
         </defs>
         {layout && (
@@ -119,7 +133,7 @@ export function DecisionTreeDiagram({ diagram, onSelect }: DecisionTreeDiagramPr
                     data-diagram-edge={edge.id}
                     d={edge.path}
                     fill="none"
-                    stroke="var(--mm-link, var(--rule-soft, rgba(10,10,10,0.22)))"
+                    stroke="var(--mm-link, rgba(10,10,10,0.28))"
                     strokeWidth={1.5}
                     markerEnd={`url(#${edge.markerId})`}
                   />
@@ -132,7 +146,7 @@ export function DecisionTreeDiagram({ diagram, onSelect }: DecisionTreeDiagramPr
                       fontFamily="var(--font-mono, monospace)"
                       fontSize={edge.label.fontSize}
                       letterSpacing="0"
-                      fill="var(--terracotta, #c2674a)"
+                      fill="var(--mm-accent, #b54d30)"
                     >
                       {edge.label.lines.map((line, index) => (
                         <tspan key={`${line}-${index}`} x={edge.label!.x} dy={index === 0 ? 0 : '1.15em'}>
@@ -151,13 +165,23 @@ export function DecisionTreeDiagram({ diagram, onSelect }: DecisionTreeDiagramPr
                 return (
                   <g
                     key={node.id}
+                    className="diagram-node-interactive"
                     transform={`translate(${node.x}, ${node.y})`}
                     data-step-id={node.id}
                     data-diagram-node={node.id}
                     data-node-width={node.width}
                     data-node-height={node.height}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${step.prompt ?? 'Step'} (${step.type})`}
                     cursor="pointer"
                     onClick={() => onSelect(step)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onSelect(step);
+                      }
+                    }}
                   >
                     {renderShape(node)}
                     <MultilineText

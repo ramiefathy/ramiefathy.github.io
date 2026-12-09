@@ -55,35 +55,35 @@
                 <section class="ramie-actions" aria-label="Quick actions">
                     <p class="caption ramie-section-label">Quick actions</p>
                     <div class="ramie-quick-actions">
-                        <div class="cl-card ramie-action" id="startChatModeCard" role="button" tabindex="0" data-interactive="true">
-                            <div class="ramie-action__icon" aria-hidden="true">
+                        <button type="button" class="cl-card ramie-action" id="startChatModeCard" data-interactive="true">
+                            <span class="ramie-action__icon" aria-hidden="true">
                                 <span class="material-symbols-outlined">chat</span>
-                            </div>
-                            <div class="ramie-action__text">
-                                <h3 class="ramie-action__title">Start new conversation</h3>
-                                <p class="ramie-action__desc">Chat with image and document upload.</p>
-                            </div>
-                        </div>
+                            </span>
+                            <span class="ramie-action__text">
+                                <span class="ramie-action__title">Start new conversation</span>
+                                <span class="ramie-action__desc">Chat with image and document upload.</span>
+                            </span>
+                        </button>
 
-                        <div class="cl-card ramie-action" id="startTranscriptionModeCard" role="button" tabindex="0" data-interactive="true">
-                            <div class="ramie-action__icon ramie-action__icon--accent" aria-hidden="true">
+                        <button type="button" class="cl-card ramie-action" id="startTranscriptionModeCard" data-interactive="true">
+                            <span class="ramie-action__icon ramie-action__icon--accent" aria-hidden="true">
                                 <span class="material-symbols-outlined">mic</span>
-                            </div>
-                            <div class="ramie-action__text">
-                                <h3 class="ramie-action__title">Begin transcription</h3>
-                                <p class="ramie-action__desc">Live audio with real-time DDx guidance.</p>
-                            </div>
-                        </div>
+                            </span>
+                            <span class="ramie-action__text">
+                                <span class="ramie-action__title">Begin transcription</span>
+                                <span class="ramie-action__desc">Live audio with real-time DDx guidance.</span>
+                            </span>
+                        </button>
 
-                        <div class="cl-card ramie-action" id="viewSavedSessionsCard" role="button" tabindex="0" data-interactive="true">
-                            <div class="ramie-action__icon ramie-action__icon--muted" aria-hidden="true">
+                        <button type="button" class="cl-card ramie-action" id="viewSavedSessionsCard" data-interactive="true">
+                            <span class="ramie-action__icon ramie-action__icon--muted" aria-hidden="true">
                                 <span class="material-symbols-outlined">history</span>
-                            </div>
-                            <div class="ramie-action__text">
-                                <h3 class="ramie-action__title">Resume session</h3>
-                                <p class="ramie-action__desc">Browse and reopen saved consultations.</p>
-                            </div>
-                        </div>
+                            </span>
+                            <span class="ramie-action__text">
+                                <span class="ramie-action__title">Resume session</span>
+                                <span class="ramie-action__desc">Browse and reopen saved consultations.</span>
+                            </span>
+                        </button>
                     </div>
                 </section>
 
@@ -117,16 +117,16 @@
                             Configure the AI Scribe backend WebSocket endpoint and access token. These values are stored locally in your browser.
                         </p>
                         <div class="form-group">
-                            <label class="form-label">WebSocket URL</label>
+                            <label class="form-label" for="websocketUrlInput">WebSocket URL</label>
                             <input type="text" class="form-input" id="websocketUrlInput" placeholder="e.g., ws://localhost:8765 or wss://your-host:8765">
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Access Token</label>
+                            <label class="form-label" for="sessionTokenInput">Access Token</label>
                             <input type="password" class="form-input" id="sessionTokenInput" placeholder="Enter backend token (shared secret or JWT)">
                             <div class="flex items-center gap-2 mt-2">
                                 <input type="checkbox" id="rememberTokenCheckbox">
                                 <label for="rememberTokenCheckbox" class="text-muted" style="font-size: 0.75rem;">
-                                    Remember token on this device
+                                    Remember WebSocket URL on this device (access tokens stay session-only for security)
                                 </label>
                             </div>
                         </div>
@@ -153,15 +153,19 @@
 
                 <div class="header-actions">
                     <span id="sessionMode" class="status-badge status-idle">Live Session Mode</span>
-                    <button class="btn-modern btn-ghost btn-icon" id="saveSessionBtn" type="button" title="Save session (Ctrl+S)">
+                    <button class="btn-modern btn-ghost btn-icon" id="saveSessionBtn" type="button" title="Save session (Ctrl+S)" aria-label="Save session">
                         <span class="material-symbols-outlined">save</span>
                     </button>
-                    <button class="btn-modern btn-ghost btn-icon" id="backToHomeBtn" type="button" title="Back to Home">
+                    <button class="btn-modern btn-ghost btn-icon" id="backToHomeBtn" type="button" title="Back to Home" aria-label="Back to Home">
                         <span class="material-symbols-outlined">home</span>
                     </button>
                 </div>
             </div>
         </header>
+
+        <div id="ramieActiveDisclaimer" class="ramie-disclaimer-banner" role="note" aria-label="Research and clinical draft disclaimer">
+            <strong>Educational / Research Draft Only:</strong> AI-generated notes, differentials, and plans are unverified drafts and must not be used for medical decisions without independent clinician verification.
+        </div>
 
         <!-- 4-Panel Grid Layout for Transcription Mode -->
         <div id="transcriptionView" class="main-grid hidden">
@@ -173,17 +177,17 @@
                         Live Transcription
                     </span>
                     <div class="flex gap-2">
-                        <button class="btn-modern btn-ghost btn-icon" id="transcriptionImageUploadBtn" type="button" title="Analyze Image">
+                        <button class="btn-modern btn-ghost btn-icon" id="transcriptionImageUploadBtn" type="button" title="Analyze Image" aria-label="Analyze Image">
                             <span class="material-symbols-outlined">image</span>
                         </button>
-                        <button id="clearTranscriptBtn" class="btn-modern btn-ghost btn-icon" title="Clear">
+                        <button id="clearTranscriptBtn" class="btn-modern btn-ghost btn-icon" type="button" title="Clear" aria-label="Clear transcript">
                             <span class="material-symbols-outlined">clear_all</span>
                         </button>
-                        <button id="startBtn" class="btn-modern btn-success">
+                        <button id="startBtn" class="btn-modern btn-success" type="button">
                             <span class="material-symbols-outlined">play_arrow</span>
                             Start
                         </button>
-                        <button id="stopBtn" class="btn-modern btn-danger hidden">
+                        <button id="stopBtn" class="btn-modern btn-danger hidden" type="button">
                             <span class="material-symbols-outlined">stop</span>
                             Stop
                         </button>
@@ -206,7 +210,7 @@
                         <span class="material-symbols-outlined card-title-icon">analytics</span>
                         Differential Diagnosis (DDx)
                     </span>
-                    <button class="btn-modern btn-ghost btn-icon" title="Refresh">
+                    <button id="refreshDdxBtn" class="btn-modern btn-ghost btn-icon" type="button" title="Refresh differential diagnosis" aria-label="Refresh differential diagnosis">
                         <span class="material-symbols-outlined">refresh</span>
                     </button>
                 </div>
@@ -238,13 +242,13 @@
 	                        <p class="text-muted mb-3">AI-suggested investigations, treatments, and referrals.</p>
 
                         <div class="form-group">
-                            <label class="form-label">Diagnoses (comma-separated)</label>
+                            <label class="form-label" for="diagnosesInput">Diagnoses (comma-separated)</label>
                             <input type="text" class="form-input" id="diagnosesInput"
                                 placeholder="e.g., Hypertension, Type 2 Diabetes">
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Transcript Summary</label>
+                            <label class="form-label" for="transcriptSummary">Transcript Summary</label>
                             <textarea class="form-textarea" id="transcriptSummary"
                                 placeholder="Enter patient transcript or summary..."></textarea>
                         </div>
@@ -322,8 +326,8 @@
                 </div>
 
                 <div class="chat-input-container">
-                    <input type="text" class="chat-input" id="chatInput" placeholder="Type your message...">
-                    <button class="btn-modern btn-ghost btn-icon" id="chatAttachImageBtn" type="button" title="Attach Image">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type your message..." aria-label="Chat message">
+                    <button class="btn-modern btn-ghost btn-icon" id="chatAttachImageBtn" type="button" title="Attach Image" aria-label="Attach Image">
                         <span class="material-symbols-outlined">attach_file</span>
                     </button>
                     <button class="btn-modern btn-primary" id="chatSendBtn" type="button">
@@ -335,7 +339,6 @@
     </div>
 
     <!-- JavaScript -->
-    <script src="ui-enhancements.js" defer></script>
     <script src="app.js" defer></script>
 
     <!-- Modal backdrop styles -->

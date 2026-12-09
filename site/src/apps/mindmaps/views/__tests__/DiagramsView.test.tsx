@@ -113,4 +113,14 @@ describe('DiagramsView — N3: empty→nonempty dataset transition', () => {
     expect(buttons[0]).toHaveClass('is-active');
     expect(buttons[0].textContent).toContain('Alpha');
   });
+
+  it('closes open SideDrawer when switching to another diagram', () => {
+    const { container } = render(<DiagramsView dataset={makeDataset([DIAGRAM_A, DIAGRAM_B])} />);
+    fireEvent.click(container.querySelector('.class-node__label')!);
+    expect(container.querySelector('.side-drawer')).toBeTruthy();
+
+    const buttons = container.querySelectorAll('.diagrams-view__index button');
+    fireEvent.click(buttons[1]);
+    expect(container.querySelector('.side-drawer')).toBeNull();
+  });
 });

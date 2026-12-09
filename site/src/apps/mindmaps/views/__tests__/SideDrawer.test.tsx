@@ -52,4 +52,22 @@ describe('SideDrawer', () => {
     const body = container.querySelector('.side-drawer__body');
     expect(body?.innerHTML).not.toMatch(/javascript:/i);
   });
+
+  it('closes on Escape key and ignores unsafe citation URLs', () => {
+    const onClose = vi.fn();
+    const { container } = render(
+      <SideDrawer
+        content={{
+          title: 'X',
+          markdown: '<p>safe</p>',
+          // eslint-disable-next-line no-script-url
+          citations: [{ quote: 'Test', url: 'javascript:alert(1)' }],
+        }}
+        onClose={onClose}
+      />
+    );
+    expect(container.querySelector('.side-drawer__citations a')).toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

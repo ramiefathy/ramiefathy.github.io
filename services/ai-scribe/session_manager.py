@@ -5,6 +5,9 @@ import time # For timer duration
 
 logger = logging.getLogger(__name__)
 
+MAX_SESSION_TRANSCRIPT_CHARS = 100_000
+
+
 class Session:
     def __init__(self, session_id):
         self.session_id = session_id
@@ -14,6 +17,7 @@ class Session:
     def reset_session_data(self):
         """Resets the data for a new recording/encounter within the same WebSocket session."""
         self.generation = getattr(self, "generation", 0) + 1
+        self.note_seq = getattr(self, "note_seq", 0) + 1
         self.full_transcript = ""
         self.current_draft_note = ""
         self.current_ai_analysis = ""
@@ -46,11 +50,15 @@ class Session:
 
         if is_final:
             self.full_transcript += segment + " "
+            if len(self.full_transcript) > MAX_SESSION_TRANSCRIPT_CHARS:
+                self.full_transcript = self.full_transcript[-MAX_SESSION_TRANSCRIPT_CHARS:]
         # logger.debug(f"Transcript for {self.session_id} updated: ...{self.full_transcript[-200:]}")
 
 
     def add_image_description_to_transcript(self, description):
         self.full_transcript += f"\n\n--- CLINICAL IMAGE FINDINGS ---\n{description}\n--- END CLINICAL IMAGE FINDINGS ---\n"
+        if len(self.full_transcript) > MAX_SESSION_TRANSCRIPT_CHARS:
+            self.full_transcript = self.full_transcript[-MAX_SESSION_TRANSCRIPT_CHARS:]
         logger.info(f"Image description added to transcript for session {self.session_id}")
 
     def update_draft_note(self, note):

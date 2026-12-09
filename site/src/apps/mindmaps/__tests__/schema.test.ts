@@ -38,7 +38,8 @@ describe('manifestSchema includes diagrams and comparisons (R2)', () => {
 
 describe('mind map dataset validation', () => {
   it('validates every shipped dataset without errors', () => {
-    const topics = ['alopecia', 'autoimmune-bullous', 'ctcl', 'pruritus', 'psoriasis'];
+    const topics = listAvailableMindMaps().map((manifest) => manifest.id);
+    expect(topics.length).toBeGreaterThanOrEqual(16);
     topics.forEach((topic) => {
       const dataset = getMindMapDataset(topic);
       expect(dataset, `dataset missing for ${topic}`).toBeDefined();
@@ -136,6 +137,23 @@ describe('diagram evidence validation', () => {
     });
 
     expect(result.ok).toBe(true);
+  });
+
+  it('rejects non-http(s) citation URLs such as javascript: or data:', () => {
+    const result = validateDiagram({
+      id: 'xss-citation',
+      topic: 'test',
+      title: 'XSS citation',
+      type: 'lifecycle',
+      // eslint-disable-next-line no-script-url
+      citations: [{ quote: 'Unsafe URL.', url: 'javascript:alert(1)' }],
+      data: {
+        phases: [{ id: 'a', name: 'A' }]
+      }
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.ok ? '' : result.errors.join('\n')).toMatch(/http/i);
   });
 
   it('requires every shipped diagram to carry citation evidence', () => {

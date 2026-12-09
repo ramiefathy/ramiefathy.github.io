@@ -37,6 +37,7 @@ export interface SearchResult {
   name: string;
   tabId: string;
   path: string[];
+  idPath: string[];
   score: number;
 }
 

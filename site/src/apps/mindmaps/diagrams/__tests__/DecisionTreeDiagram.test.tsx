@@ -39,6 +39,21 @@ describe('DecisionTreeDiagram', () => {
     expect(arg).toMatchObject({ id: 's1' });
   });
 
+  it('MIND-02: supports keyboard activation (Enter/Space) and exposes role="button" + aria-label', async () => {
+    const handler = vi.fn();
+    const { container } = render(<DecisionTreeDiagram diagram={fixture} onSelect={handler} />);
+    await waitFor(() => expect(container.querySelectorAll('[data-step-id]').length).toBeGreaterThan(0));
+    const svg = container.querySelector('svg')!;
+    expect(svg.getAttribute('role')).toBe('group');
+    const firstNode = container.querySelector('[data-step-id]')!;
+    expect(firstNode).toHaveAttribute('role', 'button');
+    expect(firstNode).toHaveAttribute('tabindex', '0');
+    expect(firstNode).toHaveAttribute('aria-label', 'Q? (decision)');
+    fireEvent.keyDown(firstNode, { key: 'Enter' });
+    fireEvent.keyDown(firstNode, { key: ' ' });
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+
   it('renders an SVG with one node per step', async () => {
     const { container } = render(<DecisionTreeDiagram diagram={fixture} onSelect={() => {}} />);
     const svg = container.querySelector('svg');

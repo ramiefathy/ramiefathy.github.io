@@ -3,12 +3,15 @@ import { parseRangeExpression } from '../core/range-parser.js'
 import {
   clearElement,
   createEmptyState,
+  createFileDropzone,
   createOutputLink,
   createParagraph,
   createThumbnailBoard,
+  destroyLoadedPdf,
   formatBytes,
   loadPdfFromFile,
-  renderPreviewPage
+  renderPreviewPage,
+  revokeOutputUrls
 } from './common.js'
 
 export const id = 'extract'
@@ -26,23 +29,9 @@ export async function mount(context) {
   let loadedDocument = null
   let selectedPages = new Set()
   let boardController = null
+  let dropzone = null
 
   const loadSection = createSection('Load PDF')
-  const fileInputWrapper = document.createElement('div')
-  fileInputWrapper.className = 'cl-file-input'
-  fileInputWrapper.innerHTML = `
-    <input type="file" id="extract-file-input" accept=".pdf">
-    <label for="extract-file-input" class="cl-file-input__trigger legacy-focus-ring">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="17 8 12 3 7 8"></polyline>
-        <line x1="12" y1="3" x2="12" y2="15"></line>
-      </svg>
-      <span class="cl-file-input__label">Choose PDF file</span>
-    </label>
-    <span class="cl-file-input__status" id="extract-file-status">No file selected</span>
-  `
-  loadSection.append(fileInputWrapper)
 
   const rangeSection = createSection('Range Builder')
   const rangeGrid = document.createElement('div')
@@ -74,8 +63,6 @@ export async function mount(context) {
   board.append(createEmptyState('No pages to show', 'Load a PDF to see page thumbnails.'))
   boardSection.append(board)
 
-  primaryPanel.append(loadSection, rangeSection, boardSection)
-
   const inspectorSection = createSection('Inspector')
   const previewFrame = document.createElement('div')
   previewFrame.className = 'pdf-preview-frame'
@@ -100,10 +87,6 @@ export async function mount(context) {
   outputList.append(createEmptyState('No output yet', 'Load a PDF and generate output to see downloads here.'))
   outputSection.append(runButton, outputList)
 
-  secondaryPanel.append(inspectorSection, preflightSection, outputSection)
-
-  const fileInput = fileInputWrapper.querySelector('input[type="file"]')
-  const fileStatus = fileInputWrapper.querySelector('#extract-file-status')
   const rangeInput = rangeGrid.querySelector('#extract-range-input')
   const modeSelect = rangeGrid.querySelector('#extract-mode-select')
 
@@ -126,36 +109,58 @@ export async function mount(context) {
     await renderPreviewPage(loadedDocument.pdfJsDoc, pageNumber, previewCanvas)
   }
 
-  fileInput.addEventListener('change', async () => {
-    const file = fileInput.files?.[0]
+  const handleLoadFiles = async (files) => {
+    const file = files[0]
     if (!file) return
 
-    loadedDocument = await loadPdfFromFile(file)
-    fileStatus.textContent = `${file.name} (${loadedDocument.pageCount} pages)`
-    selectedPages = new Set()
-    previewEmpty.remove()
-    previewCanvas.hidden = false
+    try {
+      context.setStatus('')
+      const nextDocument = await loadPdfFromFile(file)
+      destroyLoadedPdf(loadedDocument)
+      loadedDocument = nextDocument
+      dropzone.setStatus(`${file.name} (${loadedDocument.pageCount} pages)`)
+      selectedPages = new Set()
+      previewEmpty.remove()
+      previewCanvas.hidden = false
 
-    boardController?.destroy()
-    boardController = createThumbnailBoard({
-      board,
-      pdfJsDoc: loadedDocument.pdfJsDoc,
-      pages: Array.from({ length: loadedDocument.pageCount }, (_, index) => index + 1),
-      selectedPages,
-      onSelectionChange(nextSelectedPages) {
-        selectedPages = new Set(nextSelectedPages)
-        refreshPreflight()
-        const focusPage = nextSelectedPages[0]
-        if (focusPage) {
-          showPreview(focusPage).catch((error) => console.error(error))
+      boardController?.destroy()
+      boardController = createThumbnailBoard({
+        board,
+        pdfJsDoc: loadedDocument.pdfJsDoc,
+        pages: Array.from({ length: loadedDocument.pageCount }, (_, index) => index + 1),
+        selectedPages,
+        onSelectionChange(nextSelectedPages) {
+          selectedPages = new Set(nextSelectedPages)
+          refreshPreflight()
+          const focusPage = nextSelectedPages[0]
+          if (focusPage) {
+            showPreview(focusPage).catch((error) => console.error(error))
+          }
         }
-      }
-    })
+      })
 
-    clearElement(outputList)
-    outputList.append(createEmptyState('No output yet', 'Choose pages, then generate output to download results.'))
-    refreshPreflight()
+      clearElement(outputList)
+      outputList.append(createEmptyState('No output yet', 'Choose pages, then generate output to download results.'))
+      refreshPreflight()
+    } catch (error) {
+      console.warn(error)
+      dropzone.setStatus('Failed to load PDF')
+      context.setStatus(`Could not load ${file.name}: ${error?.message || 'invalid or unsupported PDF.'}`, 'error')
+    }
+  }
+
+  dropzone = createFileDropzone({
+    id: 'extract-file-input',
+    accept: '.pdf',
+    buttonLabel: 'Choose PDF file',
+    statusId: 'extract-file-status',
+    statusText: 'No file selected',
+    onFiles: handleLoadFiles
   })
+  loadSection.append(dropzone.wrapper)
+
+  primaryPanel.append(loadSection, rangeSection, boardSection)
+  secondaryPanel.append(inspectorSection, preflightSection, outputSection)
 
   applyRangeButton.addEventListener('click', () => {
     if (!loadedDocument) return
@@ -180,7 +185,7 @@ export async function mount(context) {
     copiedPages.forEach((page) => outputPdf.addPage(page))
     const bytes = await outputPdf.save()
     const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_extract.pdf`
-    const link = createOutputLink(filename, bytes)
+    const link = createOutputLink(filename, bytes, outputList)
     return { filename, bytes, link }
   }
 
@@ -200,7 +205,7 @@ export async function mount(context) {
       copiedPages.forEach((page) => outputPdf.addPage(page))
       const bytes = await outputPdf.save()
       const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_range_${block.start}-${block.end}.pdf`
-      outputs.push({ filename, bytes, link: createOutputLink(filename, bytes) })
+      outputs.push({ filename, bytes, link: createOutputLink(filename, bytes, outputList) })
     }
 
     return outputs
@@ -215,7 +220,7 @@ export async function mount(context) {
       outputPdf.addPage(copiedPages[0])
       const bytes = await outputPdf.save()
       const filename = `${loadedDocument.file.name.replace(/\.pdf$/i, '')}_page_${pageNumber}.pdf`
-      outputs.push({ filename, bytes, link: createOutputLink(filename, bytes) })
+      outputs.push({ filename, bytes, link: createOutputLink(filename, bytes, outputList) })
     }
     return outputs
   }
@@ -230,6 +235,7 @@ export async function mount(context) {
     clearElement(outputList)
 
     try {
+      context.setStatus('')
       let outputs
       if (mode === 'single') {
         outputs = [await exportSelectionAsSingle(selectedSortedPages)]
@@ -251,6 +257,7 @@ export async function mount(context) {
         )
       })
     } catch (error) {
+      context.setStatus(`Extraction failed: ${error.message || 'Unknown error'}`, 'error')
       outputList.append(createParagraph(`Extraction failed: ${error.message || 'Unknown error'}`, 'legacy-workflow__status'))
     }
   })
@@ -263,5 +270,8 @@ export async function mount(context) {
 
   return () => {
     boardController?.destroy()
+    dropzone?.destroy()
+    destroyLoadedPdf(loadedDocument)
+    revokeOutputUrls(outputList)
   }
 }

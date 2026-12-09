@@ -290,3 +290,63 @@ describe('AtlasView — N2: gesture hint auto-hides after 4000ms', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1024, writable: true, configurable: true });
   });
 });
+
+describe('AtlasView — MIND-05/06/07: word-boundary synonyms, import structure guard, and tabpanel aria-controls', () => {
+  it('uses word-boundary synonym matching so "Treatment" does not match "te" (telogen effluvium)', () => {
+    const dataset: MindMapDataset = {
+      manifest: {
+        id: 'synonym-test',
+        title: 'Synonym Test',
+        defaultTab: 'tab-one',
+        theme: 'atlas',
+        tabs: [{ id: 'tab-one', name: 'Tab One' }],
+      },
+      tabs: {
+        'tab-one': {
+          id: 'root',
+          name: 'Classification & Treatment',
+          children: [
+            { id: 'n-tx', name: 'Systemic Steroid Therapy' },
+            { id: 'n-te', name: 'TE' },
+          ],
+        },
+      },
+    };
+    const { container } = render(<AtlasView dataset={dataset} />);
+    const search = screen.getByLabelText('Search nodes');
+    fireEvent.change(search, { target: { value: 'telogen effluvium' } });
+
+    const options = Array.from(container.querySelectorAll('.search-result .result-name')).map((el) => el.textContent);
+    expect(options).toContain('TE');
+    expect(options).not.toContain('Systemic Steroid Therapy');
+  });
+
+  it('rejects malformed non-array collapsed values in importState without throwing', async () => {
+    const dataset = makeDataset();
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => undefined);
+    render(<AtlasView dataset={dataset} />);
+
+    const fileInput = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const badStructure = new File([JSON.stringify({ collapsed: { 'tab-one': 123 } })], 'state.json', {
+      type: 'application/json',
+    });
+
+    await act(async () => {
+      fireEvent.change(fileInput, { target: { files: [badStructure] } });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    await waitFor(() => expect(alertSpy).toHaveBeenCalled());
+  });
+
+  it('renders a matching tabpanel for aria-controls on tabs', () => {
+    const dataset = makeDataset();
+    const { container } = render(<AtlasView dataset={dataset} />);
+    const activeTab = screen.getByRole('tab', { selected: true });
+    const controlsId = activeTab.getAttribute('aria-controls');
+    expect(controlsId).toBeTruthy();
+    const panel = container.querySelector(`#${controlsId}`);
+    expect(panel).toHaveAttribute('role', 'tabpanel');
+  });
+});

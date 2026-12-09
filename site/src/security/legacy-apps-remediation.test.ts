@@ -16,8 +16,6 @@ const pagesWithShell = [
   'dermatopathology-differentials.html',
   'dermatopathology-modern/index.html',
   'dermatopathology-modern/index-fixed.html',
-  'dermatopathology-modern/deduplication-visualization.html',
-  'dermatopathology-modern/test-fixes.html',
   'dermatology-scribe/index.html',
   'dermatology-scribe/test-ui-enhancements.html',
   'WoundCareWebpages.html'
@@ -35,7 +33,6 @@ const validPdfStudioTools = new Set([
   'stamp',
   'assemble',
   'metadata',
-  'ocr',
   'compress',
   'textextract'
 ])
@@ -220,7 +217,6 @@ describe('legacy apps remediation backlog', () => {
     const differentialsHtml = loadApp('dermatopathology-differentials.html')
     const modernDermpath = loadApp('dermatopathology-modern/index-fixed.html')
     const modernDermpathFixed = loadApp('dermatopathology-modern/index-fixed.html')
-    const dedupVisualization = loadApp('dermatopathology-modern/deduplication-visualization.html')
     const pdfStudio = loadApp('pdf-studio.html')
     const woundCare = loadApp('WoundCareWebpages.html')
     const scribeJsPdf = loadApp('dermatology-scribe/vendor/jspdf.umd.min.js')
@@ -230,7 +226,7 @@ describe('legacy apps remediation backlog', () => {
     expect(differentialsHtml).toContain("./vendor/jspdf.plugin.autotable.min.js")
     expect(differentialsHtml).toContain("./vendor/xlsx")
 
-    for (const html of [modernDermpath, modernDermpathFixed, dedupVisualization, pdfStudio]) {
+    for (const html of [modernDermpath, modernDermpathFixed, pdfStudio]) {
       expect(html).not.toContain('https://cdn.jsdelivr.net/npm/')
     }
 
@@ -240,7 +236,6 @@ describe('legacy apps remediation backlog', () => {
     expect(modernDermpathFixed).toContain('../vendor/react-dom.production.min.js')
     expect(modernDermpathFixed).toContain('../vendor/fuse.min.js')
     expect(modernDermpathFixed).toContain('../vendor/d3.min.js')
-    expect(dedupVisualization).toContain('../vendor/chart.umd.min.js')
     expect(pdfStudio).toContain('./vendor/pdf-lib.min.js')
     expect(pdfStudio).toContain('./vendor/pdf.min.js')
 
@@ -263,8 +258,6 @@ describe('legacy apps remediation backlog', () => {
       'legacy/index.html',
       'dermatopathology-modern/index.html',
       'dermatopathology-modern/index-fixed.html',
-      'dermatopathology-modern/deduplication-visualization.html',
-      'dermatopathology-modern/test-fixes.html',
       'dermatopathology-differentials.html',
       'dermatology-scribe/test-ui-enhancements.html'
     ]
@@ -299,11 +292,5 @@ describe('legacy apps remediation backlog', () => {
     expect(archivedRoute).toContain('meta http-equiv="refresh"')
     expect(archivedRoute).toContain('window.location.replace')
     expect(archivedRoute).toContain('index-fixed.html')
-  })
-
-  it('P1: dedup visualization includes readability layout hooks', () => {
-    const dedupPage = loadApp('dermatopathology-modern/deduplication-visualization.html')
-    expect(dedupPage).toContain('cl-stat-bar')
-    expect(dedupPage).toContain('cl-chart-container')
   })
 })

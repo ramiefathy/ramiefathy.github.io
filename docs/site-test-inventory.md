@@ -146,6 +146,14 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "redirectTo": "/apps/dermpath-kodachromes/"
     },
     {
+      "label": "Rheum\u2013Derm Clinical Trials Evidence Dashboard",
+      "route": "/apps/rheum-derm-clinical-trials/",
+      "file": "site/public/apps/rheum-derm-clinical-trials/index.html",
+      "category": "clinical-reference",
+      "requiresDownloads": false,
+      "requiresPageTools": false
+    },
+    {
       "label": "Rheum\u2013Derm Immune Atlas (redirect to rheumderm.ramiefathy.com)",
       "route": "/apps/rheum-derm-immune-atlas/",
       "file": "site/public/apps/rheum-derm-immune-atlas/index.html",
@@ -177,20 +185,6 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "requiresDownloads": false
     },
     {
-      "label": "Dermatopathology Navigator (dedup visualization)",
-      "route": "/apps/dermatopathology-modern/deduplication-visualization.html",
-      "file": "site/public/apps/dermatopathology-modern/deduplication-visualization.html",
-      "category": "dermpath-modern",
-      "requiresDownloads": false
-    },
-    {
-      "label": "Dermatopathology Navigator (test-fixes)",
-      "route": "/apps/dermatopathology-modern/test-fixes.html",
-      "file": "site/public/apps/dermatopathology-modern/test-fixes.html",
-      "category": "dermpath-modern",
-      "requiresDownloads": false
-    },
-    {
       "label": "Dermatology Scribe (RAMIE)",
       "route": "/apps/dermatology-scribe/index.html",
       "file": "site/public/apps/dermatology-scribe/index.html",
@@ -203,6 +197,26 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "file": "site/public/apps/dermatology-scribe/test-ui-enhancements.html",
       "category": "scribe",
       "requiresDownloads": false
+    }
+  ],
+  "publicStaticPages": [
+    {
+      "label": "Ludic Self-Portrait (Games essay)",
+      "route": "/games/",
+      "file": "site/public/games/index.html",
+      "category": "essay"
+    },
+    {
+      "label": "Sonic Self-Portrait (Music essay)",
+      "route": "/music/",
+      "file": "site/public/music/index.html",
+      "category": "essay"
+    },
+    {
+      "label": "Listening History companion",
+      "route": "/music/listening-history/",
+      "file": "site/public/music/listening-history/index.html",
+      "category": "essay"
     }
   ],
   "externalApps": [
@@ -233,8 +247,16 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       ]
     },
     {
+      "slug": "skinscores",
+      "canonicalUrl": "https://www.skinscores.com",
+      "surfacesToCheck": [
+        "site/src/data/apps.json",
+        "site/src/pages/apps/index.astro"
+      ]
+    },
+    {
       "slug": "margin-war-reference-v2",
-      "canonicalUrl": "https://margin-war-reference-v2.pages.dev/",
+      "canonicalUrl": "https://margin-war-reference-v2.pages.dev/?case=ala&mode=reference-v2&seed=424242",
       "surfacesToCheck": [
         "site/src/data/apps.json",
         "site/src/pages/apps/index.astro"
@@ -252,6 +274,14 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
   ],
   "excludedOnPurpose": [
     "site/public/apps/vendor/** (vendored libraries + upstream test/demo pages, not part of our product surface)",
+    "site/public/apps/dermie-vc-prep-rf-20260514-x7q9m2/demo/** (internal demo subpages under inventoried unlisted /apps/dermie-vc-prep-rf-20260514-x7q9m2/)",
+    "site/public/assets/** (static asset helpers and documentation files such as assets/public/documents/README.html)",
+    "site/public/TOS/index.html (legal policy stub, noindex)",
+    "site/public/privacy/index.html (legal policy stub, noindex)",
+    "site/public/taskboard.html (legacy redirect stub to /tasks/)",
+    "site/public/dermie-mockups.html (standalone design mockup archive, noindex in _headers)",
+    "site/public/research/icd-dashboard/index.html (standalone archive with external CDN deps, noindex in _headers)",
+    "site/public/reports/cxcl5-cxcr2/index.html (standalone status report, noindex in _headers)",
     "root-level ./apps/** duplicates that are not shipped by Astro (non-canonical; keep for historical archive only)"
   ],
   "unlistedStaticPages": [
@@ -382,6 +412,14 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "allowedLinkFiles": [
         "site/src/components/EgyptPortfolioDashboard.jsx"
       ]
+    },
+    {
+      "label": "Table Ledger D&D Character Console (unlisted)",
+      "route": "/tools/dnd-l20-console-f2c7a9/",
+      "file": "site/src/pages/tools/dnd-l20-console-f2c7a9/index.html.ts",
+      "sourceFile": "tools/dnd-l20-console-f2c7a9/index.html",
+      "category": "tools-unlisted",
+      "requiresDownloads": false
     }
   ]
 }

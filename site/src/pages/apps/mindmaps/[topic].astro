@@ -1,7 +1,7 @@
 ---
 import MainLayout from '../../../layouts/MainLayout.astro';
 import Header from '../../../components/Header.jsx';
-import MindMapApp from '../../../apps/mindmaps/MindMapApp.tsx';
+import MindMapApp, { isStubTopic } from '../../../apps/mindmaps/MindMapApp.tsx';
 import { getMindMapDataset, listAvailableMindMaps } from '../../../apps/mindmaps/dataLoader';
 import type { MindMapDataset } from '../../../apps/mindmaps/types';
 
@@ -25,6 +25,7 @@ if (!dataset) {
   throw Astro.redirect('/apps');
 }
 
+const isStub = isStubTopic(dataset);
 const available = listAvailableMindMaps();
 const otherMaps = available.filter((manifest) => manifest.id !== dataset.manifest.id);
 ---
@@ -35,18 +36,19 @@ const otherMaps = available.filter((manifest) => manifest.id !== dataset.manifes
       <div class="section-marker"><b>$</b><span>open mindmap/{dataset.manifest.id}</span></div>
       <div class="section-head">
         <div>
-          <span class="kicker">Interactive · D3 · Searchable</span>
+          <span class="kicker">Interactive · Diagrams · Searchable Atlas</span>
+          {isStub && <span class="mindmap-stub-badge mindmap-stub-badge--intro">Stub / Concept Overview</span>}
           <h1 class="display1 mindmap-title">{dataset.manifest.title}</h1>
         </div>
         <div class="right">
           Diagnostic pathways +<br>
           treatment strategies.<br>
-          <span style="color:var(--terracotta)">Tabs · Search · Export</span>
+          <span style="color:var(--terracotta)">Diagrams · Compare · Atlas</span>
         </div>
       </div>
       <p class="lede">
-        Explore diagnostic pathways, disease classifications, and treatment strategies using an accessible, fully interactive mind map.
-        Tabs organize content into focused perspectives; search, annotations, and export tools support study and teaching workflows.
+        Explore diagnostic pathways, disease classifications, and treatment strategies using interactive clinical diagrams and a searchable radial atlas.
+        Switch between Diagrams, differential Compare tables, and the Atlas view with PNG, PDF, and JSON state export.
       </p>
       {otherMaps.length ? (
         <p class="mindmap-other">

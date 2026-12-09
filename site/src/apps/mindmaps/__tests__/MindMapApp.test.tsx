@@ -128,4 +128,37 @@ describe('MindMapApp — F26: ViewSwitcher tab navigation', () => {
     expect(container.querySelector('.mindmap-app')).toBeTruthy();
     expect(container.querySelector('.diagrams-view')).toBeNull();
   });
+
+  it('labels stubbed single-tab minimal topics as Stub / Concept Overview', () => {
+    const dataset = makeDataset([
+      { id: 'd1', topic: 'test', title: 'Diag', type: 'classification', data: { root: { id: 'r', name: 'Root' } } },
+    ]);
+    const { container } = render(<MindMapApp dataset={dataset} />);
+    expect(container.querySelector('.mindmap-stub-banner')).toHaveTextContent(/Stub \/ Concept Overview/);
+  });
+
+  it('does not show stub label for multi-tab full topics', () => {
+    const fullDataset: MindMapDataset = {
+      manifest: {
+        id: 'full-app',
+        title: 'Full App',
+        defaultTab: 'tab-a',
+        theme: 'atlas',
+        tabs: [
+          { id: 'tab-a', name: 'Tab A' },
+          { id: 'tab-b', name: 'Tab B' },
+        ],
+        diagrams: [
+          { id: 'd1', topic: 'test', title: 'Diag', type: 'classification', data: { root: { id: 'r', name: 'Root' } } },
+        ],
+        comparisons: [],
+      },
+      tabs: {
+        'tab-a': { id: 'root-a', name: 'Root A', children: [] },
+        'tab-b': { id: 'root-b', name: 'Root B', children: [] },
+      },
+    };
+    const { container } = render(<MindMapApp dataset={fullDataset} />);
+    expect(container.querySelector('.mindmap-stub-banner')).toBeNull();
+  });
 });

@@ -4,7 +4,9 @@ import { test } from 'node:test';
 import {
   applyEvidenceDetailCorrections,
   buildDisplayTitle,
+  buildDownloadArtifacts,
   enhanceDashboardHtml,
+  resolveSafeDashboardArtifactPath,
 } from './rheum-derm-evidence-details.mjs';
 
 const baseStudy = {
@@ -144,4 +146,121 @@ function exportCsv(){const fields=['trial','administration'];}
   assert.match(output, /displayTitle/);
   assert.match(output, /Source verification/);
   assert.doesNotMatch(output, /\$\{highlight\(s\.trial\)\}/);
+});
+
+test('arm.label doses are extracted cleanly when arm.description lacks a numeric dose', () => {
+  const app = {
+    evidenceColors: {},
+    stateCounts: { 'Emerging / Active': 1 },
+    studies: [{ ...baseStudy, administration: 'Administered once daily.' }],
+  };
+  const registry = {
+    records: {
+      NCT00000001: {
+        briefTitle: 'Examplemab Once Daily',
+        lastUpdatePostDate: '2026-08-01',
+        arms: [
+          {
+            label: 'Examplemab 15 mg',
+            type: 'EXPERIMENTAL',
+            description: 'Administered once daily.',
+          },
+        ],
+      },
+    },
+  };
+
+  const enhanced = applyEvidenceDetailCorrections(app, registry);
+  assert.equal(enhanced.studies[0].regimenDetailStatus, 'registry-dose');
+  assert.equal(enhanced.studies[0].regimenSummary, 'Examplemab 15 mg: Administered once daily.');
+});
+
+test('domainSummaries and JSON < escaping stay synchronized with quarantined state', () => {
+  const app = {
+    evidenceColors: { 'Observational / Supportive': '#64748b' },
+    stateCounts: { 'Observational / Supportive': 1 },
+    domainSummaries: [
+      {
+        domain: 'Dermatomyositis',
+        count: 1,
+        directSkin: 1,
+        emerging: 0,
+        negative: 0,
+        states: { 'Observational / Supportive': 1 },
+      },
+    ],
+    studies: [{
+      ...baseStudy,
+      id: 's085-phase-2-randomized-trial',
+      intervention: 'Brepocitinib',
+      nct: 'NCT04027101',
+      skinDirect: true,
+    }],
+  };
+
+  const enhanced = applyEvidenceDetailCorrections(app, { records: {} });
+  assert.deepEqual(enhanced.domainSummaries[0].states, {
+    'Source mismatch / Quarantined': 1,
+  });
+  const artifacts = buildDownloadArtifacts({
+    ...enhanced,
+    studies: [{ ...enhanced.studies[0], trial: '=CMD()' }],
+  });
+  assert.match(artifacts['rheum-derm-evidence-map-2026-08-12.csv'], /"'=CMD\(\)"/);
+
+  const fixtureApp = {
+    ...app,
+    studies: [{ ...baseStudy, notes: '<script>test</script>' }],
+  };
+  const serializedFixture = JSON.stringify(fixtureApp).replace(/</g, '\\u003c');
+  const fixture = `<!doctype html><style>.study-route { color: gray; }</style><script id="dashboard-data" type="application/json">${serializedFixture}</script><script>
+const order = ['Landmark / Pivotal','Comparative / Randomized','Emerging / Active','Observational / Supportive','Negative / Neutral','Critical / Retracted'];
+function cardHtml(s) { return \`<button>\${highlight(s.trial)}</button><div class="study-route">\${highlight(s.administration)}</div>\`; }
+function openDetail(){ return \`<h2>\${escapeHtml(s.trial)}</h2><section class="detail-section"><h3>Administration</h3><p>\${escapeHtml(s.administration)}</p></section><div class="metadata-key">Verification notes</div><div>\${escapeHtml(s.notes||'—')}</div>\`; }
+</script>`;
+  const html = enhanceDashboardHtml(fixture, { records: {} });
+  const embedded = html.match(/<script id="dashboard-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+  assert.doesNotMatch(embedded, /</);
+  assert.match(embedded, /\\u003cscript>/);
+});
+
+test('quarantined s085 clears unverified efficacy/design fields and omits searchText from exports', () => {
+  const app = {
+    evidenceColors: { 'Observational / Supportive': '#64748b' },
+    stateCounts: { 'Observational / Supportive': 1 },
+    domainSummaries: [{ domain: 'Dermatomyositis', count: 1, directSkin: 1, emerging: 0, negative: 0, states: { 'Observational / Supportive': 1 } }],
+    studies: [{
+      ...baseStudy,
+      id: 's085-phase-2-randomized-trial',
+      intervention: 'Brepocitinib',
+      n: '47',
+      nNumeric: 47,
+      comparator: 'Placebo',
+      population: 'Active adult dermatomyositis',
+      endpoint: 'TIS and CDASI activity',
+      skinDirect: true,
+      searchText: 'oral brepocitinib improved both total improvement score and cdasi-a versus placebo 47',
+    }],
+  };
+
+  const enhanced = applyEvidenceDetailCorrections(app, { records: {} });
+  const s085 = enhanced.studies[0];
+  assert.equal(s085.n, 'Unverified');
+  assert.equal(s085.nNumeric, 0);
+  assert.equal(s085.skinDirect, false);
+  assert.doesNotMatch(s085.searchText, /improved|cdasi-a|47|placebo/i);
+
+  const artifacts = buildDownloadArtifacts(enhanced);
+  const parsedJson = JSON.parse(artifacts['rheum-derm-evidence-map-2026-08-12.json']);
+  assert.equal('searchText' in parsedJson.studies[0], false);
+  assert.doesNotMatch(artifacts['rheum-derm-evidence-map-2026-08-12.json'], /cdasi-a|oral brepocitinib improved/i);
+  assert.doesNotMatch(artifacts['rheum-derm-evidence-map-2026-08-12.csv'], /Phase 2 randomized placebo-controlled trial|cdasi-a/i);
+});
+
+test('resolveSafeDashboardArtifactPath rejects traversal and nested paths', () => {
+  assert.throws(() => resolveSafeDashboardArtifactPath('/tmp/dash', '../secret.csv'), /Unsafe/);
+  assert.throws(() => resolveSafeDashboardArtifactPath('/tmp/dash', 'sub/out.csv'), /Unsafe/);
+  assert.throws(() => resolveSafeDashboardArtifactPath('/tmp/dash', 'sub\\out.csv'), /Unsafe/);
+  assert.throws(() => resolveSafeDashboardArtifactPath('/tmp/dash', ''), /Unsafe/);
+  assert.match(resolveSafeDashboardArtifactPath('/tmp/dash', 'out.csv'), /out\.csv$/);
 });

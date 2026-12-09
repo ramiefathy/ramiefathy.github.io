@@ -8,11 +8,11 @@ export interface ConceptMapDiagramProps {
 }
 
 const EDGE_COLOR: Record<ConceptEdgeKind, string> = {
-  causes: 'var(--terracotta, #c2674a)',
-  treats: 'var(--moss, #5b7058)',
-  exacerbates: 'var(--gold, #a37b2a)',
-  prevents: 'var(--slate, #475569)',
-  'associated-with': 'var(--rule-soft, rgba(10,10,10,0.32))',
+  causes: 'var(--mm-accent, #b54d30)',
+  treats: 'var(--mm-moss, #485e45)',
+  exacerbates: 'var(--mm-gold, #8a641b)',
+  prevents: 'var(--mm-text-muted, #475569)',
+  'associated-with': 'var(--mm-link, rgba(10,10,10,0.32))',
 };
 
 const EDGE_KINDS: ConceptEdgeKind[] = ['causes', 'treats', 'exacerbates', 'prevents', 'associated-with'];
@@ -26,7 +26,7 @@ function MultilineText({ node }: { node: ConceptMapLayoutNode }) {
       fontFamily="var(--font-display, sans-serif)"
       fontWeight={500}
       fontSize={node.label.fontSize}
-      fill="var(--mm-text, var(--ink, #0a0a0a))"
+      fill="var(--mm-text, #0a0a0a)"
     >
       {node.label.lines.map((line, index) => (
         <tspan key={`${line}-${index}`} x={node.width / 2} y={firstY + index * lineHeight}>
@@ -39,20 +39,34 @@ function MultilineText({ node }: { node: ConceptMapLayoutNode }) {
 
 export function ConceptMapDiagram({ diagram, onSelect }: ConceptMapDiagramProps) {
   const [layout, setLayout] = useState<DiagramLayout<ConceptMapLayoutNode> | null>(null);
+  const [layoutError, setLayoutError] = useState<string | null>(null);
   const sourceNodeById = new Map(diagram.data.nodes.map((node) => [node.id, node]));
 
   useEffect(() => {
     let cancelled = false;
     setLayout(null);
+    setLayoutError(null);
     import('./layoutEngine')
       .then(({ layoutConceptMapDiagram }) => layoutConceptMapDiagram(diagram))
       .then((nextLayout) => {
         if (!cancelled) setLayout(nextLayout);
+      })
+      .catch((error) => {
+        console.error('Failed to lay out concept map diagram', error);
+        if (!cancelled) setLayoutError('Unable to lay out this concept map diagram.');
       });
     return () => {
       cancelled = true;
     };
   }, [diagram]);
+
+  if (layoutError) {
+    return (
+      <div className="diagram-canvas diagram-canvas--concept-map diagram-canvas--placeholder" role="alert">
+        <p>{layoutError}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="diagram-canvas diagram-canvas--concept-map">
@@ -60,7 +74,7 @@ export function ConceptMapDiagram({ diagram, onSelect }: ConceptMapDiagramProps)
         viewBox={`0 0 ${layout?.viewBox.width ?? 1} ${layout?.viewBox.height ?? 1}`}
         width={layout?.viewBox.width ?? 1}
         height={layout?.viewBox.height ?? 1}
-        role="img"
+        role="group"
         aria-label={diagram.title}
       >
         <defs>
@@ -102,20 +116,30 @@ export function ConceptMapDiagram({ diagram, onSelect }: ConceptMapDiagramProps)
                 return (
                   <g
                     key={node.id}
+                    className="diagram-node-interactive"
                     data-cm-node={node.id}
                     data-diagram-node={node.id}
                     data-node-width={node.width}
                     data-node-height={node.height}
                     transform={`translate(${node.x}, ${node.y})`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${sourceNode.name}${sourceNode.kind ? ` (${sourceNode.kind})` : ''}`}
                     cursor="pointer"
                     onClick={() => onSelect(sourceNode)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        onSelect(sourceNode);
+                      }
+                    }}
                   >
                     <rect
                       width={node.width}
                       height={node.height}
                       rx={4}
-                      fill="var(--mm-node-fill, var(--plate-bg, #fbf8f1))"
-                      stroke="var(--mm-node-stroke, var(--ink, #0a0a0a))"
+                      fill="var(--mm-node-fill, #fbf8f1)"
+                      stroke="var(--mm-node-stroke, #0a0a0a)"
                       strokeWidth={1.25}
                     />
                     <MultilineText node={node} />
@@ -127,10 +151,10 @@ export function ConceptMapDiagram({ diagram, onSelect }: ConceptMapDiagramProps)
         )}
       </svg>
       <div className="concept-map__legend">
-        <span><i style={{ background: 'var(--terracotta)' }} />causes</span>
-        <span><i style={{ background: 'var(--moss)' }} />treats</span>
-        <span><i style={{ background: 'var(--gold)' }} />exacerbates</span>
-        <span><i style={{ background: 'var(--slate)' }} />prevents</span>
+        <span><i style={{ background: 'var(--mm-accent, #b54d30)' }} />causes</span>
+        <span><i style={{ background: 'var(--mm-moss, #485e45)' }} />treats</span>
+        <span><i style={{ background: 'var(--mm-gold, #8a641b)' }} />exacerbates</span>
+        <span><i style={{ background: 'var(--mm-text-muted, #475569)' }} />prevents</span>
       </div>
     </div>
   );

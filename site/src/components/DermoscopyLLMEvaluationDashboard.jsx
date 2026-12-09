@@ -1,9 +1,19 @@
 import { validateEvidence } from './dermoscopy-dashboard/evidence-contract.js';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ARM_KEYS, ARM_NAMES, DATA_URL, DIAG_KEYS, DIAG_LABELS, ERROR_TYPE_META, PROVIDER_COLORS } from './dermoscopy-dashboard/constants.js';
-import { clamp, formatCents, formatNumber, formatPercent, formatUSD, getProviderPalette, safeDivide, shortModelName, wilsonInterval } from './dermoscopy-dashboard/formatters.js';
+import { clamp, formatCents, formatNumber, formatPercent, formatUSD, getProviderPalette, safeDivide, shortModelName } from './dermoscopy-dashboard/formatters.js';
 import { useMountAnimationReady } from './dermoscopy-dashboard/hooks.js';
+import {
+  computeAkRuleCounts,
+  computeHeadToHeadCell,
+  computeNiceTicks,
+  computeNonDiagnosticRates,
+  computeOverviewDiagnoses,
+  computeOverviewSummary,
+  getHeatmapCellColor,
+  rankLeaderboardRows
+} from './dermoscopy-dashboard/selectors.js';
 
 function StatCard({ value, label, tone = 'neutral', format = 'number' }) {
   const formatted = useMemo(() => {
@@ -229,8 +239,13 @@ function ScatterPlot({
   yTooltipFormatter
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const gradientId = useId();
   const containerRef = useRef(null);
   const [activePoint, setActivePoint] = useState(null);
+
+  useEffect(() => {
+    setActivePoint(null);
+  }, [points]);
 
   const chart = useMemo(() => {
     const xValues = points.map((p) => p.x).filter((v) => typeof v === 'number' && !Number.isNaN(v));
@@ -246,7 +261,7 @@ function ScatterPlot({
     const yPad = (yMax - yMin) * 0.12 || 0.01;
 
     return {
-      xMin: xMin - xPad,
+      xMin: Math.max(0, xMin - xPad),
       xMax: xMax + xPad,
       yMin: Math.max(0, yMin - yPad),
       yMax: Math.min(1, yMax + yPad)
@@ -266,10 +281,14 @@ function ScatterPlot({
   }, [chart.yMax, chart.yMin]);
 
   const ticks = useMemo(() => {
-    const count = 5;
-    const xs = Array.from({ length: count }, (_, idx) => chart.xMin + (idx / (count - 1)) * (chart.xMax - chart.xMin));
-    const ys = Array.from({ length: count }, (_, idx) => chart.yMin + (idx / (count - 1)) * (chart.yMax - chart.yMin));
-    return { xs, ys };
+    const xNice = computeNiceTicks(chart.xMin, chart.xMax, 5);
+    const yNice = computeNiceTicks(chart.yMin, chart.yMax, 5);
+    return {
+      xs: xNice.ticks,
+      xDecimals: xNice.decimals,
+      ys: yNice.ticks,
+      yDecimals: yNice.decimals
+    };
   }, [chart.xMax, chart.xMin, chart.yMax, chart.yMin]);
 
 	  const tooltip = useMemo(() => {
@@ -297,7 +316,7 @@ function ScatterPlot({
     <div className="llm-dashboard__scatter" ref={containerRef} onPointerLeave={handleLeave}>
       <svg viewBox={`0 0 ${dims.width} ${dims.height}`} role="img" aria-label={`${yLabel} vs ${xLabel}`}>
         <defs>
-          <linearGradient id="llm-scatter-axis" x1="0" y1="0" x2="1" y2="0">
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="rgba(56,189,248,0.75)" />
             <stop offset="100%" stopColor="rgba(217,70,239,0.55)" />
           </linearGradient>
@@ -316,15 +335,15 @@ function ScatterPlot({
           })}
         </g>
 
-        <line x1={dims.padding} x2={dims.width - dims.padding} y1={dims.height - dims.padding} y2={dims.height - dims.padding} stroke="url(#llm-scatter-axis)" strokeWidth="2" />
-        <line x1={dims.padding} x2={dims.padding} y1={dims.padding} y2={dims.height - dims.padding} stroke="url(#llm-scatter-axis)" strokeWidth="2" />
+        <line x1={dims.padding} x2={dims.width - dims.padding} y1={dims.height - dims.padding} y2={dims.height - dims.padding} stroke={`url(#${gradientId})`} strokeWidth="2" />
+        <line x1={dims.padding} x2={dims.padding} y1={dims.padding} y2={dims.height - dims.padding} stroke={`url(#${gradientId})`} strokeWidth="2" />
 
         <g fill="rgba(100,116,139,0.85)" fontFamily="var(--font-body)" fontSize="12">
           {ticks.xs.map((tick) => {
             const x = scaleX(tick);
             return (
               <text key={tick} x={x} y={dims.height - dims.padding + 22} textAnchor="middle">
-                {xFormatter(tick)}
+                {xFormatter(tick, ticks.xDecimals)}
               </text>
             );
           })}
@@ -332,7 +351,7 @@ function ScatterPlot({
             const y = scaleY(tick);
             return (
               <text key={tick} x={dims.padding - 12} y={y + 4} textAnchor="end">
-                {yFormatter(tick)}
+                {yFormatter(tick, ticks.yDecimals)}
               </text>
             );
           })}
@@ -351,7 +370,10 @@ function ScatterPlot({
           {points.map((point) => {
             const cx = scaleX(point.x);
             const cy = scaleY(point.y);
-            const radius = activePoint?.id === point.id ? 9 : 7;
+            const isSelected = activePoint?.id === point.id;
+            const radius = isSelected ? 9 : 7;
+            const yText = yTooltipFormatter ? yTooltipFormatter(point.y, point) : yFormatter(point.y, ticks.yDecimals);
+            const xText = xTooltipFormatter ? xTooltipFormatter(point.x, point) : xFormatter(point.x, ticks.xDecimals);
             return (
               <circle
                 key={point.id}
@@ -362,8 +384,22 @@ function ScatterPlot({
                 fillOpacity={0.95}
                 stroke="var(--plate-bg)"
                 strokeWidth="2"
+                tabIndex={0}
+                role="button"
+                aria-label={`${point.label}: ${yTooltipLabel} ${yText}, ${xTooltipLabel} ${xText}`}
                 onPointerEnter={() => setActivePoint(point)}
-                style={{ transition: prefersReducedMotion ? 'none' : 'r 240ms var(--ease-spring)' }}
+                onFocus={() => setActivePoint(point)}
+                onBlur={() => setActivePoint((curr) => (curr?.id === point.id ? null : curr))}
+                onClick={() => setActivePoint((curr) => (curr?.id === point.id ? null : point))}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    setActivePoint(null);
+                  } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    setActivePoint((curr) => (curr?.id === point.id ? null : point));
+                  }
+                }}
+                style={{ cursor: 'pointer', transition: prefersReducedMotion ? 'none' : 'r 240ms var(--ease-spring)' }}
               />
             );
           })}
@@ -391,64 +427,49 @@ function ScatterPlot({
           </div>
           <div className="llm-dashboard__tooltip-row">
             <span>{yTooltipLabel}</span>
-            <strong>{yTooltipFormatter ? yTooltipFormatter(tooltip.point.y, tooltip.point) : yFormatter(tooltip.point.y)}</strong>
+            <strong>{yTooltipFormatter ? yTooltipFormatter(tooltip.point.y, tooltip.point) : yFormatter(tooltip.point.y, ticks.yDecimals)}</strong>
           </div>
           <div className="llm-dashboard__tooltip-row">
             <span>{xTooltipLabel}</span>
-            <strong>{xTooltipFormatter ? xTooltipFormatter(tooltip.point.x, tooltip.point) : xFormatter(tooltip.point.x)}</strong>
+            <strong>{xTooltipFormatter ? xTooltipFormatter(tooltip.point.x, tooltip.point) : xFormatter(tooltip.point.x, ticks.xDecimals)}</strong>
           </div>
         </div>
+      )}
+
+      {points.length > 0 && (
+        <details className="llm-dashboard__scatter-table">
+          <summary>View data table ({points.length} models)</summary>
+          <div className="llm-dashboard__table-shell">
+            <table className="llm-dashboard__table llm-dashboard__table--compact">
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col" style={{ textAlign: 'right' }}>{xTooltipLabel}</th>
+                  <th scope="col" style={{ textAlign: 'right' }}>{yTooltipLabel}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {points.map((point) => (
+                  <tr key={point.id}>
+                    <th scope="row" style={{ color: point.color, fontWeight: 700 }}>{point.label}</th>
+                    <td style={{ textAlign: 'right' }}>{xTooltipFormatter ? xTooltipFormatter(point.x, point) : xFormatter(point.x, ticks.xDecimals)}</td>
+                    <td style={{ textAlign: 'right' }}>{yTooltipFormatter ? yTooltipFormatter(point.y, point) : yFormatter(point.y, ticks.yDecimals)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
     </div>
   );
 }
 
 function OverviewTab({ data, selectedModels }) {
-  const selectedModelEntries = useMemo(
-    () => data.modelSummary.filter((entry) => selectedModels.includes(entry.model)),
+  const summary = useMemo(
+    () => computeOverviewSummary(data.modelSummary, selectedModels),
     [data.modelSummary, selectedModels]
   );
-
-  const summary = useMemo(() => {
-    const totalTrials = selectedModelEntries.reduce((sum, entry) => sum + (entry.n_trials || 0), 0);
-    const totalCorrect = selectedModelEntries.reduce((sum, entry) => sum + (entry.correct || 0), 0);
-    const accuracy = safeDivide(totalCorrect, totalTrials);
-
-    const malTp = selectedModelEntries.reduce((sum, entry) => sum + (entry.mal_tp || 0), 0);
-    const malFn = selectedModelEntries.reduce((sum, entry) => sum + (entry.mal_fn || 0), 0);
-    const malTn = selectedModelEntries.reduce((sum, entry) => sum + (entry.mal_tn || 0), 0);
-    const malFp = selectedModelEntries.reduce((sum, entry) => sum + (entry.mal_fp || 0), 0);
-    const malignantSensitivity = safeDivide(malTp, malTp + malFn);
-    const benignSpecificity = safeDivide(malTn, malTn + malFp);
-
-    const melTp = selectedModelEntries.reduce((sum, entry) => sum + (entry.mel_tp || 0), 0);
-    const melFn = selectedModelEntries.reduce((sum, entry) => sum + (entry.mel_fn || 0), 0);
-    const melTn = selectedModelEntries.reduce((sum, entry) => sum + (entry.mel_tn || 0), 0);
-    const melFp = selectedModelEntries.reduce((sum, entry) => sum + (entry.mel_fp || 0), 0);
-    const melanomaSensitivity = safeDivide(melTp, melTp + melFn);
-    const melanomaSpecificity = safeDivide(melTn, melTn + melFp);
-
-    const weightedLatency = selectedModelEntries.reduce((sum, entry) => sum + (entry.mean_latency || 0) * (entry.n_trials || 0), 0);
-    const weightedTokens = selectedModelEntries.reduce((sum, entry) => sum + (entry.mean_tokens || 0) * (entry.n_trials || 0), 0);
-    const totalCost = selectedModelEntries.reduce((sum, entry) => sum + (entry.total_cost || 0), 0);
-    const meanLatency = safeDivide(weightedLatency, totalTrials);
-    const meanTokens = safeDivide(weightedTokens, totalTrials);
-    const meanCostCents = safeDivide(totalCost, totalTrials) * 100;
-
-    return {
-      totalTrials,
-      totalCorrect,
-      accuracy,
-      malignantSensitivity,
-      benignSpecificity,
-      melanomaSensitivity,
-      melanomaSpecificity,
-      totalCost,
-      meanLatency,
-      meanTokens,
-      meanCostCents
-    };
-  }, [selectedModelEntries]);
 
   const arms = useMemo(() => {
     const byArm = new Map();
@@ -469,39 +490,10 @@ function OverviewTab({ data, selectedModels }) {
     });
   }, [data.modelArmTradeoffs, selectedModels]);
 
-  const diagnosisMeta = useMemo(() => {
-    const lookup = new Map();
-    for (const entry of data.diagnosisSummary) {
-      lookup.set(entry.diagnosis, entry.is_malignant);
-    }
-    return lookup;
-  }, [data.diagnosisSummary]);
-
-  const diagnoses = useMemo(() => {
-    const byDiag = new Map();
-    for (const entry of data.confusionByModel) {
-      if (!selectedModels.includes(entry.model)) continue;
-      const gt = entry.gt_parent;
-      const pred = entry.pred_parent;
-      const count = entry.count || 0;
-      const current = byDiag.get(gt) || { total: 0, correct: 0 };
-      current.total += count;
-      if (gt === pred) current.correct += count;
-      byDiag.set(gt, current);
-    }
-
-    return data.diagnoses.map((diag) => {
-      const agg = byDiag.get(diag) || { total: 0, correct: 0 };
-      const acc = safeDivide(agg.correct, agg.total);
-      const isMalignant = diagnosisMeta.get(diag);
-      return {
-        label: DIAG_LABELS[diag] || diag,
-        value: acc,
-        color: isMalignant ? 'rgba(220,38,38,0.9)' : 'rgba(22,163,74,0.9)',
-        total: agg.total
-      };
-    });
-  }, [data.confusionByModel, data.diagnoses, diagnosisMeta, selectedModels]);
+  const diagnoses = useMemo(
+    () => computeOverviewDiagnoses(data, selectedModels),
+    [data, selectedModels]
+  );
 
   return (
     <div className="llm-dashboard__tab">
@@ -549,42 +541,14 @@ function LeaderboardTab({ data, selectedModels }) {
   const [figureMetric, setFigureMetric] = useState('accuracy');
   const [detailModel, setDetailModel] = useState('');
 
-  const rankedData = useMemo(() => {
-    let rows = data.modelSummary
-      .filter((model) => selectedModels.includes(model.model))
-      .map((model) => {
-        let displayAccuracy = model.accuracy;
-        let displayCiLow = null; // Repeated images across arms: pooled binomial CI is not valid.
-        let displayCiHigh = null;
-        let displayN = model.n_trials;
-        if (rankBy === 'diagnosis' && diagFilter !== 'all') {
-          const byDiag = data.modelDiagCounts.find((entry) => entry.model === model.model && entry.key === diagFilter);
-          displayAccuracy = byDiag ? byDiag.accuracy || 0 : 0;
-          displayN = byDiag ? byDiag.n_trials : 0;
-          const [low, high] = [null, null]; // Diagnosis aggregates still repeat images across arms.
-          displayCiLow = low;
-          displayCiHigh = high;
-        }
-        if (rankBy === 'arm' && armFilter !== 'all') {
-          const byArm = data.modelArmTradeoffs.find((entry) => entry.model === model.model && Number(entry.arm) === Number(armFilter));
-          displayAccuracy = byArm ? byArm.accuracy || 0 : 0;
-          displayN = byArm ? byArm.n_trials : 0;
-          const [low, high] = wilsonInterval(byArm?.correct || 0, byArm?.n_trials || 0);
-          displayCiLow = low;
-          displayCiHigh = high;
-        }
-        return { ...model, displayAccuracy, displayCiLow, displayCiHigh, displayN };
-      });
+  const rankedData = useMemo(
+    () => rankLeaderboardRows(data, selectedModels, { rankBy, diagFilter, armFilter, sortKey, sortDir }),
+    [armFilter, data, diagFilter, rankBy, selectedModels, sortDir, sortKey]
+  );
 
-    const key = sortKey === 'accuracy' ? 'displayAccuracy' : sortKey;
-    rows.sort((a, b) => {
-      const aValue = a[key] ?? 0;
-      const bValue = b[key] ?? 0;
-      return sortDir === 'desc' ? bValue - aValue : aValue - bValue;
-    });
-
-    return rows.map((row, index) => ({ ...row, rank: index + 1 }));
-  }, [armFilter, data.modelArmTradeoffs, data.modelDiagCounts, data.modelSummary, diagFilter, rankBy, selectedModels, sortDir, sortKey]);
+  const isDiagFiltered = rankBy === 'diagnosis' && diagFilter !== 'all';
+  const isArmFiltered = rankBy === 'arm' && armFilter !== 'all';
+  const isSubfiltered = isDiagFiltered || isArmFiltered;
 
   const handleSort = (key) => {
     if (sortKey === key) {
@@ -615,6 +579,14 @@ function LeaderboardTab({ data, selectedModels }) {
   }, [rankedData]);
 
   const metricFigureItems = useMemo(() => {
+    if (figureMetric === 'other_rate') {
+      return computeNonDiagnosticRates(data, selectedModels).map((row) => ({
+        ...row,
+        subtitle: getProviderPalette(data.modelSummary.find((m) => m.model === row.key)?.provider).name,
+        ciLow: null,
+        ciHigh: null
+      }));
+    }
     const rows = data.modelSummary
       .filter((entry) => selectedModels.includes(entry.model))
       .map((entry) => {
@@ -630,8 +602,6 @@ function LeaderboardTab({ data, selectedModels }) {
           value = entry.mel_sensitivity;
         } else if (figureMetric === 'mel_specificity') {
           value = entry.mel_specificity;
-        } else if (figureMetric === 'other_rate') {
-          value = entry.other_rate;
         }
 
         return {
@@ -647,7 +617,7 @@ function LeaderboardTab({ data, selectedModels }) {
       .sort((a, b) => b.value - a.value);
 
     return rows;
-  }, [data.modelSummary, figureMetric, selectedModels]);
+  }, [data, figureMetric, selectedModels]);
 
   useEffect(() => {
     if (!rankedData.length) return;
@@ -760,13 +730,15 @@ function LeaderboardTab({ data, selectedModels }) {
         )}
       </div>
 
-      {(rankBy !== 'overall' && (diagFilter !== 'all' || armFilter !== 'all')) && (
+      {isSubfiltered && (
         <div className="llm-dashboard__notice">
-          Rankings reflect{' '}
+          Rankings, Accuracy, and Trials (N) reflect{' '}
           <strong>
-            {rankBy === 'diagnosis' ? `${DIAG_LABELS[diagFilter] || diagFilter} accuracy` : `${ARM_NAMES[Number(armFilter)]} performance`}
+            {isDiagFiltered ? `${DIAG_LABELS[diagFilter] || diagFilter} accuracy` : `${ARM_NAMES[Number(armFilter)]} performance`}
           </strong>
-          .
+          {isArmFiltered
+            ? '; Latency reflects this arm, while Sensitivity and Specificity remain overall all-arm/all-diagnosis metrics.'
+            : '; Sensitivity, Specificity, and Latency remain overall all-arm/all-diagnosis metrics.'}
         </div>
       )}
 
@@ -777,6 +749,7 @@ function LeaderboardTab({ data, selectedModels }) {
               <th scope="col">Rank</th>
               <th scope="col">Model</th>
               <th scope="col">Provider</th>
+              <th scope="col" style={{ textAlign: 'right' }}>Trials</th>
               <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('accuracy')}>
                 <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('accuracy')}>
                   Accuracy
@@ -787,17 +760,26 @@ function LeaderboardTab({ data, selectedModels }) {
               </th>
               <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('sensitivity')}>
                 <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('sensitivity')}>
-                  Sensitivity
+                  {isSubfiltered ? 'Sensitivity (overall)' : 'Sensitivity'}
+                  <span className="llm-dashboard__sort-indicator" aria-hidden="true">
+                    {sortKey === 'sensitivity' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
+                  </span>
                 </button>
               </th>
               <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('specificity')}>
                 <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('specificity')}>
-                  Specificity
+                  {isSubfiltered ? 'Specificity (overall)' : 'Specificity'}
+                  <span className="llm-dashboard__sort-indicator" aria-hidden="true">
+                    {sortKey === 'specificity' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
+                  </span>
                 </button>
               </th>
               <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('mean_latency')}>
                 <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('mean_latency')}>
-                  Latency
+                  {isDiagFiltered ? 'Latency (overall)' : 'Latency'}
+                  <span className="llm-dashboard__sort-indicator" aria-hidden="true">
+                    {sortKey === 'mean_latency' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
+                  </span>
                 </button>
               </th>
             </tr>
@@ -816,10 +798,11 @@ function LeaderboardTab({ data, selectedModels }) {
                       {palette.name}
                     </span>
                   </td>
+                  <td style={{ textAlign: 'right' }}>{formatNumber(row.displayN)}</td>
                   <td style={{ fontWeight: 700, color: palette.primary }}>{formatPercent(row.displayAccuracy, 1)}</td>
                   <td>{formatPercent(row.sensitivity, 1)}</td>
                   <td>{formatPercent(row.specificity, 1)}</td>
-                  <td>{typeof row.mean_latency === 'number' ? `${row.mean_latency.toFixed(1)}s` : '–'}</td>
+                  <td>{typeof row.displayLatency === 'number' ? `${row.displayLatency.toFixed(1)}s` : '–'}</td>
                 </tr>
               );
             })}
@@ -879,16 +862,16 @@ function LeaderboardTab({ data, selectedModels }) {
           <table className="llm-dashboard__table llm-dashboard__table--compact">
             <thead>
               <tr>
-                <th>Model</th>
-                <th style={{ textAlign: 'right' }}>Arm 1</th>
-                <th style={{ textAlign: 'right' }}>Best arm</th>
-                <th style={{ textAlign: 'right' }}>Uplift</th>
+                <th scope="col">Model</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Arm 1</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Best arm</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Uplift</th>
               </tr>
             </thead>
             <tbody>
               {armUpliftRows.map((row) => (
                 <tr key={row.key}>
-                  <td style={{ fontWeight: 700 }}>{row.label}</td>
+                  <th scope="row" style={{ fontWeight: 700, textAlign: 'left' }}>{row.label}</th>
                   <td style={{ textAlign: 'right' }}>{formatPercent(row.arm1, 1)}</td>
                   <td style={{ textAlign: 'right' }}>
                     Arm {row.bestArm} ({formatPercent(row.bestValue, 1)})
@@ -928,20 +911,13 @@ function HeatmapsTab({ data, selectedModels }) {
     [data.modelDiagMatrix, selectedModels]
   );
 
-  const getCellColor = (value, min, max) => {
-    if (typeof value !== 'number') return 'rgba(148,163,184,0.12)';
-    const normalized = clamp((value - min) / (max - min), 0, 1);
-    if (normalized < 0.33) return 'rgba(239,68,68,0.78)';
-    if (normalized < 0.66) return 'rgba(245,158,11,0.8)';
-    return 'rgba(34,197,94,0.8)';
-  };
-
   return (
     <div className="llm-dashboard__tab">
-      <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="tablist" aria-label="Heatmap view">
+      <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="group" aria-label="Heatmap view">
         <button
           type="button"
           className={`llm-dashboard__pill ${view === 'arm' ? 'is-active' : ''}`}
+          aria-pressed={view === 'arm'}
           onClick={() => setView('arm')}
         >
           Model × Arm
@@ -949,6 +925,7 @@ function HeatmapsTab({ data, selectedModels }) {
         <button
           type="button"
           className={`llm-dashboard__pill ${view === 'diagnosis' ? 'is-active' : ''}`}
+          aria-pressed={view === 'diagnosis'}
           onClick={() => setView('diagnosis')}
         >
           Model × Diagnosis
@@ -960,9 +937,9 @@ function HeatmapsTab({ data, selectedModels }) {
           <table className="llm-dashboard__table llm-dashboard__heat-table">
             <thead>
               <tr>
-                <th style={{ minWidth: 220 }}>Model</th>
+                <th scope="col" style={{ minWidth: 220 }}>Model</th>
                 {ARM_KEYS.map((arm) => (
-                  <th key={arm} style={{ textAlign: 'center', minWidth: 110 }}>
+                  <th scope="col" key={arm} style={{ textAlign: 'center', minWidth: 110 }}>
                     Arm {arm}
                   </th>
                 ))}
@@ -974,7 +951,7 @@ function HeatmapsTab({ data, selectedModels }) {
                 const palette = getProviderPalette(meta?.provider);
                 return (
                   <tr key={row.model}>
-                    <td style={{ fontWeight: 700, color: palette.primary }}>{shortModelName(row.model)}</td>
+                    <th scope="row" style={{ fontWeight: 700, color: palette.primary, textAlign: 'left' }}>{shortModelName(row.model)}</th>
                     {ARM_KEYS.map((arm) => {
                       const value = row[`arm${arm}`];
                       return (
@@ -982,7 +959,7 @@ function HeatmapsTab({ data, selectedModels }) {
                           <div
                             className="llm-dashboard__heat-cell"
                             style={{
-                              background: getCellColor(value, 0.35, 0.92),
+                              background: getHeatmapCellColor(value),
                               transition: prefersReducedMotion ? 'none' : 'transform 200ms var(--ease-spring)'
                             }}
                           >
@@ -1000,9 +977,9 @@ function HeatmapsTab({ data, selectedModels }) {
           <table className="llm-dashboard__table llm-dashboard__heat-table">
             <thead>
               <tr>
-                <th style={{ minWidth: 220 }}>Model</th>
+                <th scope="col" style={{ minWidth: 220 }}>Model</th>
                 {DIAG_KEYS.map((key) => (
-                  <th key={key} style={{ textAlign: 'center', minWidth: 110 }}>
+                  <th scope="col" key={key} style={{ textAlign: 'center', minWidth: 110 }}>
                     {DIAG_LABELS[key]}
                   </th>
                 ))}
@@ -1014,7 +991,7 @@ function HeatmapsTab({ data, selectedModels }) {
                 const palette = getProviderPalette(meta?.provider);
                 return (
                   <tr key={row.model}>
-                    <td style={{ fontWeight: 700, color: palette.primary }}>{shortModelName(row.model)}</td>
+                    <th scope="row" style={{ fontWeight: 700, color: palette.primary, textAlign: 'left' }}>{shortModelName(row.model)}</th>
                     {DIAG_KEYS.map((key) => {
                       const value = row[key];
                       return (
@@ -1022,7 +999,7 @@ function HeatmapsTab({ data, selectedModels }) {
                           <div
                             className="llm-dashboard__heat-cell"
                             style={{
-                              background: getCellColor(value, 0.1, 1.0),
+                              background: getHeatmapCellColor(value),
                               transition: prefersReducedMotion ? 'none' : 'transform 200ms var(--ease-spring)'
                             }}
                           >
@@ -1245,21 +1222,15 @@ function ErrorsTab({ data, selectedModels }) {
     return rows;
   }, [data.diagnoses, data.errorByModelDiagnosis, selectedModels]);
 
-  const otherRateByModel = useMemo(() => {
-    return data.modelSummary
-      .filter((entry) => selectedModels.includes(entry.model))
-      .slice()
-      .sort((a, b) => (b.other_rate || 0) - (a.other_rate || 0))
-      .map((entry) => {
-        const palette = getProviderPalette(entry.provider);
-        return {
-          key: entry.model,
-          label: shortModelName(entry.model),
-          value: entry.other_rate || 0,
-          color: palette.primary
-        };
-      });
-  }, [data.modelSummary, selectedModels]);
+  const otherRateByModel = useMemo(
+    () => computeNonDiagnosticRates(data, selectedModels),
+    [data, selectedModels]
+  );
+
+  const akRuleCounts = useMemo(
+    () => computeAkRuleCounts(data, selectedModels),
+    [data, selectedModels]
+  );
 
   const selectedTotalErrors = useMemo(() => {
     const correct = errorCounts.get('correct') || 0;
@@ -1271,8 +1242,8 @@ function ErrorsTab({ data, selectedModels }) {
     <div className="llm-dashboard__tab">
       <div className="llm-dashboard__grid-two">
         <div className="llm-dashboard__card">
-          <h2 className="llm-dashboard__card-title">Error type distribution</h2>
-          <p className="llm-dashboard__card-subtitle">Counts and shares are computed for the currently selected models.</p>
+          <h2 className="llm-dashboard__card-title">Trial outcome distribution</h2>
+          <p className="llm-dashboard__card-subtitle">Counts and shares across all trials in view for the currently selected models.</p>
           <BarList
             items={errorItems.map((entry) => ({
               key: entry.key,
@@ -1289,19 +1260,19 @@ function ErrorsTab({ data, selectedModels }) {
         <div className="llm-dashboard__card llm-dashboard__card--alert">
           <h2 className="llm-dashboard__card-title">Clinical impact summary</h2>
           <p className="llm-dashboard__impact">
-            <strong>{formatNumber(missedMalignancies?.value)}</strong> missed malignancies ({missedMalignancies?.percent.toFixed(1)}%)
+            <strong>{formatNumber(missedMalignancies?.value)}</strong> missed malignancies ({missedMalignancies?.percent.toFixed(1)}% of all trials in view)
           </p>
           <p className="llm-dashboard__impact">
-            <strong>{formatNumber(falseAlarms?.value)}</strong> false alarms ({falseAlarms?.percent.toFixed(1)}%)
+            <strong>{formatNumber(falseAlarms?.value)}</strong> false alarms ({falseAlarms?.percent.toFixed(1)}% of all trials in view)
           </p>
           <p className="llm-dashboard__impact">
-            <strong>{formatNumber(cancerConfusions?.value)}</strong> cancer type confusions ({cancerConfusions?.percent.toFixed(1)}%)
+            <strong>{formatNumber(cancerConfusions?.value)}</strong> cancer type confusions ({cancerConfusions?.percent.toFixed(1)}% of all trials in view)
           </p>
           <p className="llm-dashboard__impact">
-            <strong>{formatNumber(nonDiagnostic?.value)}</strong> non-diagnostic outputs ({nonDiagnostic?.percent.toFixed(1)}%)
+            <strong>{formatNumber(nonDiagnostic?.value)}</strong> non-diagnostic outputs ({nonDiagnostic?.percent.toFixed(1)}% of all trials in view)
           </p>
           <p className="llm-dashboard__impact-note">
-            These are aggregate error counts over the selected models and prompting arms, intended for research discussion rather than clinical deployment decisions.
+            Percentages use all {formatNumber(totalTrialsInView)} trials in view across the selected models and prompting arms as the denominator, intended for research discussion rather than clinical deployment decisions.
           </p>
         </div>
       </div>
@@ -1314,16 +1285,16 @@ function ErrorsTab({ data, selectedModels }) {
             <table className="llm-dashboard__table llm-dashboard__table--compact">
               <thead>
                 <tr>
-                  <th>Ground truth</th>
-                  <th>Predicted</th>
-                  <th style={{ textAlign: 'right' }}>Count</th>
-                  <th style={{ textAlign: 'right' }}>Row %</th>
+                  <th scope="col">Ground truth</th>
+                  <th scope="col">Predicted</th>
+                  <th scope="col" style={{ textAlign: 'right' }}>Count</th>
+                  <th scope="col" style={{ textAlign: 'right' }}>Row %</th>
                 </tr>
               </thead>
               <tbody>
                 {topConfusions.map((entry) => (
                   <tr key={entry.key}>
-                    <td style={{ fontWeight: 700 }}>{entry.gt}</td>
+                    <th scope="row" style={{ fontWeight: 700, textAlign: 'left' }}>{entry.gt}</th>
                     <td>{entry.pred}</td>
                     <td style={{ textAlign: 'right' }}>{formatNumber(entry.count)}</td>
                     <td style={{ textAlign: 'right' }}>{formatPercent(entry.rowShare, 1)}</td>
@@ -1342,8 +1313,12 @@ function ErrorsTab({ data, selectedModels }) {
         </div>
 
         <div className="llm-dashboard__card">
-          <h2 className="llm-dashboard__card-title">Non-diagnostic rate by model</h2>
-          <p className="llm-dashboard__card-subtitle">Fraction of predictions emitted as "other".</p>
+          <h2 className="llm-dashboard__card-title">Non-diagnostic error rate by model</h2>
+          <p className="llm-dashboard__card-subtitle">
+            {akRuleCounts.akRuleCount > 0
+              ? `Non-diagnostic error trials (excluding ${formatNumber(akRuleCounts.akRuleCount)} SCC → actinic keratosis ${akRuleCounts.akRuleCount === 1 ? 'trial' : 'trials'} scored correct under AK-rule).`
+              : 'Non-diagnostic error trials across selected models.'}
+          </p>
           <BarList items={otherRateByModel} maxValue={Math.max(...otherRateByModel.map((entry) => entry.value), 0.01)} />
         </div>
       </div>
@@ -1354,10 +1329,11 @@ function ErrorsTab({ data, selectedModels }) {
           Each cell shows the share of a given error type. Switch normalization between “of all errors” (paper figure style) and “of all trials”.
         </p>
 
-        <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="tablist" aria-label="Error heatmap normalization">
+        <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="group" aria-label="Error heatmap normalization">
           <button
             type="button"
             className={`llm-dashboard__pill ${heatmapNormalization === 'errors' ? 'is-active' : ''}`}
+            aria-pressed={heatmapNormalization === 'errors'}
             onClick={() => setHeatmapNormalization('errors')}
           >
             % of errors
@@ -1365,6 +1341,7 @@ function ErrorsTab({ data, selectedModels }) {
           <button
             type="button"
             className={`llm-dashboard__pill ${heatmapNormalization === 'trials' ? 'is-active' : ''}`}
+            aria-pressed={heatmapNormalization === 'trials'}
             onClick={() => setHeatmapNormalization('trials')}
           >
             % of trials
@@ -1375,9 +1352,9 @@ function ErrorsTab({ data, selectedModels }) {
           <table className="llm-dashboard__table llm-dashboard__heat-table">
             <thead>
               <tr>
-                <th style={{ minWidth: 220 }}>Model</th>
+                <th scope="col" style={{ minWidth: 220 }}>Model</th>
                 {errorHeatmap.types.map((type) => (
-                  <th key={type} style={{ textAlign: 'center', minWidth: 140 }}>
+                  <th scope="col" key={type} style={{ textAlign: 'center', minWidth: 140 }}>
                     {ERROR_TYPE_META[type]?.label || type}
                   </th>
                 ))}
@@ -1388,7 +1365,7 @@ function ErrorsTab({ data, selectedModels }) {
                 const palette = getProviderPalette(row.provider);
                 return (
                   <tr key={row.model}>
-                    <td style={{ fontWeight: 700, color: palette.primary }}>{shortModelName(row.model)}</td>
+                    <th scope="row" style={{ fontWeight: 700, color: palette.primary, textAlign: 'left' }}>{shortModelName(row.model)}</th>
                     {errorHeatmap.types.map((type) => {
                       const value = row.values[type] || 0;
                       const intensity = heatmapNormalization === 'errors' ? clamp(value / 0.5, 0, 1) : clamp(value / 0.2, 0, 1);
@@ -1428,12 +1405,18 @@ function ErrorsTab({ data, selectedModels }) {
 
       <div className="llm-dashboard__card llm-dashboard__card--tight">
         <h2 className="llm-dashboard__card-title">Confusion matrix</h2>
-        <p className="llm-dashboard__card-subtitle">Rows are ground truth diagnosis, columns are predicted diagnosis (aggregated over selected models and prompting arms).</p>
+        <p className="llm-dashboard__card-subtitle">
+          Rows are ground truth diagnosis, columns are predicted diagnosis (aggregated over selected models and prompting arms).
+          {akRuleCounts.sccToOtherCount > 0
+            ? ` Note: under the dataset AK-rule, ${formatNumber(akRuleCounts.akRuleCount)} of ${formatNumber(akRuleCounts.sccToOtherCount)} SCC → Other (actinic keratosis) predictions in view were scored correct in accuracy metrics.`
+            : ''}
+        </p>
 
-        <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="tablist" aria-label="Confusion matrix view">
+        <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="group" aria-label="Confusion matrix view">
           <button
             type="button"
             className={`llm-dashboard__pill ${matrixView === 'percent' ? 'is-active' : ''}`}
+            aria-pressed={matrixView === 'percent'}
             onClick={() => setMatrixView('percent')}
           >
             Row %
@@ -1441,6 +1424,7 @@ function ErrorsTab({ data, selectedModels }) {
           <button
             type="button"
             className={`llm-dashboard__pill ${matrixView === 'count' ? 'is-active' : ''}`}
+            aria-pressed={matrixView === 'count'}
             onClick={() => setMatrixView('count')}
           >
             Counts
@@ -1452,9 +1436,9 @@ function ErrorsTab({ data, selectedModels }) {
             <table className="llm-dashboard__table llm-dashboard__matrix-table">
               <thead>
                 <tr>
-                  <th>GT \\ Pred</th>
+                  <th scope="col">GT \ Pred</th>
                   {confusion.cols.map((label) => (
-                    <th key={label} style={{ textAlign: 'center', minWidth: 110 }}>
+                    <th scope="col" key={label} style={{ textAlign: 'center', minWidth: 110 }}>
                       {label}
                     </th>
                   ))}
@@ -1463,7 +1447,7 @@ function ErrorsTab({ data, selectedModels }) {
               <tbody>
                 {confusion.matrixRows.map((row) => (
                   <tr key={row.gt}>
-                    <td style={{ fontWeight: 800 }}>{row.gtLabel}</td>
+                    <th scope="row" style={{ fontWeight: 800, textAlign: 'left' }}>{row.gtLabel}</th>
                     {row.cells.map((cell) => (
                       <td key={`${row.gt}::${cell.pred}`}>
                         <div
@@ -1626,7 +1610,7 @@ function PerformanceTab({ data, selectedModels }) {
   const costPerCorrectItems = useMemo(() => {
     return data.modelSummary
       .filter((entry) => selectedModels.includes(entry.model))
-      .filter((entry) => typeof entry.cost_per_correct_usd === 'number' && entry.cost_per_correct_usd > 0)
+      .filter((entry) => typeof entry.cost_per_correct_usd === 'number' && entry.cost_per_correct_usd >= 0)
       .slice()
       .sort((a, b) => a.cost_per_correct_usd - b.cost_per_correct_usd)
       .map((entry) => {
@@ -1673,6 +1657,8 @@ function PerformanceTab({ data, selectedModels }) {
     return { axis, rows };
   }, [data.modelArmTradeoffs, data.modelSummary, selectedModels, tradeoffArm, tradeoffAxis]);
 
+  const formatAxisPercent = (tick, decimals = 2) => `${(tick * 100).toFixed(Math.max(0, decimals - 2))}%`;
+
   const tradeoffFigures = useMemo(
     () => [
       {
@@ -1685,8 +1671,8 @@ function PerformanceTab({ data, selectedModels }) {
               points={points}
               xLabel="Cost per trial (¢)"
               yLabel="Accuracy"
-              xFormatter={(tick) => tick.toFixed(0)}
-              yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+              xFormatter={(tick, decimals = 1) => `${tick.toFixed(decimals)}¢`}
+              yFormatter={formatAxisPercent}
               xTooltipLabel="Cost"
               yTooltipLabel="Accuracy"
               xTooltipFormatter={(value) => `${value.toFixed(2)}¢/trial`}
@@ -1712,8 +1698,8 @@ function PerformanceTab({ data, selectedModels }) {
             points={accuracyLatencyPoints}
             xLabel="Mean latency (s)"
             yLabel="Accuracy"
-            xFormatter={(tick) => tick.toFixed(0)}
-            yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+            xFormatter={(tick, decimals = 1) => `${tick.toFixed(decimals)}s`}
+            yFormatter={formatAxisPercent}
             xTooltipLabel="Latency"
             yTooltipLabel="Accuracy"
             xTooltipFormatter={(value) => `${value.toFixed(2)}s`}
@@ -1730,8 +1716,8 @@ function PerformanceTab({ data, selectedModels }) {
             points={accuracyTokenPoints}
             xLabel="Mean tokens"
             yLabel="Accuracy"
-            xFormatter={(tick) => tick.toFixed(0)}
-            yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+            xFormatter={(tick) => String(Math.round(tick))}
+            yFormatter={formatAxisPercent}
             xTooltipLabel="Tokens"
             yTooltipLabel="Accuracy"
             xTooltipFormatter={(value) => `${Math.round(value)} tokens`}
@@ -1770,8 +1756,8 @@ function PerformanceTab({ data, selectedModels }) {
               points={armTradeoffPoints.rows}
               xLabel={armTradeoffPoints.axis.label}
               yLabel="Accuracy"
-              xFormatter={(tick) => tick.toFixed(0)}
-              yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+              xFormatter={(tick, decimals = 1) => (tradeoffAxis === 'tokens' ? String(Math.round(tick)) : tick.toFixed(decimals))}
+              yFormatter={formatAxisPercent}
               xTooltipLabel={armTradeoffPoints.axis.tooltip}
               yTooltipLabel="Accuracy"
               xTooltipFormatter={(value) => armTradeoffPoints.axis.formatter(value)}
@@ -1790,8 +1776,8 @@ function PerformanceTab({ data, selectedModels }) {
               points={clinicalPoints}
               xLabel="Sensitivity"
               yLabel="Specificity"
-              xFormatter={(tick) => `${Math.round(tick * 100)}%`}
-              yFormatter={(tick) => `${Math.round(tick * 100)}%`}
+              xFormatter={formatAxisPercent}
+              yFormatter={formatAxisPercent}
               xTooltipLabel="Sensitivity"
               yTooltipLabel="Specificity"
               xTooltipFormatter={(value) => formatPercent(value, 1)}
@@ -1945,11 +1931,11 @@ function PerformanceTab({ data, selectedModels }) {
         <div className="llm-dashboard__card llm-dashboard__card--tight">
           <h2 className="llm-dashboard__card-title">Safety metrics (paired bars)</h2>
           <p className="llm-dashboard__card-subtitle">Bar pairs compare sensitivity vs specificity per model.</p>
-          <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="tablist" aria-label="Safety metric view">
-            <button type="button" className={`llm-dashboard__pill ${safetyView === 'malignant' ? 'is-active' : ''}`} onClick={() => setSafetyView('malignant')}>
+          <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="group" aria-label="Safety metric view">
+            <button type="button" className={`llm-dashboard__pill ${safetyView === 'malignant' ? 'is-active' : ''}`} aria-pressed={safetyView === 'malignant'} onClick={() => setSafetyView('malignant')}>
               Malignant
             </button>
-            <button type="button" className={`llm-dashboard__pill ${safetyView === 'melanoma' ? 'is-active' : ''}`} onClick={() => setSafetyView('melanoma')}>
+            <button type="button" className={`llm-dashboard__pill ${safetyView === 'melanoma' ? 'is-active' : ''}`} aria-pressed={safetyView === 'melanoma'} onClick={() => setSafetyView('melanoma')}>
               Melanoma
             </button>
           </div>
@@ -2008,36 +1994,10 @@ function HeadToHeadTab({ data, selectedModels }) {
         ...row,
         cells: items.map((col) => {
           if (row.model === col.model) {
-            return { key: `${row.model}::${col.model}`, winRate: null, wins: 0, losses: 0, ties: 0, background: 'rgba(148,163,184,0.08)' };
+            return { key: `${row.model}::${col.model}`, winRate: null, wins: 0, losses: 0, ties: 0, zeroDiff: false, background: 'rgba(148,163,184,0.08)' };
           }
           const colBits = bitsByModel.get(col.model);
-          if (!rowBits || !colBits) {
-            return { key: `${row.model}::${col.model}`, winRate: null, wins: 0, losses: 0, ties: 0, background: 'rgba(148,163,184,0.08)' };
-          }
-
-          let wins = 0;
-          let losses = 0;
-          let ties = 0;
-          const len = Math.min(rowBits.length, colBits.length);
-          for (let i = 0; i < len; i += 1) {
-            const a = rowBits[i] === '1';
-            const b = colBits[i] === '1';
-            if (a === b) {
-              ties += 1;
-            } else if (a && !b) {
-              wins += 1;
-            } else if (!a && b) {
-              losses += 1;
-            }
-          }
-          const denom = wins + losses;
-          const winRate = denom ? wins / denom : 0.5;
-          const diff = winRate - 0.5;
-          const intensity = clamp(Math.abs(diff) / 0.25, 0, 1);
-          const alpha = 0.08 + intensity * 0.58;
-          const background = diff >= 0 ? `rgba(22,163,74,${alpha})` : `rgba(220,38,38,${alpha})`;
-
-          return { key: `${row.model}::${col.model}`, winRate, wins, losses, ties, background };
+          return { key: `${row.model}::${col.model}`, ...computeHeadToHeadCell(rowBits, colBits) };
         })
       };
     });
@@ -2076,9 +2036,9 @@ function HeadToHeadTab({ data, selectedModels }) {
           <table className="llm-dashboard__table llm-dashboard__h2h-table">
             <thead>
               <tr>
-                <th style={{ minWidth: 220 }}>Model</th>
+                <th scope="col" style={{ minWidth: 220 }}>Model</th>
                 {matrix.items.map((col) => (
-                  <th key={col.model} style={{ textAlign: 'center', minWidth: 140 }}>
+                  <th scope="col" key={col.model} style={{ textAlign: 'center', minWidth: 140 }}>
                     {col.label}
                   </th>
                 ))}
@@ -2089,12 +2049,12 @@ function HeadToHeadTab({ data, selectedModels }) {
                 const palette = getProviderPalette(row.provider);
                 return (
                   <tr key={row.model}>
-                    <td style={{ fontWeight: 800, color: palette.primary }}>
+                    <th scope="row" style={{ fontWeight: 800, color: palette.primary, textAlign: 'left' }}>
                       <div className="llm-dashboard__h2h-rowhead">
                         <span>{row.label}</span>
                         <span className="llm-dashboard__h2h-rowmeta">{formatPercent(row.accuracy, 1)} acc</span>
                       </div>
-                    </td>
+                    </th>
                     {row.cells.map((cell) => (
                       <td key={cell.key}>
                         <div
@@ -2104,12 +2064,19 @@ function HeadToHeadTab({ data, selectedModels }) {
                             transition: prefersReducedMotion ? 'none' : 'transform 200ms var(--ease-spring)'
                           }}
                           title={
-                            cell.winRate === null
-                              ? '—'
-                              : `Win-rate: ${(cell.winRate * 100).toFixed(1)}% (wins ${cell.wins}, losses ${cell.losses}, ties ${cell.ties})`
+                            cell.zeroDiff
+                              ? `Tied: 0–0 (ties ${cell.ties})`
+                              : cell.winRate === null
+                                ? '—'
+                                : `Win-rate: ${(cell.winRate * 100).toFixed(1)}% (wins ${cell.wins}, losses ${cell.losses}, ties ${cell.ties})`
                           }
                         >
-                          {cell.winRate === null ? (
+                          {cell.zeroDiff ? (
+                            <>
+                              <span className="llm-dashboard__h2h-primary">Tied</span>
+                              <span className="llm-dashboard__h2h-secondary">0-0</span>
+                            </>
+                          ) : cell.winRate === null ? (
                             <span className="llm-dashboard__h2h-dash">—</span>
                           ) : (
                             <>
@@ -2207,6 +2174,8 @@ function ModelSelector({ data, selectedModels, setSelectedModels }) {
 function ModelPicker({ data, selectedModels, setSelectedModels }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
 
   const providerCounts = useMemo(() => {
     const byModel = new Map(data.modelSummary.map((entry) => [entry.model, entry.provider]));
@@ -2222,17 +2191,26 @@ function ModelPicker({ data, selectedModels, setSelectedModels }) {
 
   const clearAll = () => setSelectedModels([]);
 
+  const closePicker = ({ restoreFocus = false } = {}) => {
+    setOpen(false);
+    if (restoreFocus) {
+      requestAnimationFrame(() => triggerRef.current?.focus());
+    }
+  };
+
   useEffect(() => {
     if (!open) return undefined;
+
+    panelRef.current?.querySelector('select, button, input')?.focus();
 
     const handlePointerDown = (event) => {
       if (!rootRef.current) return;
       if (rootRef.current.contains(event.target)) return;
-      setOpen(false);
+      closePicker();
     };
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') closePicker({ restoreFocus: true });
     };
 
     window.addEventListener('pointerdown', handlePointerDown);
@@ -2251,6 +2229,7 @@ function ModelPicker({ data, selectedModels, setSelectedModels }) {
         </div>
         <div className="llm-dashboard__model-picker-actions">
           <button
+            ref={triggerRef}
             type="button"
             className="llm-dashboard__ghost"
             aria-expanded={open}
@@ -2267,10 +2246,17 @@ function ModelPicker({ data, selectedModels, setSelectedModels }) {
       </div>
 
       {open && (
-        <div id="llm-model-picker-panel" className="llm-dashboard__model-picker-panel">
+        <div
+          id="llm-model-picker-panel"
+          ref={panelRef}
+          className="llm-dashboard__model-picker-panel"
+          role="dialog"
+          aria-modal="false"
+          aria-label="Select models"
+        >
           <ModelSelector data={data} selectedModels={selectedModels} setSelectedModels={setSelectedModels} />
           <div className="llm-dashboard__model-picker-footer">
-            <button type="button" className="llm-dashboard__ghost" onClick={() => setOpen(false)}>
+            <button type="button" className="llm-dashboard__ghost" onClick={() => closePicker({ restoreFocus: true })}>
               Done
             </button>
           </div>
@@ -2327,8 +2313,7 @@ export default function DermoscopyLLMEvaluationDashboard() {
 
   const content = useMemo(() => {
     if (!data) return null;
-    const requiresSelection = tab !== 'overview';
-    if (requiresSelection && !selectedModels.length) {
+    if (!selectedModels.length) {
       return (
         <div className="llm-dashboard__empty">
           <h2>No models selected</h2>
@@ -2391,7 +2376,26 @@ export default function DermoscopyLLMEvaluationDashboard() {
               <strong>{formatNumber(data.overallStats.uniqueImages)} unique images; {formatNumber(data.overallStats.totalTrials)} repeated model/arm evaluations—not independent patients.</strong>{' '}
               Models and prompting arms reuse the same images. Pooled trial-level binomial intervals are not valid independent-case uncertainty estimates and are withheld. Single-arm intervals remain image-level, not patient-level. This is a fixed research benchmark, not prospective clinical validation or current model performance.
             </aside>
-	          <nav className="llm-dashboard__nav" role="tablist" aria-label="Dashboard sections">
+	          <nav
+	            className="llm-dashboard__nav"
+	            role="tablist"
+	            aria-label="Dashboard sections"
+	            onKeyDown={(event) => {
+	              const currentIdx = tabs.findIndex((t) => t.id === tab);
+	              if (currentIdx === -1) return;
+	              let nextIdx = null;
+	              if (event.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+	              else if (event.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+	              else if (event.key === 'Home') nextIdx = 0;
+	              else if (event.key === 'End') nextIdx = tabs.length - 1;
+	              if (nextIdx !== null) {
+	                event.preventDefault();
+	                const nextTab = tabs[nextIdx];
+	                setTab(nextTab.id);
+	                document.getElementById(`llm-tab-${nextTab.id}`)?.focus();
+	              }
+	            }}
+	          >
 	            {tabs.map((entry) => (
 	              <button
                 key={entry.id}
@@ -2402,6 +2406,7 @@ export default function DermoscopyLLMEvaluationDashboard() {
                 aria-selected={tab === entry.id}
                 aria-controls={`llm-panel-${entry.id}`}
                 id={`llm-tab-${entry.id}`}
+                tabIndex={tab === entry.id ? 0 : -1}
               >
                 {entry.label}
               </button>
@@ -3388,6 +3393,22 @@ export default function DermoscopyLLMEvaluationDashboard() {
           width: 100%;
           height: auto;
           display: block;
+        }
+
+        .llm-dashboard__scatter circle:focus-visible {
+          outline: 2px solid var(--accent-primary);
+          outline-offset: 2px;
+        }
+
+        .llm-dashboard__scatter-table {
+          margin-top: 0.75rem;
+          font-size: 0.85rem;
+        }
+
+        .llm-dashboard__scatter-table summary {
+          cursor: pointer;
+          color: var(--muted-text);
+          font-weight: 600;
         }
 
         .llm-dashboard__tooltip {

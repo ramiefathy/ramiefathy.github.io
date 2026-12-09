@@ -59,21 +59,21 @@
           <div class="inline-dropdowns">
             <div class="filter-dropdown" data-dropdown>
               <button class="dropdown-toggle" type="button" data-dropdown-toggle="conditions" aria-haspopup="true" aria-expanded="false"><span class="dropdown-toggle__label">Clinical uses</span><span class="dropdown-toggle__icon" aria-hidden="true">▾</span></button>
-              <div class="dropdown-panel" data-dropdown-panel="conditions" role="menu">
+              <div class="dropdown-panel" data-dropdown-panel="conditions" role="group" aria-label="Clinical uses filter">
                 <div class="dropdown-options" id="condition-filters"></div>
               </div>
             </div>
 
             <div class="filter-dropdown" data-dropdown>
               <button class="dropdown-toggle" type="button" data-dropdown-toggle="requirements" aria-haspopup="true" aria-expanded="false"><span class="dropdown-toggle__label">Monitoring requirements</span><span class="dropdown-toggle__icon" aria-hidden="true">▾</span></button>
-              <div class="dropdown-panel" data-dropdown-panel="requirements" role="menu">
+              <div class="dropdown-panel" data-dropdown-panel="requirements" role="group" aria-label="Monitoring requirements filter">
                 <div class="dropdown-options" id="requirement-filters"></div>
               </div>
             </div>
 
             <div class="filter-dropdown" data-dropdown>
               <button class="dropdown-toggle" type="button" data-dropdown-toggle="risk" aria-haspopup="true" aria-expanded="false"><span class="dropdown-toggle__label">Risk &amp; cadence</span><span class="dropdown-toggle__icon" aria-hidden="true">▾</span></button>
-              <div class="dropdown-panel" data-dropdown-panel="risk" role="menu">
+              <div class="dropdown-panel" data-dropdown-panel="risk" role="group" aria-label="Risk and cadence filter">
                 <div class="dropdown-section">
                   <p class="dropdown-heading">Risk level</p>
                   <div class="dropdown-options" id="risk-filters"></div>
@@ -101,6 +101,7 @@
           <span class="label">Actions</span>
           <div class="action-buttons">
             <button class="primary-btn" type="button" id="view-toggle">Switch to table view</button>
+            <button class="secondary-btn" type="button" id="favorites-only-btn" aria-pressed="false">Favorites only</button>
             <button class="secondary-btn" type="button" id="reset-filters">Reset filters</button>
             <button class="secondary-btn" type="button" id="clear-checklists">Clear temporary checklists</button>
             <button class="secondary-btn" type="button" id="export-csv">Export CSV</button>
@@ -112,8 +113,32 @@
       <section id="comparison-view" class="comparison-section" aria-label="Side-by-side comparison" aria-live="polite"></section>
 
       <p id="result-count" class="result-count-anchor"></p>
+      <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
       <section id="results" class="entries" aria-live="polite"></section>
+
+      <section class="secondary-panels" aria-label="Saved and recent regimens">
+        <aside id="favorites-panel" class="panel-card" aria-label="Favorites">
+          <div class="panel-header">
+            <h2>Favorites</h2>
+            <button type="button" class="panel-close" data-panel="favorites" aria-expanded="true" aria-controls="favorites-list">Hide</button>
+          </div>
+          <div id="favorites-list" class="panel-list"></div>
+        </aside>
+        <aside id="recent-panel" class="panel-card" aria-label="Recently viewed">
+          <div class="panel-header">
+            <h2>Recently viewed</h2>
+            <button type="button" class="panel-close" data-panel="recent" aria-expanded="true" aria-controls="recent-list">Hide</button>
+          </div>
+          <div id="recent-list" class="panel-list"></div>
+        </aside>
+      </section>
     </main>
+
+    <nav id="mobile-actions" class="mobile-actions" aria-label="Quick mobile actions">
+      <button type="button" data-mobile-action="favorites">Favorites</button>
+      <button type="button" data-mobile-action="filters">Filters</button>
+      <button type="button" data-mobile-action="top">Top</button>
+    </nav>
 
     <div id="modal-root"></div>
     <script>

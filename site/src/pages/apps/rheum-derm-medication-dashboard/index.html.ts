@@ -11,7 +11,6 @@ export const prerender = true
 
 export const GET: APIRoute = async () => new Response(await readFile(source), {
   headers: {
-    'Content-Type': 'text/html; charset=utf-8',
-    'Cache-Control': 'public, max-age=300'
+    'Content-Type': 'text/html; charset=utf-8'
   }
 })
