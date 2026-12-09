@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { blockExternalRequests } from './helpers/network.js'
 
 test.describe('Dermpath Kodachromes Board Review app', () => {
   test('should expose the app from the portfolio apps gallery', async ({ page }) => {
@@ -11,6 +12,19 @@ test.describe('Dermpath Kodachromes Board Review app', () => {
   })
 
   test('should serve the annotation-free deck at /apps/dermpath-kodachromes/ and redirect /apps/dermpath-board-review/', async ({ page }) => {
+    // Shared editor annotations must stay out of the public deck, including its zoom view.
+    const editorKey = 'dermpath-roi-edits-v1'
+    const editorEdits = JSON.stringify({ 'app-plate-001': [{ n: 1, label: 'Editor annotation', box: [10, 10, 60, 60] }] })
+    await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), { key: editorKey, value: editorEdits })
+    await blockExternalRequests(page)
+    const editRequests: string[] = []
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.pathname === '/api/dermpath-edits' ||
+        (url.hostname === 'dermpath-edits-sync.ramiefathy.workers.dev' && url.pathname === '/edits')) {
+        editRequests.push(url.href)
+      }
+    })
     const pageErrors: string[] = []
     const consoleErrors: string[] = []
     page.on('pageerror', (error) => pageErrors.push(error.message))
@@ -44,10 +58,14 @@ test.describe('Dermpath Kodachromes Board Review app', () => {
     await page.locator('[data-action="open-zoom"]').click()
     await expect(page.locator('#zoomModal')).toHaveClass(/on/)
     await expect(page.locator('#zCloseFab')).toBeVisible()
+    await expect(page.locator('#zEditBtn')).toBeHidden()
+    await expect(page.locator('#zLabelsBtn')).toBeHidden()
     await page.locator('#zCloseFab').click()
     await expect(page.locator('#zoomModal')).not.toHaveClass(/on/)
 
     expect(pageErrors, 'browser page errors').toEqual([])
     expect(consoleErrors, 'browser console errors').toEqual([])
+    expect(editRequests, 'the public deck does not sync editor annotations').toEqual([])
+    expect(await page.evaluate((key) => localStorage.getItem(key), editorKey)).toBe(editorEdits)
   })
 })
