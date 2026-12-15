@@ -637,6 +637,7 @@
         
         const resetSRSData = () => {
             if (confirm('Are you sure you want to reset all your spaced repetition progress? This cannot be undone.')) {
+                state.flashcard.deck = [];
                 state.flashcard.srsSystem.cards.clear();
                 state.flashcard.srsSystem.saveToStorage();
                 showToast('All progress has been reset.', 'info');
@@ -683,7 +684,14 @@
             }
 
             dermDifferentialData.forEach(item => {
-                state.dataMap.set(item.finding, item);
+                const diagnoses = item.diagnoses.map(dx => {
+                    const own = formatSources(dx.sources);
+                    const inherited = formatSources(item.sources);
+                    const sources = own !== 'Unknown' || inherited === 'Unknown'
+                        ? own : `Finding reference — ${inherited}`;
+                    return { ...dx, sources };
+                });
+                state.dataMap.set(item.finding, { ...item, diagnoses });
             });
             
             state.findings = Array.from(state.dataMap.keys()).sort((a, b) => a.localeCompare(b));
@@ -1053,30 +1061,20 @@
                 return;
             }
 
-            // Initialize cards in SRS system
-            if (state.flashcard.reviewMode === 'srs') {
-                diagnoses.forEach(dx => {
-                    state.flashcard.srsSystem.createCard(state.selectedFinding, dx.name);
-                });
+            const { srsSystem, reviewMode, deck } = state.flashcard;
+            if (reviewMode === 'srs' && (!deck.length || deck[0].finding !== state.selectedFinding)) {
+                state.flashcard.deck = srsSystem.startSession(state.selectedFinding, diagnoses);
+                state.flashcard.currentIndex = 0;
             }
-
-            // Get statistics for SRS mode
-            const stats = state.flashcard.srsSystem.getStatistics(state.selectedFinding);
-
-            // Initialize or update flashcard deck based on mode
-            if (state.flashcard.reviewMode === 'srs') {
-                // Get due cards and new cards for SRS mode
-                const dueCards = state.flashcard.srsSystem.getDueCards(state.selectedFinding);
-                const newCards = state.flashcard.srsSystem.getNewCards(state.selectedFinding, 5);
-                
-                // Combine due cards and new cards
-                const srsCards = [...dueCards, ...newCards];
-                
-                if (srsCards.length === 0) {
+            const stats = srsSystem.getStatistics(state.selectedFinding);
+            if (reviewMode === 'srs') {
+                if (!state.flashcard.deck.length || state.flashcard.deck.every(card => card.rated)) {
+                    const more = stats.newCards + stats.dueCards > 0;
                     dom.resultsContent.innerHTML = `
                         <div class="text-center p-8">
-                            <h3 class="text-xl font-bold mb-4">No cards due for review!</h3>
-                            <p class="text-gray-500 mb-4">Great job! You've reviewed all your cards for now.</p>
+                            <h3 class="text-xl font-bold mb-4">Review complete</h3>
+                            <p class="text-gray-500 mb-4">${more ? 'Another batch is ready.' : 'No cards due for review.'}</p>
+                            <button id="srs-refresh" class="btn-primary px-4 py-2 rounded-md mt-4">${more ? 'Start next batch' : 'Check for due cards'}</button>
                             <div class="srs-stats-bar">
                                 <div class="srs-stat">
                                     <div class="srs-stat-value">${stats.totalCards}</div>
@@ -1096,19 +1094,18 @@
                             </button>
                         </div>
                     `;
+                    document.getElementById('srs-refresh')?.addEventListener('click', () => {
+                        state.flashcard.deck = [];
+                        render();
+                    });
                     document.getElementById('srs-switch-to-normal')?.addEventListener('click', () => {
+                        state.flashcard.deck = [];
                         state.flashcard.reviewMode = 'normal';
                         render();
                     });
                     return;
                 }
                 
-                // Map SRS cards to full diagnosis data
-                state.flashcard.deck = srsCards.map(srsCard => {
-                    const dx = diagnoses.find(d => d.name === srsCard.diagnosis);
-                    return {...dx, finding: state.selectedFinding, srsData: srsCard};
-                });
-                state.flashcard.currentIndex = 0;
             } else {
                 // Normal mode - use all diagnoses
                 if (state.flashcard.deck.length === 0 || state.flashcard.deck[0].finding !== state.selectedFinding) {
@@ -1149,7 +1146,7 @@
                     </div>
                 `;
                 
-                srsDifficultyButtons = `
+                srsDifficultyButtons = currentCard.rated ? '<p role="status">Already rated this session</p>' : `
                     <div class="srs-difficulty-buttons">
                         <button class="srs-difficulty-btn again" data-quality="1">
                             <div>Again</div>
@@ -1256,6 +1253,7 @@
             document.querySelectorAll('.srs-mode-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const mode = e.target.closest('.srs-mode-btn').dataset.mode;
+                    if (state.flashcard.reviewMode === mode) return;
                     state.flashcard.reviewMode = mode;
                     state.flashcard.deck = []; // Reset deck when switching modes
                     render();
@@ -1321,28 +1319,18 @@
         
         function handleSRSReview(quality) {
             const currentCard = state.flashcard.deck[state.flashcard.currentIndex];
-            if (!currentCard || !currentCard.srsData) return;
+            if (!currentCard?.srsData || currentCard.rated) return;
             
             // Review the card with the given quality
             const cardId = currentCard.srsData.id;
             state.flashcard.srsSystem.reviewCard(cardId, quality);
             
-            // Move to next card or finish
-            if (state.flashcard.currentIndex < state.flashcard.deck.length - 1) {
-                state.flashcard.currentIndex++;
-                // Reset flip state
-                const card = document.getElementById('flashcard-active');
-                if (card && card.classList.contains('is-flipped')) {
-                    card.classList.remove('is-flipped');
-                }
-                render();
-            } else {
-                // Finished all cards - show completion message
-                showToast('Review session complete! Great job!', 'success');
-                // Refresh the deck to get new due cards
-                state.flashcard.deck = [];
-                render();
-            }
+            currentCard.rated = true;
+            const { deck, currentIndex } = state.flashcard;
+            // When the learner skipped a card, wrap around to it before finishing.
+            const next = deck.findIndex((card, index) => !card.rated && index > currentIndex);
+            state.flashcard.currentIndex = next >= 0 ? next : Math.max(0, deck.findIndex(card => !card.rated));
+            render();
         }
 
         function navigateFlashcard(direction) {
@@ -1721,8 +1709,9 @@
 
         // --- UTILITY FUNCTIONS ---
         function formatSources(sources) {
-            if (Array.isArray(sources)) return sources.join(', ');
-            if (typeof sources === 'string') return sources;
+            const values = Array.isArray(sources) ? sources : [sources];
+            const labels = values.filter(v => typeof v === 'string' && v.trim());
+            if (labels.length) return labels.join(', ');
             return 'Unknown';
         }
 

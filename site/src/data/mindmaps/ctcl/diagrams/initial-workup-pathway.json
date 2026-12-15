@@ -64,7 +64,7 @@
           {
             "id": "e2",
             "label": "Identify patch vs. plaque vs. tumor morphology",
-            "detail": "<p>Patches are flat, non-indurated areas with fine scale or wrinkled texture. Plaques are indurated and elevated. Tumors are solid nodules &gt;1 cm in depth. Classification drives T-staging.</p>"
+            "detail": "<p>Patches are flat, non-indurated areas with fine scale or wrinkled texture. Plaques are indurated and elevated. T3 requires at least one solid or nodular lesion ≥1 cm in diameter with evidence of depth or vertical growth. Classification drives T-staging.</p>"
           },
           {
             "id": "e3",
@@ -74,7 +74,7 @@
           {
             "id": "e4",
             "label": "Palpate all nodal basins: cervical, axillary, inguinal, femoral",
-            "detail": "<p>Note size, consistency, mobility. Nodes &gt;1.5 cm or firm/fixed are clinically abnormal. Adenopathy directly affects N staging.</p>"
+            "detail": "<p>Note size, consistency, mobility. Palpable peripheral nodes ≥1.5 cm in diameter or firm, irregular, clustered or fixed are clinically abnormal. Adenopathy directly affects N staging.</p>"
           },
           {
             "id": "e5",
@@ -138,17 +138,17 @@
           {
             "id": "s1",
             "label": "CBC with manual differential — Sézary cell count",
-            "detail": "<p>Request manual differential to identify atypical lymphocytes (Sézary cells: cerebriform nucleus). Sézary cells &gt;1000/mcL define B2 blood involvement. Routine CBC differentials may miss these cells.</p>"
+            "detail": "<p>Request manual differential to identify atypical lymphocytes (Sézary cells: cerebriform nucleus). Use the absolute count of aberrant T cells by flow cytometry for blood staging. Routine CBC differentials may miss these cells.</p>"
           },
           {
             "id": "s2",
             "label": "Peripheral blood flow cytometry: CD4/CD8 ratio, CD4+CD7-, CD4+CD26-",
-            "detail": "<p>CD4:CD8 ratio &gt;10, CD4+CD7- &gt;40%, or CD4+CD26- &gt;30% each define B2 (high-burden) blood involvement. Order if there is erythroderma, B symptoms, or clinical suspicion for Sézary syndrome.</p>"
+            "detail": "<p>Evaluate a distinct aberrant T-cell population. B2 requires an absolute count of at least 1,000 aberrant T cells/μL by flow cytometry. A ratio or percentage alone is insufficient. Order if there is erythroderma, B symptoms, or clinical suspicion for Sézary syndrome.</p>"
           },
           {
             "id": "s3",
             "label": "Peripheral blood TCR clonality — compare to skin clone",
-            "detail": "<p>Identical TCR clone in blood and skin strongly supports Sézary syndrome when combined with B2 criteria. Submit blood and skin to the same laboratory for direct comparison.</p>"
+            "detail": "<p>Interpret matching T-cell clones in skin and blood alongside erythroderma and B2 blood involvement when assessing for Sézary syndrome. Submit blood and skin to the same laboratory for direct comparison.</p>"
           },
           {
             "id": "s4",
@@ -180,6 +180,9 @@
     ]
   },
   "citations": [
+    {"doi": "10.1002/hem3.70505", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13738200/", "quote": "EHA, EORTC, ISCL and EBMT international recommendations, Table 6. MF/SS stage groups and the separate diagnostic criteria for Sézary syndrome."},
+    {"pmid": "34758074", "doi": "10.1182/blood.2021012057", "quote": "Olsen et al., Blood, 2022. ISCL, USCLC and EORTC staging update including flow cytometric classification of blood involvement."},
+    {"url": "https://www.cancer.gov/types/lymphoma/hp/mycosis-fungoides-treatment-pdq", "quote": "NCI PDQ, Tables 2–5. Skin, node, visceral and blood categories and AJCC stage groups."},
     { "pmid": "17540844", "quote": "Olsen EA et al. Revisions to the staging and classification of mycosis fungoides and Sezary syndrome: ISCL/EORTC proposal. Blood. 2007;110(6):1713-1722." },
     { "pmid": "28365528", "quote": "Trautinger F et al. EORTC consensus recommendations for the treatment of mycosis fungoides/Sezary syndrome. Eur J Cancer. 2017;77:57-74." }
   ]

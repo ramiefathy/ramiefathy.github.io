@@ -232,3 +232,30 @@ test('missing optional checklist-clear control does not prevent reference initia
   await expect(page.locator(cards)).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('marks span hidden entries, comparisons show actions and a fresh encounter retains favorites', async ({page}) => {
+  await page.goto(route);
+  const card = (id:string) => page.locator(cards+'[data-entry-id="'+id+'"]');
+  for (const id of ['acitretin','methotrexate']) {
+    await card(id).locator('[data-action="toggle-details"]').click();
+    await card(id).locator('[data-action="checklist"]').first().check();
+    await card(id).locator('[data-action="toggle-compare"]').click();
+  }
+  await card('acitretin').locator('[data-action="toggle-favorite"]').click();
+  await expect(page.locator('#comparison-view')).toContainText('Methotrexate is contraindicated');
+  await expect(page.locator('#comparison-view')).toContainText('acitretin is contraindicated');
+  await page.fill('#search-input','ritlecitinib');
+  await expect(card('acitretin')).toHaveCount(0);
+  await expect(page.locator('#mark-count')).toContainText('2 marks');
+  await page.locator('#reset-filters').click();
+  await expect(page.locator('#mark-count')).toContainText('2 marks');
+  await page.locator('#new-encounter').click();
+  await expect(page.locator('#mark-count')).toContainText('0 marks');
+  await expect(page.locator('[data-action="checklist"]:checked')).toHaveCount(0);
+  await expect(card('acitretin').locator('[data-action="toggle-favorite"]')).toHaveAttribute('aria-pressed','true');
+  await card('thalidomide').locator('[data-action="toggle-compare"]').click();
+  const compare = page.locator('#comparison-view');
+  for (const phrase of ['10–14 days','within 24 hours','every 2 weeks','every 4 weeks','abnormal menstrual bleeding']) await expect(compare).toContainText(phrase);
+  await page.emulateMedia({media:'print'});
+  await expect(compare).toBeVisible();
+});

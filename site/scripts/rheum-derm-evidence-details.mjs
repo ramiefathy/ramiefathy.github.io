@@ -25,6 +25,7 @@ const STUDY_CORRECTIONS = {
     notes: 'Registry identifier corrected from the unrelated SSc RESOLVE-1 record NCT03398837 to the dermatomyositis DETERMINE record NCT03813160.',
   },
   's085-phase-2-randomized-trial': {
+    auditOnly: true,
     trial: 'Brepocitinib adult dermatomyositis phase 2 record — quarantined',
     displayTitle: 'Brepocitinib for adult dermatomyositis — quarantined source-mismatched record',
     administration: 'Dose not reportable: the cited registry does not describe brepocitinib or dermatomyositis.',
@@ -34,6 +35,18 @@ const STUDY_CORRECTIONS = {
     grade: 'U',
     status: 'Quarantined pending a correct primary source; excluded from efficacy interpretation.',
     evidenceState: QUARANTINE_STATE,
+    year: 'Unverified',
+    yearNum: null,
+    target: '',
+    design: 'Unverified',
+    designGroup: '',
+    n: 'Unverified',
+    comparator: 'Unverified',
+    endpoint: 'Unverified',
+    population: 'Unverified',
+    routeGroup: '',
+    skinDirect: null,
+    skinRelevance: 'Unverified',
     metrics: 'No verified phase 2 efficacy result is reported. The cited NCT04027101 is BACHELOR, a baricitinib trial in polymyalgia rheumatica. The verified brepocitinib dermatomyositis evidence is the separately listed VALOR phase 3 trial (NCT05437263).',
     finding: 'Source mismatch; no phase 2 efficacy inference is retained.',
     impact: 'None assigned. This record is quarantined until a matching primary source is supplied.',
@@ -62,15 +75,11 @@ const STUDY_CORRECTIONS = {
     regimenSummary: 'Intravenous dazukibart every 4 weeks; numeric dose not disclosed in the public registry record.',
     regimenDetailStatus: 'registry-schedule',
   },
-  's066-willow-elowen-program': {
-    nNumeric: 400,
-  },
   's111-phase-2-and-resolve-1': {
     trial: 'Lenabasum SSc program: phase 2 and RESOLVE-1',
     administration: 'Oral lenabasum 5 mg or 20 mg twice daily versus placebo in RESOLVE-1.',
     regimenSummary: 'Oral lenabasum 5 mg or 20 mg twice daily versus placebo in RESOLVE-1.',
     regimenDetailStatus: 'registry-dose',
-    nNumeric: 365,
   },
   's116-rapids-2': {
     administration: 'Oral bosentan 62.5 mg twice daily for 4 weeks, then 125 mg twice daily for 20 weeks, versus placebo.',
@@ -165,6 +174,54 @@ function regimenStatusLabel(status) {
   })[status] || 'Regimen detail status unknown';
 }
 
+// A display label is not a participant count. Parse only known formats and
+// retain inequality bounds separately from verified exact numeric values.
+export function enrollmentFields(raw) {
+  const text = String(raw ?? '').trim().replace(/(\d),(?=\d{3}\b)/g, '$1');
+  const result = (nUnit, nQualifier, value = null) => ({
+    nUnit, nQualifier, nReportedValue: value,
+    nNumeric: nUnit === 'participants' && nQualifier === 'exact' ? value : null,
+  });
+  const other = text.match(/^(\d+)(\+)? (RCTs|studies|treatment courses)$/i);
+  if (other) return result(/courses/i.test(text) ? 'courses' : 'studies',
+    other[2] ? 'at-least' : 'exact', Number(other[1]));
+  const value = text.match(/^(?:Phase \d+: )?(<|~)?(\d+)(?: in SLS-II| pooled| combined| across program| across key reports)?$/i);
+  if (value) return result('participants', value[1] === '<' ? 'less-than' :
+    value[1] === '~' ? 'approximate' : 'exact', Number(value[2]));
+  const planned = text.match(/^(?:Phase \d+ )?(?:planned|target) ~?(\d+)$/i);
+  if (planned) return result('participants', 'planned', Number(planned[1]));
+  return result('unknown', 'unknown');
+}
+
+// This function is embedded in the self-contained browser release below.
+export function matchesEnrollment(study, op, expected) {
+  if (study.nUnit !== 'participants') return false;
+  if (study.nQualifier === 'less-than' && Number.isFinite(study.nReportedValue)) {
+    const upper = study.nReportedValue - 1;
+    return (op === '<' && upper < expected) || (op === '<=' && upper <= expected);
+  }
+  const n = study.nNumeric;
+  if (study.nQualifier !== 'exact' || !Number.isFinite(n)) return false;
+  switch (op) {
+    case '<': return n < expected;
+    case '<=': return n <= expected;
+    case '>': return n > expected;
+    case '>=': return n >= expected;
+    case ':': case '=': return n === expected;
+    default: return false;
+  }
+}
+
+function publicIndex(study) {
+  const fields = ['domain', 'condition', 'intervention', 'displayTitle', 'trial', 'evidenceState', 'grade'];
+  if (!study.auditOnly) fields.push('administration', 'target', 'year', 'category', 'design', 'n',
+    'comparator', 'population', 'endpoint', 'metrics', 'finding', 'impact', 'caveats', 'status',
+    'skinRelevance', 'nct', 'doi', 'citation', 'notes', 'regimenSummary', 'regimenStatusLabel',
+    'sourceVerification', 'regimenDetails', 'sourceUrl', 'registryUrl');
+  return fields.flatMap(key => study[key]).filter(Boolean).join(' ').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 export function applyEvidenceDetailCorrections(inputApp, registrySnapshot = { records: {} }) {
   const app = structuredClone(inputApp);
   app.evidenceColors ||= {};
@@ -172,7 +229,26 @@ export function applyEvidenceDetailCorrections(inputApp, registrySnapshot = { re
   const registryRecords = registrySnapshot.records || {};
 
   app.studies = (app.studies || []).map(original => {
-    const study = { ...original, ...(STUDY_CORRECTIONS[original.id] || {}) };
+    const correction = STUDY_CORRECTIONS[original.id];
+    // Retain a redacted notice and its audit trail, never the rejected outcome
+    // text, design, enrollment or registry metadata in the analytical record.
+    const { id, condition, intervention, domain, domainColor } = original;
+    const study = correction?.auditOnly
+      ? { id, condition, intervention, domain, domainColor, ...correction }
+      : { ...original, ...correction };
+    Object.assign(study, enrollmentFields(study.n));
+    if (study.auditOnly) {
+      app.reconciliation ??= [];
+      app.reconciliation.unshift({
+        'Report section': domain,
+        'Reported study/source': study.displayTitle,
+        'Identifier': original.nct,
+        'Disposition': 'Quarantined',
+        'Evidence-map representation': 'Audit notice only',
+        'Verification conclusion': study.sourceVerification,
+        'Action / caveat': 'Study characteristics and outcomes excluded from analysis, comparisons and CSV. See VALOR for the separate phase 3 record.',
+      });
+    }
     const ids = registryIdentifiers(study.nct);
     const records = ids.map(identifier => ({ identifier, record: registryRecords[identifier] })).filter(item => item.record);
     const doseDetails = unique(records.flatMap(item => registryDoseDetails(item.record)));
@@ -206,15 +282,8 @@ export function applyEvidenceDetailCorrections(inputApp, registrySnapshot = { re
       ? `Linked registry identifier${ids.length === 1 ? '' : 's'}: ${ids.join(', ')}.`
       : 'No ClinicalTrials.gov identifier is recorded; use the cited primary publication or source record.';
     study.displayTitle = buildDisplayTitle(study);
-    study.originalRecordLabel = original.trial;
-    study.searchText = [
-      original.searchText,
-      study.displayTitle,
-      study.regimenSummary,
-      study.regimenStatusLabel,
-      study.sourceVerification,
-      ...study.regimenDetails,
-    ].filter(Boolean).join(' ').toLowerCase();
+    study.originalRecordLabel = study.auditOnly ? 'See reconciliation audit' : original.trial;
+    study.searchText = publicIndex(study);
     return study;
   });
 
@@ -227,6 +296,21 @@ export function applyEvidenceDetailCorrections(inputApp, registrySnapshot = { re
   app.meta ||= {};
   app.meta.evidenceDetailRevision = '2026-08-12';
   app.meta.sourceMismatchQuarantined = counts[QUARANTINE_STATE] || 0;
+  const eligible = app.studies.filter(s => !s.auditOnly);
+  app.meta.directSkin = eligible.filter(s => s.skinDirect).length;
+  app.meta.analyticalRecords = eligible.length;
+  const tally = (rows, key) => Object.fromEntries(
+    Object.entries(Object.groupBy(rows.filter(s => s[key] != null), s => s[key]))
+      .map(([value, matches]) => [value, matches.length]),
+  );
+  app.designCounts = tally(eligible, 'designGroup');
+  app.routeCounts = tally(eligible, 'routeGroup');
+  app.yearCounts = tally(eligible, 'yearNum');
+  for (const summary of app.domainSummaries || []) {
+    const rows = app.studies.filter(s => s.domain === summary.domain);
+    summary.states = tally(rows, 'evidenceState');
+    summary.directSkin = rows.filter(s => s.skinDirect).length;
+  }
   app.meta.regimenDetailCounts = app.studies.reduce((result, study) => {
     result[study.regimenDetailStatus] = (result[study.regimenDetailStatus] || 0) + 1;
     return result;
@@ -340,10 +424,8 @@ export function enhanceDashboardHtml(sourceHtml, registrySnapshot = { records: {
   if (html.includes(notesMetadata)) html = html.replace(notesMetadata, verificationMetadata);
   else if (html.includes('Verification notes')) html = html.replace('Verification notes', 'Source verification / notes');
 
-  html = html.replace(
-    "const order = ['Landmark / Pivotal','Comparative / Randomized','Emerging / Active','Observational / Supportive','Negative / Neutral','Critical / Retracted'];",
-    "const order = ['Landmark / Pivotal','Comparative / Randomized','Emerging / Active','Observational / Supportive','Negative / Neutral','Critical / Retracted','Source mismatch / Quarantined'];",
-  );
+  html = html.replaceAll("'Negative / Neutral','Critical / Retracted'];",
+    "'Negative / Neutral','Critical / Retracted','Source mismatch / Quarantined'];");
   html = html.replace(
     "const fields=['trial','year'",
     "const fields=['displayTitle','trial','year'",
@@ -357,6 +439,30 @@ export function enhanceDashboardHtml(sourceHtml, registrySnapshot = { records: {
     "'citation','sourceVerification','sourceUrl','registryUrl'",
   );
 
+  if (html.includes('function queryMatch(')) {
+    const replace = (before, after) => { html = replaceAllRequired(html, before, after); };
+    replace('drug:JAK', 'target:JAK');
+    replace('function queryMatch(', matchesEnrollment.toString().replaceAll('\r\n', '\n') + '\nfunction queryMatch(');
+    replace("const actual=n.field==='year'?study.yearNum:study.nNumeric; if(!compareNumeric(actual,n.op,n.value))",
+      "const matches = n.field === 'year' ? Number.isFinite(study.yearNum) && compareNumeric(study.yearNum,n.op,n.value) : matchesEnrollment(study,n.op,n.value); if(!matches)");
+    replace('if(state.yearMin&&s.yearNum<state.yearMin)',
+      'if((state.yearMin||state.yearMax)&&!Number.isFinite(s.yearNum))continue; if(state.yearMin&&s.yearNum<state.yearMin)');
+    replace('b.nNumeric-a.nNumeric', '(b.nNumeric??-1)-(a.nNumeric??-1)');
+    replace('Largest study first', 'Largest exact participant count first');
+    replace('year&gt;=2022 n&gt;=100</span>', 'year&gt;=2022 n&gt;=100</span><p>Use n for exact participant counts. A bound such as &lt;100 matches only when it guarantees the comparison. Estimates, targets, unknowns, study counts and treatment courses are excluded.</p>');
+    replace('Search all 26 study fields, combine filters, bookmark studies, compare up to four records, and export the current result set.',
+      'Search and bookmark records. The redacted quarantine notice is excluded from comparisons and CSV exports.');
+    replace('214 studies/programs', '214 records including 1 quarantine notice');
+    replace("'Studies / programs'", "'Records incl. notices'");
+    replace('data-compare="${s.id}"', '${s.auditOnly ? \'disabled aria-label="Unavailable for comparisons"\' : \'data-compare="\'+s.id+\'"\'}');
+    replace('function toggleCompare(id){', 'function toggleCompare(id){ if(byId.get(id)?.auditOnly)return;');
+    replace("s.skinDirect?'Direct / strong':'Systemic or indirect'", "s.auditOnly?'Unverified':s.skinDirect?'Direct / strong':'Systemic or indirect'");
+    replace('escapeHtml(s.designGroup)', "escapeHtml(s.designGroup || 'Unverified')");
+    replace("const rows=state.currentResults;", "const rows=state.currentResults.filter(s=>!s.auditOnly); if(!rows.length){showToast('No eligible records to export');return;}");
+    replace("'design','n','comparator'", "'design','n','nNumeric','nUnit','nQualifier','nReportedValue','comparator'");
+    // The row itself opens details, but its action buttons must dispatch first.
+    replace("if(study){openDetail", "if(study&&!e.target.closest('[data-compare],[data-favorite]')){openDetail");
+  }
   if (!html.includes('regimenDetailStatus') || !html.includes('displayTitle') || !html.includes('Source verification')) {
     throw new Error('Dashboard evidence-detail transform failed its output contract');
   }

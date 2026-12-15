@@ -1,3 +1,4 @@
+import { withCtclStageDetails } from './ctclStaging';
 import type { Comparison, Diagram, MindMapDataset, MindMapManifest } from './types';
 import { validateComparison, validateDiagram, validateMindMapDataset, validateMindMapManifest } from './schema';
 
@@ -127,8 +128,9 @@ export function getMindMapDataset(topic: string): MindMapDataset | undefined {
       comparisons: [...inlineComparisons, ...comparisonsForTopic(topic)],
     },
   };
-  cache.set(topic, enrichedDataset);
-  return enrichedDataset;
+  const prepared = topic === 'ctcl' ? withCtclStageDetails(enrichedDataset) : enrichedDataset;
+  cache.set(topic, prepared);
+  return prepared;
 }
 
 export function listAvailableMindMaps(): MindMapManifest[] {

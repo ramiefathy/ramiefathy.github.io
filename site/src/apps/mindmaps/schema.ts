@@ -31,6 +31,7 @@ const manifestTabSchema = z.object({
 const manifestSchema = z.object({
   id: z.string().min(1, 'Manifest id is required'),
   title: z.string().min(1, 'Manifest title is required'),
+  diagramOnly: z.boolean().optional(),
   defaultTab: z.string().min(1, 'Default tab is required'),
   theme: z.string().min(1, 'Theme token is required'),
   tabs: z.array(manifestTabSchema).min(1, 'At least one tab is required'),

@@ -2,6 +2,7 @@
   "id": "oral-ulcers",
   "title": "Oral Ulcers Mind Map",
   "defaultTab": "overview",
+  "diagramOnly": true,
   "theme": "atlas",
   "tabs": [{ "id": "overview", "name": "Overview" }],
   "diagrams": [],

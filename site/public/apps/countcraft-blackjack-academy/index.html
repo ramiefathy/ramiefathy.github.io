@@ -62,6 +62,17 @@ header{padding-top:24px}.nav{gap:8px}.nav button{padding-inline:17px}.brandmark{
   <button data-tab="academy" aria-current="page">Campaign</button><button data-tab="table">Practice table</button><button data-tab="drills">Practice studio</button><button data-tab="lab">Decision lab</button><button data-tab="handbook">Handbook</button><button data-tab="stats">Progress</button>
  </nav>
 </header>
+<section id="saveRecovery" class="panel mt" hidden aria-labelledby="recoveryTitle">
+ <h2 id="recoveryTitle">Automatic saving is paused</h2>
+ <p id="recoveryReason" role="alert"></p>
+ <p>New practice will last only for this visit. You can download the original record before importing a compatible backup or resetting progress.</p>
+ <div class="row wrap mt">
+  <button id="downloadOriginal" data-do="downloadOriginal">Download original record</button>
+  <button data-do="restoreOriginal">Import backup</button>
+  <input id="recoveryFile" type="file" accept="application/json,.json" hidden>
+  <button class="danger" data-do="resetProgress">Reset progress</button>
+ </div>
+</section>
 <main id="main" tabindex="-1"></main>
 <footer><div>Learn the decisions. Let the outcome be the outcome.<br>Simulated cards and imaginary units only. No gambling links, purchases, or data collection.</div><span id="saveStatus">Progress is saved on this browser when local storage is available.</span></footer>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
@@ -452,9 +463,18 @@ const Learning = (() => {
   }
   function profile(model,k){const s=model.skills[k],r=s.recent.filter(x=>!x.assisted&&!x.familiar),n=r.length,correct=r.filter(x=>x.ok).length;return {n,correct,accuracy:n?correct/n:null,status:n<10?'Building evidence':correct/n>=.9?(s.retained?'Retained across days':'Accurate in practice'):'Needs practice',assistance:s.recent.length?s.recent.filter(x=>x.assisted).length/s.recent.length:0};}
   function targets(model,n=3,now=Date.now()){
-    return Object.keys(skills).filter(k=>!['endurance','recovery','reasoning'].includes(k)).sort((a,b)=>{
-      const priority=k=>{const s=model.skills[k],p=profile(model,k);return s.attempts&&s.due<=now?4+(1-(p.accuracy??.5)):s.attempts?2+(1-(p.accuracy??.5)):1;};return priority(b)-priority(a);
-    }).slice(0,n);
+    const eligible=Object.keys(skills).filter(k=>!['endurance','recovery','reasoning'].includes(k));
+    const due=[],unseen=[],practiced=[];
+    for(const k of eligible){
+      const s=model.skills[k];
+      if(!s.attempts)unseen.push(k);
+      else if(s.due<=now)due.push(k);
+      else practiced.push(k);
+    }
+    const weakestFirst=(a,b)=>(profile(model,a).accuracy??.5)-(profile(model,b).accuracy??.5)
+      ||model.skills[a].last-model.skills[b].last;
+    // Due reviews always win. Reserve one remaining spot for unfamiliar material.
+    return [...due.sort(weakestFirst),...unseen.slice(0,1),...practiced.sort(weakestFirst),...unseen.slice(1)].slice(0,n);
   }
   function nextStep(model,settings,config){
     const tagProfile=profile(model,'tags'),countProfile=profile(model,'running'),deckProfile=profile(model,'decks');
@@ -689,10 +709,25 @@ function cleanProgress(v){
  p.sessions=Array.isArray(v.sessions)?v.sessions.slice(-80).filter(s=>s&&typeof s.title==='string').map(s=>({title:s.title.slice(0,100),score:num(s.score,1),date:String(s.date||'').slice(0,30),passed:s.passed===true})):[];
  return p;
 }
-let P=defaults(),storageOK=true,loadWarning='';
-try{const raw=localStorage.getItem(STORE_KEY)||localStorage.getItem('countcraft-academy-v1');if(raw)P=cleanProgress(JSON.parse(raw));}catch(err){storageOK=false;loadWarning='Local storage is unavailable or saved progress could not be read. The game still works; export a backup from Progress.';}
+let P=defaults(),storageOK=true,loadWarning='',originalProgress=null;
+function pauseSaving(message){
+ storageOK=false;loadWarning=message;
+ document.getElementById('saveRecovery').hidden=false;
+ document.getElementById('recoveryReason').textContent=message;
+ document.getElementById('downloadOriginal').hidden=originalProgress===null;
+}
+function enableSavingAfterConfirmation(){
+ loadWarning='';originalProgress=null;
+ document.getElementById('saveRecovery').hidden=true;
+}
+try{
+ originalProgress=localStorage.getItem(STORE_KEY)??localStorage.getItem('countcraft-academy-v1');
+ if(originalProgress!==null)P=cleanProgress(JSON.parse(originalProgress));
+}catch(err){
+ pauseSaving(originalProgress===null?'Local storage could not be read. Try reopening the app when storage is available.':'This saved profile could not be read. The original has been preserved.');
+}
 const A={tab:'academy',quiz:null,sprint:null,game:new BJ.Game(P.settings),paused:false,timer:null,sprintTimer:null,course:null,round:null,aid:false,checked:false,checkKeys:new Set(),lastDecision:null,modalState:null,settingsOpen:false};
-function coreSave(){try{localStorage.setItem(STORE_KEY,JSON.stringify(P));storageOK=true;}catch(err){storageOK=false;}updateSaveLabel();}
+function coreSave(){save();}
 function coreUpdateSaveLabel(){document.getElementById('saveStatus').textContent=storageOK?'Saved locally on this browser · Export a backup in Progress.':'Local saving unavailable · Export a progress backup before closing.';}
 function toast(text){const n=document.getElementById('toast');n.textContent=text;n.classList.remove('hide');clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.classList.add('hide'),4100);}
 function announce(text){document.getElementById('announcer').textContent=text;}
@@ -922,6 +957,8 @@ document.addEventListener('click',ev=>{
   case 'confirmExitCourse':closeModal();leaveCourse();break;
   case 'exportProgress':if(A.course&&!A.course.completed)toast('Finish or exit the live lesson before exporting.');else exportProgress();break;
   case 'exportHistory':if(P.settings.mode==='challenge'&&A.game.players.length&&!A.checked)toast('Submit the checkpoint or leave challenge mode before exporting live-shoe history.');else exportHistory();break;
+  case 'downloadOriginal':if(originalProgress!==null)downloadText('countcraft-original.json',originalProgress,'application/json');break;
+  case 'restoreOriginal':document.getElementById('recoveryFile').click();break;
   case 'importProgress':document.getElementById('importFile')?.click();break;
   case 'confirmImport':applyImport();break;
   case 'resetProgress':openModal(`${modalHead('Reset all learning progress?')}<p>This removes saved lessons, XP, statistics, and settings from this browser. Export a backup first to keep a copy.</p><div class="row wrap mt"><button class="danger" data-do="confirmReset">Reset everything</button><button class="primary" data-do="closeModal">Keep my progress</button></div>`,{type:'confirm'});break;
@@ -930,7 +967,7 @@ document.addEventListener('click',ev=>{
  }
 });
 document.addEventListener('submit',ev=>{if(ev.target.id==='quizForm'){ev.preventDefault();submitQuiz(new FormData(ev.target).get('answer'));}else if(ev.target.id==='countForm'){ev.preventDefault();submitCount(new FormData(ev.target));}else if(ev.target.id==='sprintForm'){ev.preventDefault();submitSprint(new FormData(ev.target).get('answer'));}});
-document.addEventListener('change',ev=>{if(ev.target.dataset.setting)updateSetting(ev.target.dataset.setting,ev.target.value);if(ev.target.id==='sprintPace'&&A.sprint){const n=+ev.target.value;if([350,600,1000,1500].includes(n))A.sprint.pace=n;scheduleSprint();}if(ev.target.id==='importFile')importProgress(ev.target.files[0]);});
+document.addEventListener('change',ev=>{if(ev.target.dataset.setting)updateSetting(ev.target.dataset.setting,ev.target.value);if(ev.target.id==='sprintPace'&&A.sprint){const n=+ev.target.value;if([350,600,1000,1500].includes(n))A.sprint.pace=n;scheduleSprint();}if(['importFile','recoveryFile'].includes(ev.target.id)){const file=ev.target.files[0];ev.target.value='';importProgress(file);}});
 document.getElementById('modal').addEventListener('cancel',ev=>{ev.preventDefault();closeModal();});
 document.addEventListener('keydown',ev=>{
  if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.repeat||document.getElementById('modal').open||['INPUT','TEXTAREA','SELECT'].includes(ev.target.tagName))return;
@@ -976,10 +1013,10 @@ function render(){
  updateSaveLabel();scheduleGame();scheduleSprint();scheduleActivity();scheduleSave();
 }
 function navigate(tab){if(!['academy','table','drills','handbook','stats','lab','replay'].includes(tab))return;if(tab==='handbook'&&A.round&&(secretSession()||A.course&&!A.course.completed)&&!A.game.ready())markAssisted('Reference handbook opened during assessment');A.tab=tab;stopTimers();render();window.scrollTo({top:0,behavior:'instant'});}
-function scheduleSave(){clearTimeout(V.saveTimer);V.saveTimer=setTimeout(save,180);}
+function scheduleSave(){clearTimeout(V.saveTimer);if(!loadWarning)V.saveTimer=setTimeout(save,180);}
 function tableSave(){return {game:A.game.snapshot(),round:A.round,course:A.course,checked:A.checked,aid:A.aid,checkKeys:[...A.checkKeys],lastDecision:A.lastDecision,tab:A.tab,quiz:A.quiz,sprint:A.sprint,activity:V.activity,endurance:V.endurance,lastLab:V.lastLab,arcadeConfig:V.arcadeConfig,deckMode:V.deckMode};}
-function save(){try{P.live=tableSave();localStorage.setItem(STORE_KEY,JSON.stringify(P));storageOK=true;}catch(err){storageOK=false;}updateSaveLabel();}
-function updateSaveLabel(){document.getElementById('saveStatus').textContent=storageOK?'Saved on this browser · live table included · export a backup in Progress.':'Local saving unavailable · export a backup before closing.';}
+function save(){if(loadWarning){updateSaveLabel();return;}try{P.live=tableSave();localStorage.setItem(STORE_KEY,JSON.stringify(P));storageOK=true;}catch(err){storageOK=false;}updateSaveLabel();}
+function updateSaveLabel(){document.getElementById('saveStatus').textContent=loadWarning?'Automatic saving paused. Your previous record has not been replaced.':storageOK?'Saved on this browser · live table included · export a backup in Progress.':'Local saving unavailable · export a backup before closing.';}
 function restoreLive(s,{external=false}={}){
  if(!s?.game)return false;
  validateSavedUI(s);
@@ -996,10 +1033,10 @@ function restoreLive(s,{external=false}={}){
  return true;
 }
 function validateLabInput(s){return !!s&&BJ.PRESETS[s.rules]&&Array.isArray(s.cards)&&s.cards.length>=2&&s.cards.length<22&&s.cards.every(c=>BJ.RANKS.includes(c?.rank))&&BJ.RANKS.includes(s.up)&&s.counts&&Object.keys(s.counts).length===10&&Object.entries(s.counts).every(([k,v])=>['A','2','3','4','5','6','7','8','9','10'].includes(k)&&Number.isInteger(v)&&v>=0&&v<=128);}
-function exportProgress(){save();downloadText('countcraft-v2-backup.json',JSON.stringify(P,null,2),'application/json');toast('Backup created: progress, settings, and live table. Keep it with the HTML.');}
+function exportProgress(){P.live=tableSave();save();downloadText('countcraft-v2-backup.json',JSON.stringify(P,null,2),'application/json');toast('Backup created: progress, settings, and live table. Keep it with the HTML.');}
 async function importProgress(file){if(!file)return;try{if(file.size>10000000)throw new Error('Backup is too large.');const raw=JSON.parse(await file.text()),candidate=cleanProgress(raw);if(raw.live?.game){BJ.Game.restore(raw.live.game);validateSavedUI(raw.live);}candidate.live=raw.live||null;openModal(`${modalHead('Restore this backup?')}<p>Restore ${candidate.lessons.filter(x=>x.passed).length} completed lessons and ${candidate.xp} XP. ${candidate.live?'The live table will resume paused. In-progress non-table exercises restart for safety.':'This older backup starts a fresh table.'}</p><p class="muted mt12">This replaces progress on this browser. Export your current progress first to keep it.</p><button class="primary mt" data-do="confirmImport">Restore backup</button>`,{type:'import',candidate});}catch(err){toast(`Could not import: ${err.message}`);}}
-function applyImport(){if(A.modalState?.type!=='import')return;const candidate=A.modalState.candidate;stopTimers();document.getElementById('modal').close();A.modalState=null;P=candidate;A.game=new BJ.Game(P.settings);A.round=null;A.course=null;A.quiz=null;A.sprint=null;A.aid=false;A.checked=false;A.lastDecision=null;A.checkKeys.clear();V.activity=null;V.endurance=null;V.replay=null;V.lastLab=null;V.job++;if(P.live)restoreLive(P.live,{external:true});save();render();toast('Backup restored. The table is paused.');}
-function resetProgress(){stopTimers();V.job++;P=defaults();A.game=new BJ.Game(P.settings);A.round=null;A.course=null;A.quiz=null;A.sprint=null;A.aid=false;A.checked=false;A.checkKeys.clear();A.lastDecision=null;V.activity=null;V.endurance=null;V.replay=null;V.lastLab=null;V.lab=null;V.variance=null;V.arcadeConfig={pace:1000,gap:5,length:40,scaffold:'labels',distraction:false};V.deckMode='provided';V.decisionHint=0;V.resumeNotice=false;save();closeModal();navigate('academy');}
+function applyImport(){if(A.modalState?.type!=='import')return;const candidate=A.modalState.candidate;stopTimers();document.getElementById('modal').close();A.modalState=null;P=candidate;A.game=new BJ.Game(P.settings);A.round=null;A.course=null;A.quiz=null;A.sprint=null;A.aid=false;A.checked=false;A.lastDecision=null;A.checkKeys.clear();V.activity=null;V.endurance=null;V.replay=null;V.lastLab=null;V.job++;if(P.live)restoreLive(P.live,{external:true});enableSavingAfterConfirmation();save();render();toast('Backup restored. The table is paused.');}
+function resetProgress(){enableSavingAfterConfirmation();stopTimers();V.job++;P=defaults();A.game=new BJ.Game(P.settings);A.round=null;A.course=null;A.quiz=null;A.sprint=null;A.aid=false;A.checked=false;A.checkKeys.clear();A.lastDecision=null;V.activity=null;V.endurance=null;V.replay=null;V.lastLab=null;V.lab=null;V.variance=null;V.arcadeConfig={pace:1000,gap:5,length:40,scaffold:'labels',distraction:false};V.deckMode='provided';V.decisionHint=0;V.resumeNotice=false;save();closeModal();navigate('academy');}
 function header(){const level=1+Math.floor(P.xp/160),titles=['First seat','Card observer','Count keeper','Table reader','Shoe scholar','Precision learner'];const title=titles[Math.min(titles.length-1,Math.floor((level-1)/2))];document.getElementById('headerProgress').innerHTML=`<div class="row between gap8"><span class="pill good">LEVEL ${level}</span><span class="smalltext muted rank-extra">${title}</span><span class="smalltext gold">${P.xp} XP</span></div><div class="xp-track"><span style="width:${P.xp%160/160*100}%"></span></div>`;document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===A.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 function addLearning(skill,ok,options={}){const r=Learning.record(P.learning,skill,ok,options);if(r.delayed&&!P.learning.badges.includes('retention')){P.learning.badges.push('retention');toast('Milestone: a skill retained across days.');}return r;}
 function recordCompletion(id,score,passed,title){
@@ -1358,7 +1395,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(V.activ
 window.addEventListener('pagehide',save);
 window.CountcraftDiagnostics=Object.freeze({version:BUILD,runChecks:v2Checks,getSummary:()=>({lessonCount:LESSONS.length,rounds:P.rounds,xp:P.xp,phase:A.game.phase,players:A.game.numPlayers,decks:A.game.decks,rules:A.game.rules.id,saved:storageOK})});
 // Restore only after every module and the DOM are available. Start paused, never auto-deal.
-try{if(P.live)restoreLive(P.live);}catch(err){loadWarning=`Live session could not be restored: ${err.message} Completed progress is preserved.`;P.live=null;}
+try{if(P.live)restoreLive(P.live);}catch(err){pauseSaving(`The live session could not be restored. Completed progress is preserved. ${err.message}`);P.live=null;}
 render();save();if(loadWarning)toast(loadWarning);
 
 </script>

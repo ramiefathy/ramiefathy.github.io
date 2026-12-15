@@ -145,3 +145,67 @@ function exportCsv(){const fields=['trial','administration'];}
   assert.match(output, /Source verification/);
   assert.doesNotMatch(output, /\$\{highlight\(s\.trial\)\}/);
 });
+
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { runInNewContext, Script } from 'node:vm';
+import { enrollmentFields, matchesEnrollment } from './rheum-derm-evidence-details.mjs';
+
+test('participant filters respect units, bounds and missing or approximate enrollment', () => {
+  const matches = (raw, op, n) => matchesEnrollment(enrollmentFields(raw), op, n);
+  for (const label of ['Phase 3: NR in public summary', 'NR', 'Hundreds pooled',
+    '~1200', 'Phase 3 planned ~400', '140+ RCTs', '14 studies', '1,990 treatment courses']) {
+    assert.equal(enrollmentFields(label).nNumeric, null, label);
+    assert.equal(matches(label, '<=', 3000), false, label);
+  }
+  for (const label of ['<100', '<100 pooled']) {
+    assert.equal(matches(label, '>=', 100), false);
+    assert.equal(matches(label, '=', 100), false);
+    assert.equal(matches(label, '<', 100), true);
+    assert.equal(matches(label, '<', 99), false);
+  }
+  assert.equal(matches('Phase 3: 365', '=', 365), true);
+  assert.equal(matches('142 in SLS-II', '>=', 100), true);
+  assert.equal(matches('1,200', '>=', 1000), true);
+});
+
+test('production payload keeps audit notices separate from query evidence, comparisons and CSV', () => {
+  const read = path => readFileSync(new URL('../public/apps/rheum-derm-clinical-trials/' + path, import.meta.url), 'utf8');
+  const parts = ['00','01','02','03','04','05','06','07','08a','08b','09','10'];
+  const encoded = parts.map(id => read('dashboard.' + id + '.b64')).join('');
+  const html = enhanceDashboardHtml(gunzipSync(Buffer.from(encoded, 'base64')).toString(), JSON.parse(read('registry-regimens.json')));
+  const app = JSON.parse(html.split('type="application/json">')[1].split('</script>')[0]);
+  const js = html.split('<script>')[1].split('</script>')[0];
+  new Script(js);
+  const script = js.slice(js.indexOf('const normalize ='), js.indexOf('const unique =')) +
+    js.slice(js.indexOf('function tokenizeQuery'), js.indexOf('function filteredStudies')) +
+    js.slice(js.indexOf('function toggleCompare'), js.indexOf('function renderCompareTray')) +
+    js.slice(js.indexOf('function exportCsv'), js.indexOf('function initializeEvents'));
+  let csv;
+  const state = { currentResults: app.studies, compare: new Set() };
+  const api = runInNewContext(script + '\n({parseQuery, queryMatch, toggleCompare, exportCsv})', {
+    state, byId: new Map(app.studies.map(s => [s.id, s])), setTimeout() {},
+    document: { createElement: () => ({ click() {} }) }, URL: { createObjectURL() {} },
+    Blob: class { constructor([text]) { csv = text; } },
+  });
+  const search = query => app.studies.filter(s => api.queryMatch(s, api.parseQuery(query)).match);
+  for (const [, query] of html.matchAll(/data-query="([^"]+)"/g)) {
+    assert.ok(search(query).length, query);
+  }
+  assert.ok(html.includes('data-query="target:JAK"'));
+  for (const q of ['n<=3', 'n=3', 'drug:brepocitinib n=47', '"oral brepocitinib improved both"']) {
+    assert.equal(search(q).length, 0, q);
+  }
+  assert.ok(search('n>=100').every(s => s.nNumeric >= 100 && s.nUnit === 'participants'));
+  const notice = search('brepocitinib').find(s => s.auditOnly);
+  assert.equal(notice.nNumeric, null);
+  assert.equal(notice.design, 'Unverified');
+  assert.ok(app.reconciliation.some(r => r.Disposition === 'Quarantined' && r.Identifier === 'NCT04027101'));
+  api.toggleCompare(notice.id);
+  assert.equal(state.compare.size, 0);
+  api.exportCsv();
+  assert.doesNotMatch(csv, /quarantined source-mismatched record/i);
+  assert.match(csv, /VALOR/);
+  assert.match(csv, /nNumeric,nUnit,nQualifier,nReportedValue/);
+  assert.equal(app.meta.analyticalRecords, 213);
+});

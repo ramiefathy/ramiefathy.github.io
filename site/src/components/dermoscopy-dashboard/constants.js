@@ -85,7 +85,7 @@ export const ERROR_TYPE_META = {
     color: 'rgba(245,158,11,0.92)'
   },
   malignant_to_benign: {
-    label: 'False negative',
+    label: 'Malignant → benign',
     color: 'rgba(220,38,38,0.92)'
   },
   benign_to_malignant: {
@@ -97,7 +97,7 @@ export const ERROR_TYPE_META = {
     color: 'rgba(37,99,235,0.92)'
   },
   pred_other: {
-    label: 'Non-diagnostic',
+    label: 'Scored non-diagnostic',
     color: 'rgba(100,116,139,0.92)'
   }
 };

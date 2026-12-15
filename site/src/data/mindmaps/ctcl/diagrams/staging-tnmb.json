@@ -1,0 +1,54 @@
+{
+  "id": "mf-ss-tnmb",
+  "topic": "ctcl",
+  "title": "Mycosis fungoides and Sézary syndrome · TNMB stage groups",
+  "subtitle": "Match all four categories in one row. Select a cell for definitions. If a category is unknown, defer grouping. Stage alone cannot diagnose Sézary syndrome. Educational reference pending specialist review.",
+  "type": "swimlane",
+  "data": {
+    "lanes": [
+      {
+        "id": "T",
+        "name": "T · Skin"
+      },
+      {
+        "id": "N",
+        "name": "N · Nodes"
+      },
+      {
+        "id": "M",
+        "name": "M · Viscera"
+      },
+      {
+        "id": "B",
+        "name": "B · Blood"
+      }
+    ],
+    "rows": [
+      {"id": "IA", "name": "Stage IA", "cells": {"T": {"text": "T1"}, "N": {"text": "N0"}, "M": {"text": "M0"}, "B": {"text": "B0, B1"}}},
+      {"id": "IB", "name": "Stage IB", "cells": {"T": {"text": "T2"}, "N": {"text": "N0"}, "M": {"text": "M0"}, "B": {"text": "B0, B1"}}},
+      {"id": "IIA", "name": "Stage IIA", "cells": {"T": {"text": "T1, T2"}, "N": {"text": "N1, N2"}, "M": {"text": "M0"}, "B": {"text": "B0, B1"}}},
+      {"id": "IIB", "name": "Stage IIB", "cells": {"T": {"text": "T3"}, "N": {"text": "N0, N1, N2"}, "M": {"text": "M0"}, "B": {"text": "B0, B1"}}},
+      {"id": "IIIA", "name": "Stage IIIA", "cells": {"T": {"text": "T4"}, "N": {"text": "N0, N1, N2"}, "M": {"text": "M0"}, "B": {"text": "B0"}}},
+      {"id": "IIIB", "name": "Stage IIIB", "cells": {"T": {"text": "T4"}, "N": {"text": "N0, N1, N2"}, "M": {"text": "M0"}, "B": {"text": "B1"}}},
+      {"id": "IVA1", "name": "Stage IVA1", "cells": {"T": {"text": "T1, T2, T3, T4"}, "N": {"text": "N0, N1, N2"}, "M": {"text": "M0"}, "B": {"text": "B2"}}},
+      {"id": "IVA2", "name": "Stage IVA2", "cells": {"T": {"text": "T1, T2, T3, T4"}, "N": {"text": "N3"}, "M": {"text": "M0"}, "B": {"text": "B0, B1, B2"}}},
+      {"id": "IVB", "name": "Stage IVB", "cells": {"T": {"text": "T1, T2, T3, T4"}, "N": {"text": "N0, N1, N2, N3"}, "M": {"text": "M1"}, "B": {"text": "B0, B1, B2"}}}
+    ]
+  },
+  "citations": [
+    {
+      "doi": "10.1002/hem3.70505",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13738200/",
+      "quote": "EHA, EORTC, ISCL and EBMT international recommendations, Table 6. MF/SS stage groups and the separate diagnostic criteria for Sézary syndrome."
+    },
+    {
+      "pmid": "34758074",
+      "doi": "10.1182/blood.2021012057",
+      "quote": "Olsen et al., Blood, 2022. ISCL, USCLC and EORTC staging update including flow cytometric classification of blood involvement."
+    },
+    {
+      "url": "https://www.cancer.gov/types/lymphoma/hp/mycosis-fungoides-treatment-pdq",
+      "quote": "NCI PDQ, Tables 2–5. Skin, node, visceral and blood categories and AJCC stage groups."
+    }
+  ]
+}

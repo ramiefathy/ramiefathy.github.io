@@ -887,7 +887,7 @@ export const monitoringEntries = [
     warningFlags: ['boxed-warning', 'pediatric', 'infection'],
     tags: ['cbc-lft', 'platelet-monitoring', 'tb-screening', 'hepatitis-screening', 'dermatologic', 'smoking-assessment'],
     baseline: 'Screen for TB and hepatitis B/C; obtain CBC with differential focusing on ALC and platelets (do not initiate if ALC <500/mm³ or platelets <100,000/mm³); evaluate liver enzymes; update immunizations and perform pregnancy test if applicable.',
-    monitoring: 'Repeat ALC and platelet counts at week 4, then follow standard CBC/LFT schedule every 3 months; perform dermatologic exams periodically for skin cancer risk; monitor lipids based on risk.',
+    monitoring: 'Check ALC and platelets before starting, at week 4 and thereafter as part of routine management. Discontinue for platelets <50,000/mm³. Interrupt for ALC <500/mm³ and consider restart only once ALC >500/mm³.',
     cautions: 'Boxed warnings for serious infection, malignancy, thrombosis; counsel adolescents on contraception and malignancy signs.',
     baselineTasks: [
       task('cbc', 'CBC with differential (ALC ≥500/mm³, platelets ≥100k required)', true),
@@ -900,15 +900,21 @@ export const monitoringEntries = [
     ],
     monitoringSchedule: [
       schedule('week4', 'Week 4', 'ALC and platelet count', 'critical', 4),
-      schedule('quarterly', 'Every 3 months', 'CBC/LFTs; dermatologic exam annually; infection monitoring', 'high', 12)
+      schedule('routine', 'Routine management after week 4', 'ALC and platelet count. Discontinue if platelets <50,000/mm³. Interrupt if ALC <500/mm³ and consider restart only once ALC >500/mm³.', 'high', null)
     ],
-    holdCriteria: ['ALC <500/mm³', 'Platelet count <50,000/mm³', 'Serious infection'],
-    contraindications: 'Active serious infection; baseline cytopenia below thresholds.',
+    holdCriteria: ['Discontinue if platelets <50,000/mm³', 'Interrupt if ALC <500/mm³. May restart once ALC >500/mm³', 'Interrupt for serious infection until controlled'],
+    contraindications: 'Check for hypersensitivity to ritlecitinib or its excipients. Avoid use with active serious infection. Do not initiate if ALC <500/mm³ or platelets <100,000/mm³.',
     interactions: 'Avoid strong CYP3A inducers; live vaccines contraindicated.',
     dosing: '50 mg PO daily for alopecia areata; counsel on contraception.',
     references: [
+      { label: 'DailyMed • LITFULO §§2.1, 2.4 Table 1', url: 'https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=1882f799-61b0-4813-965a-4910c4ae419c&type=pdf' },
       { label: 'Litfulo (ritlecitinib) Prescribing Information', url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/215830s000lbl.pdf' }
-    ]
+    ],
+    safetyReview: {
+      date: '2026-12-15',
+      scope: 'Baseline counts and distinct on-treatment actions in Table 1',
+      status: 'Targeted source check, not a complete monograph validation. Clinical review pending.'
+    }
   },
   {
     id: 'deucravacitinib',
@@ -1050,16 +1056,17 @@ export const monitoringEntries = [
       'WBC <3.0 × 10^3/µL or platelets <100 × 10^3/µL',
       'Creatinine clearance <50 mL/min'
     ],
-    contraindications: 'Pregnancy, chronic liver disease, significant renal impairment, alcoholism.',
-    interactions: 'Avoid concomitant trimethoprim-sulfamethoxazole, NSAIDs at high doses, and other hepatotoxic drugs.',
+    contraindications: 'Concomitant acitretin is contraindicated. Pregnancy, chronic liver disease, significant renal impairment, alcoholism.',
+    interactions: 'Do not combine with acitretin because of increased hepatitis risk. Avoid concomitant trimethoprim-sulfamethoxazole, NSAIDs at high doses, and other hepatotoxic drugs.',
     dosing: 'ONCE WEEKLY dosing; daily dosing has caused fatal toxicity — confirm dosing frequency at every prescription and counsel the patient (the label boxed warning covers inadvertent daily use). Give folate supplementation; consider the subcutaneous route for GI intolerance.',
     references: [
+      { label: 'DailyMed • Acitretin (contraindications, pregnancy testing and laboratory tests)', url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08ce9fdd-1e84-4043-b085-91053f975b64' },
       { label: 'Trexall (methotrexate) Prescribing Information', url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2020/020004s031lbl.pdf' },
       { label: 'SPS Methotrexate Monitoring', url: 'https://www.sps.nhs.uk/monitorings/methotrexate-monitoring/' }
     ],
     safetyReview: {
-      date: '2026-09-07',
-      scope: 'explicit once-weekly dosing statement and fatal daily-dosing error warning added to dosing and hold text',
+      date: '2026-12-15',
+      scope: 'Acitretin combination contraindication. Previous check on 2026-09-07 covered explicit once-weekly dosing statement and fatal daily-dosing error warning added to dosing and hold text',
       status: 'Targeted source check; not a complete monograph validation'
     }
   },
@@ -1405,17 +1412,18 @@ export const monitoringEntries = [
     name: 'Acitretin',
     category: 'Conventional',
     agents: ['Acitretin'],
-    summary: 'Oral retinoid with strict contraception requirements and structured lipid/LFT monitoring schedule (weeks 4, 8, then every 12 weeks).',
+    summary: 'Oral retinoid. Methotrexate and tetracyclines are contraindicated. Check fasting lipids and liver tests every 1–2 weeks initially.',
     conditions: ['plaque-psoriasis'],
-    monitoringFrequency: 'moderate',
+    monitoringFrequency: 'frequent',
     riskLevel: 'high',
     warningFlags: ['teratogenic', 'rems'],
     tags: ['pregnancy-monitoring', 'lipid-panel', 'cbc-lft', 'renal-function', 'blood-glucose'],
-    baseline: 'Two negative pregnancy tests (within 2 weeks), CBC, liver enzymes (AST, ALT, alkaline phosphatase, gamma-GT), serum creatinine, fasting glucose, fasting lipids (triglycerides, cholesterol, HDL); counsel on strict contraception and alcohol avoidance.',
-    monitoring: 'Repeat LFTs and lipid panel at weeks 4 and 8, then every 12 weeks; continue monthly pregnancy tests during therapy and every 3 months for 3 years post-therapy.',
+    baseline: 'If pregnancy is possible, confirm two negative pregnancy tests per U.S. labeling (see checklist), CBC, liver enzymes (AST, ALT, alkaline phosphatase, gamma-GT), serum creatinine, fasting glucose, fasting lipids (triglycerides, cholesterol, HDL); counsel on strict contraception and alcohol avoidance.',
+    monitoring: 'U.S. label guidance — check fasting lipids and liver tests every 1–2 weeks until the response stabilizes, then as clinically indicated. Where applicable, pregnancy tests monthly on treatment and every 3 months for at least 3 years after stopping.',
     cautions: 'Teratogenic with 3-year contraception requirement; avoid alcohol to prevent etretinate formation.',
     baselineTasks: [
-      task('pregnancy', 'Two negative pregnancy tests prior to start', true),
+      task('pregnancy', 'If pregnancy is possible, obtain a negative screening test at the decision to treat and confirm a negative test in the first 5 days of the preceding menstrual period. For amenorrhea, confirm at least 11 days after last unprotected intercourse. Start within 7 days of the second sample. Confirm current prevention program requirements.', true),
+      task('meds', 'Exclude concomitant methotrexate and tetracyclines', true),
       task('cbc', 'CBC baseline', true),
       task('lfts', 'Liver enzymes (AST, ALT, ALP, GGT)', true),
       task('creatinine', 'Serum creatinine', true),
@@ -1424,19 +1432,24 @@ export const monitoringEntries = [
       task('counseling', 'Contraception & alcohol abstinence counseling', true)
     ],
     monitoringSchedule: [
-      schedule('week4', 'Week 4', 'LFTs and lipid panel', 'critical', 4),
-      schedule('week8', 'Week 8', 'LFTs and lipid panel', 'critical', 8),
-      schedule('quarterly', 'Every 12 weeks', 'LFTs, lipid panel, CBC', 'high', 12),
-      schedule('monthly-preg', 'Monthly', 'Pregnancy test during therapy and every 3 months for 3 years after', 'critical', 4)
+      schedule('early', 'Every 1–2 weeks', 'Fasting lipids and liver tests until the respective responses stabilize', 'critical', 1),
+      schedule('stable', 'Once stable', 'Fasting lipids and liver tests as clinically indicated', 'high', null),
+      schedule('monthly-preg', 'Monthly', 'When applicable, pregnancy test during treatment and every 3 months for at least 3 years after stopping', 'critical', 4)
     ],
-    holdCriteria: ['AST/ALT >3 × ULN', 'Triglycerides >800 mg/dL', 'Positive pregnancy test'],
-    contraindications: 'Pregnancy, breastfeeding, severe hepatic or renal impairment, chronic alcohol use.',
-    interactions: 'Avoid tetracyclines (pseudotumor cerebri risk) and vitamin A supplements.',
+    holdCriteria: ['Discontinue if pregnancy occurs or hepatotoxicity is suspected', 'Reassess persistent significant lipid abnormalities and consider discontinuation per prescribing information'],
+    contraindications: 'Pregnancy or failure to meet pregnancy prevention requirements, severe hepatic or renal impairment, chronically elevated blood lipids, concomitant methotrexate or tetracyclines. Avoid while breastfeeding.',
+    interactions: 'Methotrexate is contraindicated because of increased hepatitis risk. Tetracyclines are contraindicated because of intracranial hypertension risk. Avoid vitamin A supplements.',
     dosing: '25–50 mg PO daily with food; use lowest effective dose.',
     references: [
+      { label: 'DailyMed • Acitretin (contraindications, pregnancy testing and laboratory tests)', url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=08ce9fdd-1e84-4043-b085-91053f975b64' },
       { label: 'Soriatane (acitretin) Prescribing Information', url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2017/019821s024lbl.pdf' },
       { label: 'EuroGuiDerm 2024 Guideline', url: 'https://www.guidelines.edf.one/uploads/attachments/clrf2t72k3ttodtjrokdem0cy-0-euroguiderm-pso-gl-draft-2024.pdf' }
-    ]
+    ],
+    safetyReview: {
+      date: '2026-12-15',
+      scope: 'Combination contraindications, early lipid and liver testing, and pregnancy test windows',
+      status: 'Targeted source check, not a complete monograph validation. Clinical review pending.'
+    }
   },
   {
     "id": "isotretinoin",
@@ -1544,35 +1557,43 @@ export const monitoringEntries = [
     name: 'Thalidomide',
     category: 'Conventional',
     agents: ['Thalidomide'],
-    summary: 'REMS-controlled teratogen requiring ANC/platelet monitoring and vital sign surveillance for bradycardia.',
+    summary: 'For source review only pending clinical sign-off. Follow the current THALOMID REMS. Pregnancy testing intervals depend on menstrual regularity.',
     conditions: ['erythema-nodosum-leprosum', 'autoimmune-blistering-disease'],
-    monitoringFrequency: 'moderate',
+    monitoringFrequency: 'frequent',
     riskLevel: 'high',
     warningFlags: ['teratogenic', 'rems'],
     tags: ['pregnancy-monitoring', 'cbc-lft', 'neurologic', 'blood-pressure'],
-    baseline: 'Two negative pregnancy tests (if applicable), CBC with differential (ensure ANC ≥750/mm³, platelets ≥100,000/mm³), VTE risk assessment, vital signs, HIV status if applicable; counsel on neuropathy and contraception.',
-    monitoring: 'Pregnancy test weekly for first month then every 4 weeks, monitor ANC/platelets at week 4 then periodically, assess neuropathy and VTE symptoms, monitor vital signs including heart rate (bradycardia risk).',
+    baseline: 'For patients of reproductive potential, two negative tests are required 10–14 days and within 24 hours before prescribing. Check CBC with differential and platelets, VTE risk, vital signs and HIV status as applicable. Counsel on neuropathy and contraception.',
+    monitoring: 'Pregnancy testing for patients of reproductive potential, including during interruptions — weekly for the first 4 weeks, then every 4 weeks for regular cycles or every 2 weeks for irregular cycles. Monitor blood counts, neuropathy, VTE symptoms and heart rate.',
     cautions: 'Severe teratogenicity; males must use condoms during therapy and 4 weeks after; monitor for peripheral neuropathy and bradycardia.',
     baselineTasks: [
-      task('pregnancy', 'Two negative pregnancy tests (females of reproductive potential)', true),
-      task('cbc', 'CBC with differential (ANC ≥750/mm³, platelets ≥100k)', true),
+      task('pregnancy-first', 'Reproductive potential — first negative pregnancy test 10–14 days before prescribing', true),
+      task('pregnancy-second', 'Reproductive potential — second negative pregnancy test within 24 hours before prescribing', true),
+      task('cbc', 'CBC with differential and platelets. Do not initiate with ANC <750/mm³.', true),
       task('vte', 'VTE risk assessment and prophylaxis counseling', true),
       task('vitals', 'Baseline vital signs including heart rate', true),
       task('hiv', 'HIV viral load if applicable'),
       task('counseling', 'REMS enrollment and dual contraception counseling', true)
     ],
     monitoringSchedule: [
-      schedule('week4', 'Week 4', 'CBC with differential and platelet count', 'critical', 4),
-      schedule('monthly', 'Monthly', 'Pregnancy test (after weekly first month), neuropathy check, vitals', 'high', 4),
-      schedule('quarterly', 'Every 3 months', 'CBC/platelets and HIV viral load if positive', 'high', 12)
+      schedule('first', 'Weekly for the first 4 weeks', 'Pregnancy test for patients of reproductive potential. Continue testing during treatment interruptions.', 'critical', 1),
+      schedule('regular', 'After week 4, regular cycles', 'Pregnancy test every 4 weeks', 'critical', null),
+      schedule('irregular', 'After week 4, irregular cycles', 'Pregnancy test every 2 weeks', 'critical', null),
+      schedule('ongoing', 'Ongoing', 'Monitor CBC with differential and platelets, neuropathy, vitals, VTE symptoms and HIV viral load as applicable per labeling', 'high', null)
     ],
-    holdCriteria: ['ANC <750/mm³', 'Platelets <50,000/mm³', 'Pregnancy', 'Symptomatic neuropathy or severe bradycardia'],
+    holdCriteria: ['Missed period or abnormal menstrual bleeding — discontinue during evaluation, perform pregnancy testing and provide counseling. Discontinue immediately for pregnancy. Follow REMS.', 'Assess neutropenia, thrombocytopenia, neuropathy and symptomatic bradycardia promptly per prescribing information'],
     contraindications: 'Pregnancy, inability to comply with REMS contraception requirements.',
     interactions: 'Additive sedation with CNS depressants; avoid drugs increasing neuropathy risk.',
     dosing: '100–300 mg at bedtime for ENL; titrate to lowest effective dose.',
     references: [
+      { label: 'DailyMed • THALOMID §§5 and 8.3', url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2eda833b-1357-4ed4-a093-194524fcb061' },
       { label: 'Thalomid (thalidomide) Prescribing Information', url: 'https://packageinserts.bms.com/pi/pi_thalomid.pdf' }
-    ]
+    ],
+    safetyReview: {
+      date: '2026-12-15',
+      scope: 'REMS pregnancy testing windows and actions for abnormal bleeding or missed periods',
+      status: 'Targeted source check, not a complete monograph validation. Clinical review pending.'
+    }
   },
   {
     "id": "ivig",
@@ -1681,4 +1702,4 @@ export const monitoringEntries = [
 export const dataVersion = '2025-09-23';
 
 // A targeted safety revision is not a certification of every legacy statement.
-export const safetyRevision = '2026-09-07';
+export const safetyRevision = '2026-12-15';

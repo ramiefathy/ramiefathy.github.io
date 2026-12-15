@@ -16,7 +16,7 @@
       "children": [
         {
           "id": "stage_ia",
-          "name": "Stage IA (<10% BSA)",
+          "name": "Stage IA",
           "tooltip": {
             "title": "Stage IA Management",
             "markdown": "Focus on clearing limited skin lesions with minimal toxicity. \"Watchful waiting\" is an option for asymptomatic disease."
@@ -42,10 +42,10 @@
         },
         {
           "id": "stage_ib_iia",
-          "name": "Stage IB/IIA (≥10% BSA)",
+          "name": "Stages IB and IIA",
           "tooltip": {
             "title": "Stage IB / IIA Management",
-            "markdown": "Requires therapies that can cover larger skin surface areas. Systemic therapy may be added for refractory disease."
+            "markdown": "Tailor skin-directed treatment to extent and thickness. Consider systemic treatment for refractory disease."
           },
           "children": [
             {
@@ -89,17 +89,17 @@
               "name": "First-Line",
               "tooltip": {
                 "title": "First-Line for Stage IIB",
-                "markdown": "-   **Localized Radiation:** For limited tumor burden.\n-   **Systemic Therapy:** Bexarotene, Methotrexate, or Mogamulizumab."
+                "markdown": "-   **Localized Radiation:** For limited tumor burden.\n-   **Systemic Therapy:** Bexarotene or methotrexate in selected patients."
               }
             }
           ]
         },
         {
           "id": "stage_iii",
-          "name": "Stage III (Erythroderma)",
+          "name": "Stage III (Erythrodermic MF)",
           "tooltip": {
             "title": "Stage III Management",
-            "markdown": "Management is similar to Sézary Syndrome."
+            "markdown": "Assess blood involvement and distinguish erythrodermic MF from Sézary syndrome."
           },
           "children": [
             {
@@ -107,25 +107,25 @@
               "name": "First-Line",
               "tooltip": {
                 "title": "First-Line for Stage III",
-                "markdown": "-   **ECP, Mogamulizumab, Bexarotene, Methotrexate.**"
+                "markdown": "-   **ECP, bexarotene or interferon** in selected patients."
               }
             }
           ]
         },
         {
           "id": "stage_iv",
-          "name": "Stage IV (Metastatic)",
+          "name": "Stage IV (Blood, nodal or visceral involvement)",
           "tooltip": {
             "title": "Stage IV Management",
-            "markdown": "Palliative intent. Focus on quality of life."
+            "markdown": "Review the involved compartments, previous treatment, symptoms and transplant eligibility with the specialist team."
           },
           "children": [
             {
               "id": "iv_first",
-              "name": "First-Line",
+              "name": "Treatment considerations",
               "tooltip": {
-                "title": "First-Line for Stage IV",
-                "markdown": "-   **Targeted Biologics:** Mogamulizumab or Brentuximab Vedotin (if CD30+).\n-   **Single-Agent Chemo:** Gemcitabine or Doxil."
+                "title": "Treatment considerations for stage IV",
+                "markdown": "Review the separate indications after prior systemic therapy in the Treatment by Stage diagram. Consider clinical trials and specialist evaluation for transplantation when appropriate."
               }
             }
           ]
@@ -145,15 +145,15 @@
           "name": "First-Line",
           "tooltip": {
             "title": "First-Line for Sézary Syndrome",
-            "markdown": "-   **Extracorporeal Photopheresis (ECP)**\n-   **Mogamulizumab**"
+            "markdown": "Consider extracorporeal photopheresis (ECP) and individualized systemic treatment."
           }
         },
         {
           "id": "ss_second_line",
           "name": "Second-Line",
           "tooltip": {
-            "title": "Second-Line for Sézary Syndrome",
-            "markdown": "-   **Bexarotene, Romidepsin, Vorinostat.**"
+            "title": "Later therapy for Sézary syndrome",
+            "markdown": "Mogamulizumab is indicated in the US for adults with relapsed or refractory MF or Sézary syndrome after at least one prior systemic therapy. [US prescribing information](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e53960ab-42a1-40d1-9c7d-eb013fe7f18f)."
           }
         }
       ]

@@ -4,18 +4,17 @@ import Header from '../components/Header.jsx';
 import FieldHero from '../components/FieldHero.jsx';
 import profile from '../data/profile.json';
 import apps from '../data/apps.json';
+import { publicApps, featuredAppsFor } from '../utils/appCatalog.js';
 import { publications } from '../data/publications.js';
 
-const featuredApps = apps
-  .filter((app) => app.status === 'active' && app.slug !== 'dermatology-scribe')
-  .slice(0, 3);
+const featuredApps = featuredAppsFor(apps).slice(0, 3);
 
 const featuredPublications = [...publications]
   .filter((entry) => entry.featured)
   .sort((a, b) => b.year - a.year)
   .slice(0, 4);
 
-const activeAppCount = apps.filter((app) => app.status === 'active' && app.listed !== false).length;
+const activeAppCount = publicApps(apps).length;
 ---
 <MainLayout title="Ramie Fathy, MD – Dermatology & Clinical AI" description={profile.summary}>
   <Header client:load />
@@ -33,7 +32,7 @@ const activeAppCount = apps.filter((app) => app.status === 'active' && app.liste
         <a class="section-action" href="/apps">View all {activeAppCount} →</a>
       </div>
 
-      <p class="lede" style="margin-bottom:32px">Browser-based clinical instruments — privacy-preserving, no account required, built around real clinic and resident-education workflows.</p>
+      <p class="lede" style="margin-bottom:32px">Tools for clinical work, teaching and play. Each listing explains how to access it.</p>
 
       <div class="f-apps">
         {featuredApps.map((app, idx) => (
@@ -44,7 +43,7 @@ const activeAppCount = apps.filter((app) => app.status === 'active' && app.liste
             rel={app.href.startsWith('http') ? 'noreferrer' : undefined}
           >
             <span class="f-app__idx">{String(idx + 1).padStart(2, '0')}</span>
-            <span class="f-app__status">{app.runtimeStatus ?? 'running'}</span>
+            <span class="f-app__status">{app.access}</span>
             <h3 class="f-app__title">{app.name.replace(/^RAMIE - .*/, 'RAMIE')}</h3>
             <p class="f-app__desc">{app.description}</p>
             <span class="f-app__stack">{(app.stack || []).slice(0, 3).join(' · ').toLowerCase()}</span>

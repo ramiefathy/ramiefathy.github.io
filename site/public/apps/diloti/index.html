@@ -543,7 +543,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
 <section id="capture">
   <div class="eyebrow">Interactive · capture lab</div>
   <h2>What can this card take?</h2>
-  <div class="prose"><p>A number card captures any loose card of equal value and any set of loose cards that adds up to it. If several separate sets each reach the value, one card takes all of them at once. Sets can’t share cards, though, so when combinations overlap you pick one and the rest stay. Choose a scenario or build your own table, then pick the card you play.</p></div>
+  <div class="prose"><p>A number card captures any loose card of equal value and any set of loose cards that adds up to it. You may take one or more separate sets that reach the value. Sets can’t share cards, though, so when combinations overlap you pick one and the rest stay. Choose a scenario or build your own table, then pick the card you play.</p></div>
   <div class="felt lab">
     <div class="presets" id="presets" role="group" aria-label="Scenarios"></div>
     <div><div class="lbl">Table · tap a card to remove it</div><div class="row table-row" id="labTable"></div></div>
@@ -608,6 +608,7 @@ footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-si
       <div class="field"><span class="fl">Your xeri</span><div class="step2"><button id="xyM" aria-label="Fewer">−</button><output id="xy">1</output><button id="xyP" aria-label="More">+</button></div></div>
       <div class="field"><span class="fl">Opponent’s xeri</span><div class="step2"><button id="xoM" aria-label="Fewer">−</button><output id="xo">0</output><button id="xoP" aria-label="More">+</button></div></div>
     </div>
+    <p class="hint" id="scoreError" role="status" hidden></p>
     <div class="totals">
       <div class="tot you"><div class="who">You · this round</div><div class="big" id="tY">0</div><div class="brk" id="bY"></div></div>
       <div class="tot opp"><div class="who">Opponent · this round</div><div class="big" id="tO">0</div><div class="brk" id="bO"></div></div>
@@ -718,7 +719,7 @@ $("redeal").addEventListener("click",()=>deal(true));
 /* ---------- action tiles ---------- */
 const m=t=>t.split(" ").map(x=>x==="⋯"?'<span class="op">left on table</span>':(x==="+"||x==="→"||x==="="?'<span class="op">'+x+'</span>':cardHTML(parse(x)))).join("");
 const ACTS=[
- ["Capture by matching","Take a loose card of the same value. A number card takes every loose card of its value at once.",m("7H → 7S 7D")],
+ ["Capture by matching","Take a loose card of the same value. A number card may take several loose cards of its value at once.",m("7H → 7S 7D")],
  ["Capture by summing","Take loose cards that add up to your card. Several separate sets can go in one play.",m("9C → AH + 8S")],
  ["Declare or raise","Build a pile, call its value, and keep a card that matches it. Raising an opponent’s pile makes it yours.",m("3S + 5H = 8")],
  ["Capture a declaration","A card of the pile’s value takes the whole pile, along with matching loose cards and sets.",m("8D → 5H 3S")],
@@ -728,26 +729,13 @@ $("actions").innerHTML=ACTS.map((a,i)=>'<div class="act"><span class="tag">Optio
 
 /* ---------- capture lab ---------- */
 function captureOptions(table,rank){
-  const v=val(rank);
-  if(v===null){
-    const idx=table.map((c,i)=>c.r===rank?i:-1).filter(i=>i>=0);
-    return {face:true,options:idx.map(i=>({groups:[[i]],count:1}))};
-  }
-  const nums=table.map((c,i)=>({i,v:val(c.r)})).filter(x=>x.v!==null);
-  const n=nums.length, subs=[];
-  for(let mask=1;mask<(1<<n);mask++){let s=0;const ids=[];for(let k=0;k<n;k++)if(mask>>k&1){s+=nums[k].v;ids.push(nums[k].i);} if(s===v)subs.push({mask,ids});}
-  const out=[], seen=new Set();
-  (function rec(start,used,chosen){
-    let any=false;
-    for(let j=start;j<subs.length;j++) if((subs[j].mask&used)===0){any=true;rec(j+1,used|subs[j].mask,chosen.concat([subs[j]]));}
-    if(!any&&chosen.length&&!subs.some(s=>(s.mask&used)===0)){
-      const groups=chosen.map(c=>c.ids.slice()).sort((a,b)=>b.length-a.length||a[0]-b[0]);
-      const key=groups.map(g=>g.join(",")).join("|");
-      if(!seen.has(key)){seen.add(key);out.push({groups,count:groups.reduce((s,g)=>s+g.length,0)});}
-    }
-  })(0,0,[]);
-  out.sort((a,b)=>b.count-a.count);
-  return {face:false,options:out};
+  // The guide and full game use the same rules, including voluntary partial captures.
+  const D=window.Diloti, st=D.emptyState(1);
+  st.table=table.map((card,id)=>({kind:"card",card,id}));
+  st.hands[0]=[{id:"lab",r:rank}];
+  const options=D.generateMoves(st,0).filter(m=>m.type==="capture")
+    .map(m=>({groups:m.units,count:m.ids.length})).sort((a,b)=>b.count-a.count);
+  return {face:D.isFace(rank),options};
 }
 window.__captureOptions=captureOptions;
 
@@ -792,7 +780,7 @@ function renderLab(fresh,newIdx){
     h='<b>Nothing to capture with a '+name(labPlay)+'.</b> No loose card or set adds up to '+val(labPlay)+'. You can lay it, or use it to start a declaration if you hold the card to back it up.';
   } else {
     const nOpt=res.options.length;
-    h='<b>'+(nOpt===1?"One way to capture":nOpt+" ways to capture, choose one")+'.</b> '+(nOpt>1?"These sets overlap, so you can’t take them all.":"")+'<div class="opts">'+
+    h='<b>'+(nOpt===1?"One way to capture":nOpt+" ways to capture, choose one")+'.</b> '+(nOpt>1?"You can choose a partial capture. Each table card can be used only once.":"")+'<div class="opts">'+
       res.options.map((o,k)=>{
         const left=labTable.filter((_,i)=>!o.groups.flat().includes(i));
         const xeri=left.length===0;
@@ -804,7 +792,7 @@ function renderLab(fresh,newIdx){
   $("labResult").innerHTML=h;
 }
 $("labResult").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;labPick=+b.dataset.k;const o=captureOptions(labTable,labPlay).options[labPick];snap(o&&o.count===labTable.length?"sweep":undefined);renderLab();});
-loadPreset(0);
+document.addEventListener("DOMContentLoaded",()=>loadPreset(0),{once:true});
 
 /* ---------- declaration walkthroughs ---------- */
 const P=s=>s.split(" ").map(parse);
@@ -870,7 +858,15 @@ seg("ten",[["you","You"],["opp","Opponent"]],"ten");
 seg("two",[["you","You"],["opp","Opponent"]],"two");
 $("cardsYou").addEventListener("input",e=>{S.cards=+e.target.value;calc();});
 [["xyM","xy",-1],["xyP","xy",1],["xoM","xo",-1],["xoP","xo",1]].forEach(([b,k,d])=>$(b).addEventListener("click",()=>{S[k]=Math.max(0,Math.min(12,S[k]+d));snap(d>0?"chime":undefined);calc();}));
+function scoreError(st){
+  const special=st.aces+Number(st.ten==="you")+Number(st.two==="you");
+  if(st.cards<special||52-st.cards<6-special)return "The aces, ten of diamonds and two of clubs must fit in each player’s captured cards.";
+  if(st.cards===1||st.cards===51)return "A capture includes at least two cards.";
+  if(st.xy*2>st.cards||st.xo*2>52-st.cards)return "Each xeri needs at least two captured cards for that player.";
+  return "";
+}
 function roundScore(st){
+  if(scoreError(st))return null;
   const co=52-st.cards;
   const cY=st.cards>co?4:0, cO=co>st.cards?4:0;
   const y={cards:cY,aces:st.aces,ten:st.ten==="you"?2:0,two:st.two==="you"?1:0,xeri:st.xy*10};
@@ -885,7 +881,11 @@ try{const g=JSON.parse(localStorage.getItem("diloti-game")||"null");if(g&&typeof
 function calc(){
   $("cyOut").textContent="You "+S.cards; $("coOut").textContent="Opponent "+(52-S.cards)+(S.cards===26?" · split":"");
   $("xy").textContent=S.xy;$("xo").textContent=S.xo;
-  const r=roundScore(S);$("tY").textContent=r.ty;$("tO").textContent=r.to;$("bY").textContent=brk(r.y);$("bO").textContent=brk(r.o);
+  const r=roundScore(S);
+  $("scoreError").textContent=scoreError(S);$("scoreError").hidden=!!r;
+  $("addRound").disabled=!r;
+  $("tY").textContent=r?r.ty:"—";$("tO").textContent=r?r.to:"—";
+  $("bY").textContent=r?brk(r.y):"";$("bO").textContent=r?brk(r.o):"";
   drawGame();
 }
 function drawGame(){
@@ -896,7 +896,7 @@ function drawGame(){
   $("raceMsg").innerHTML=msg;
   try{localStorage.setItem("diloti-game",JSON.stringify(game));}catch(e){}
 }
-$("addRound").addEventListener("click",()=>{if(game.y>=61||game.o>=61){if(game.y!==game.o)return;}const r=roundScore(S);game.y+=r.ty;game.o+=r.to;game.n++;snap("chime");drawGame();});
+$("addRound").addEventListener("click",()=>{if(game.y>=61||game.o>=61){if(game.y!==game.o)return;}const r=roundScore(S);if(!r)return;game.y+=r.ty;game.o+=r.to;game.n++;snap("chime");drawGame();});
 $("resetGame").addEventListener("click",()=>{game={y:0,o:0,n:0};snap();drawGame();});
 calc();
 })();
@@ -1273,9 +1273,17 @@ calc();
     return { s, st2 };
   }
 
-  function sampleHand(pool, h, r) {
+  function sampleHand(pool, h, r, promised) {
     const a = pool.slice(); const out = [];
-    for (let i = 0; i < h && a.length; i++) out.push(a.splice(Math.floor(r() * a.length), 1)[0]);
+    if (promised != null) {
+      const backing = a.filter((c) => value(c.r) === promised);
+      if (!backing.length || !h) return null;
+      const reserve = backing[Math.floor(r() * backing.length)];
+      out.push(a.splice(a.indexOf(reserve), 1)[0]);
+    }
+    while (out.length < h && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0]);
+    // A hand with k backing cards can be drawn k ways. Correct that sampling bias.
+    if (promised != null && r() * out.filter((c) => value(c.r) === promised).length >= 1) return null;
     return out;
   }
 
@@ -1286,25 +1294,27 @@ calc();
    *  hard   – card counting with Monte Carlo look-ahead over the opponent's possible replies
    */
   function chooseMove(st, p, level, r) {
+    return evaluateMoves(st, p, level, r).sort((a, b) => b.s - a.s)[0].m;
+  }
+  function evaluateMoves(st, p, level, r) {
     r = r || Math.random;
     const moves = generateMoves(st, p);
     if (!moves.length) throw new Error("No legal moves for player " + p);
-    if (moves.length === 1) return moves[0];
-    const pick = (scored) => { scored.sort((a, b) => b.s - a.s); return scored[0].m; };
+    if (moves.length === 1) return [{ m: moves[0], s: gainOf(st, moves[0], 1) }];
 
     if (level === "easy") {
-      return pick(moves.map((m) => ({ m, s: gainOf(st, m, 0.4) + r() * 2.5 })));
+      return moves.map((m) => ({ m, s: gainOf(st, m, 0.4) + r() * 2.5 }));
     }
     const pool = unseenFor(st, p);
     const med = moves.map((m) => Object.assign({ m }, scoreMedium(st, m, pool)));
-    if (level === "medium") return pick(med.map((x) => ({ m: x.m, s: x.s + r() * 0.05 })));
+    if (level === "medium") return med.map((x) => ({ m: x.m, s: x.s + r() * 0.05 }));
 
-    // hard
+
     med.sort((a, b) => b.s - a.s);
     const cand = med.slice(0, HARD.cand);
     const opp = 1 - p;
     const SAMPLES = HARD.samples;
-    const scored = cand.map(({ m, st2 }) => {
+    return cand.map(({ m, st2, s: fallback }) => {
       let s = gainOf(st, m, 0);
       if (st2.roundOver) {
         const lo = sumW(st2.leftover);
@@ -1315,11 +1325,14 @@ calc();
       const h = st2.turn === opp ? st2.hands[opp].length : 0;
       if (!h) return { m, s: s + (declPile ? 0.9 * (sumW(itemCards(declPile)) + W_CARD) : 0) };
       // Unknown to us: the opponent's hand. Sample it from cards we haven't seen.
-      const myPool = pool.filter((c) => c.id !== m.card.id);
-      let total = 0;
-      for (let k = 0; k < SAMPLES; k++) {
+      const myPool = unseenFor(st2, p);
+      const promised = st2.table.find((it) => it.kind === "decl" && it.owner === opp)?.value;
+      let total = 0, accepted = 0;
+      for (let k = 0; k < SAMPLES * 4 && accepted < SAMPLES; k++) {
+        const hand = sampleHand(myPool, h, r, promised);
+        if (!hand) continue;
         const sim = clone(st2);
-        sim.hands[opp] = sampleHand(myPool, h, r);
+        sim.hands[opp] = hand;
         // Opponent reply: greedy on immediate value, aware of what it hands back to us.
         const oms = generateMoves(sim, opp);
         let best = -Infinity, bestM = null;
@@ -1336,6 +1349,7 @@ calc();
             if (g > best) { best = g; bestM = om; }
           }
         }
+        if (!bestM || !Number.isFinite(best)) continue;
         let v = -best;
         const tookDecl = declPile && bestM && bestM.ids.includes(declId);
         if (declPile && !tookDecl) v += 0.9 * (sumW(itemCards(declPile)) + W_CARD);
@@ -1356,16 +1370,15 @@ calc();
             v += HARD.follow * mine;
           }
         }
-        total += v;
+        if (Number.isFinite(v)) { total += v; accepted++; }
       }
-      s += total / SAMPLES;
-      return { m, s: s + r() * 0.01 };
+      const score = accepted ? s + total / accepted : fallback;
+      return { m, s: Number.isFinite(score) ? score + r() * 0.01 : fallback };
     });
-    return pick(scored);
   }
 
   const api = { RANKS, SUITS, FACES, value, isFace, rng, shuffle, makeDeck, emptyState, clone, newRound, dealHands,
-    HARD, itemCards, generateMoves, applyMove, scoreRound, describeMove, chooseMove, canSweep, unseenFor, gainOf };
+    HARD, itemCards, generateMoves, applyMove, scoreRound, describeMove, chooseMove, evaluateMoves, canSweep, unseenFor, gainOf };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Diloti = api;
 })(typeof window !== "undefined" ? window : this);
@@ -1430,7 +1443,7 @@ calc();
 
   function resetSel() { ui.sel = null; ui.picks = []; ui.hint = null; }
   function resetUI() { resetSel(); ui.preview = null; ui.thinking = false; ui.busy = false; ui.sig = {}; }
-  const isMyTurn = () => !!(G && !G.over && G.st && !G.st.roundOver && G.st.turn === 0 && !ui.busy);
+  const isMyTurn = () => !!(isOpen && !ui.modal && G && !G.over && G.st && !G.st.roundOver && G.st.turn === 0 && !ui.busy);
   const legalNow = () => (isMyTurn() ? D.generateMoves(G.st, 0) : []);
   function filtered(legal) {
     return (legal || ui.legal).filter((m) => (!ui.sel || m.card.id === ui.sel) && ui.picks.every((id) => m.ids.includes(id)));
@@ -1817,11 +1830,26 @@ calc();
     }
   }
 
+  let aiTimer = null;
+  function pauseAI() {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+  }
   function scheduleAI() {
     const st = G && G.st;
-    if (!st || st.roundOver || st.turn !== 1 || G.over || !isOpen) return;
-    ui.busy = true; ui.thinking = true; resetSel(); render();
-    later(() => {
+    if (aiTimer !== null || !st || st.roundOver || st.turn !== 1 || G.over || !isOpen || screen !== "game" || ui.modal) return;
+    ui.busy = true; ui.thinking = !ui.preview; resetSel(); render();
+    // Keep an already shown card across a pause. Only one phase can own a timer.
+    function commitPreview() {
+      aiTimer = null;
+      const m = ui.preview.m;
+      ui.preview = null; ui.busy = false;
+      playMove(m, 1);
+      afterMove();
+    }
+    const previewDelay = T(reduced ? 500 : 1150);
+    if (ui.preview) { aiTimer = setTimeout(commitPreview, previewDelay); return; }
+    aiTimer = setTimeout(() => {
       let m;
       try { m = D.chooseMove(st, 1, G.level, Math.random); }
       catch (e) { m = D.generateMoves(st, 1)[0]; }
@@ -1829,11 +1857,7 @@ calc();
       ui.preview = { m, say: aiSay(st, m) };
       animate(() => {}, { from: () => rectOf(R.oppHand) });
       snap();
-      later(() => {
-        ui.preview = null; ui.busy = false;
-        playMove(m, 1);
-        afterMove();
-      }, T(reduced ? 500 : 1150));
+      aiTimer = setTimeout(commitPreview, previewDelay);
     }, T(reduced ? 300 : 700));
   }
 
@@ -2026,6 +2050,8 @@ calc();
   });
 
   function openModal(name) {
+    pauseAI();
+    R.game.inert = true;
     ui.modal = name;
     const center = name === "summary" || name === "confirm";
     R.modal.className = "zmodal" + (center ? " center" : "");
@@ -2035,7 +2061,8 @@ calc();
     if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* focus is best effort */ }
     if (name === "summary" && G.over && G.scores[0] > G.scores[1]) later(() => confetti(110), T(300));
   }
-  function closeModal() { ui.modal = null; R.modal.hidden = true; R.modal.innerHTML = ""; }
+  function closeModal() { R.game.inert = false; ui.modal = null; R.modal.hidden = true; R.modal.innerHTML = ""; }
+  function resumeGame() { closeModal(); render(); scheduleAI(); }
   function modalHTML(name) {
     if (name === "menu") {
       return '<div class="zsheet"><div class="zgrab"></div><div class="zsh"><h3>Paused</h3><button class="ztx" data-act="close-modal">Done</button></div>' +
@@ -2093,7 +2120,7 @@ calc();
     if (lv && G) { G.level = level = lv.dataset.lv; store("diloti-level", level); snap(); openModal("menu"); render(); save(); return; }
     const t = e.target.closest("[data-act]"); if (!t) return;
     const a = t.dataset.act;
-    if (a === "close-modal") { closeModal(); render(); }
+    if (a === "close-modal") resumeGame();
     else if (a === "back") back();
     else if (a === "rules" || a === "history" || a === "menu") openModal(a);
     else if (a === "ask-new") openModal("confirm");
@@ -2110,7 +2137,7 @@ calc();
   });
   function back() {
     if (screen === "game" && (ui.modal === "rules" || ui.modal === "history")) openModal("menu");
-    else { closeModal(); render(); }
+    else resumeGame();
   }
 
   /* ---------------- open / close ---------------- */
@@ -2130,7 +2157,7 @@ calc();
   }
   function closeApp() {
     if (!isOpen) return;
-    isOpen = false; token++;
+    isOpen = false; token++; pauseAI();
     ui.busy = false; ui.thinking = false; ui.preview = null;
     closeModal();
     app.hidden = true;

@@ -6,8 +6,10 @@ import { SideDrawer, type SideDrawerContent } from './SideDrawer';
 export function DiagramsView({ dataset }: { dataset: MindMapDataset }) {
   const diagrams = dataset.manifest.diagrams ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(diagrams[0]?.id ?? null);
-  const [drawer, setDrawer] = useState<SideDrawerContent | null>(null);
+  const [detail, setDetail] = useState<{ diagramId: string; content: SideDrawerContent } | null>(null);
   const selected = useMemo(() => diagrams.find((d) => d.id === selectedId) ?? null, [diagrams, selectedId]);
+
+  const drawer = detail && detail.diagramId === selected?.id ? detail.content : null;
 
   // F37/N3: keep selectedId consistent with the current diagrams list.
   // If diagrams is empty, clear selectedId. If selectedId is missing or null
@@ -39,7 +41,7 @@ export function DiagramsView({ dataset }: { dataset: MindMapDataset }) {
             <li key={d.id}>
               <button
                 type="button"
-                onClick={() => setSelectedId(d.id)}
+                onClick={() => { setDetail(null); setSelectedId(d.id); }}
                 className={selectedId === d.id ? 'is-active' : ''}
               >
                 <span className="diagrams-view__num">{String(i + 1).padStart(2, '0')}</span>
@@ -58,11 +60,11 @@ export function DiagramsView({ dataset }: { dataset: MindMapDataset }) {
               <h2>{selected.title}</h2>
               {selected.subtitle && <p className="lede">{selected.subtitle}</p>}
             </header>
-            <DiagramSwitch diagram={selected} onSelectStep={setDrawer} />
+            <DiagramSwitch diagram={selected} onSelectStep={(content) => setDetail({ diagramId: selected.id, content })} />
           </>
         )}
       </div>
-      <SideDrawer content={drawer} onClose={() => setDrawer(null)} />
+      <SideDrawer content={drawer} onClose={() => setDetail(null)} />
     </div>
   );
 }

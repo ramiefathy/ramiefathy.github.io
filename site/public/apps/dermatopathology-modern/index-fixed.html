@@ -21,7 +21,7 @@
 <body class="clinical-reference legacy-focus-ring" data-legacy-shell="true" data-help-steps='["Pick a pattern from the left-hand browser, or press Ctrl/⌘ K to search patterns, diagnoses and key features.","The network opens by default: the hub is the pattern, each node is a diagnosis in its differential. Larger, shaded nodes are listed under other patterns too; the number inside is how many.","Point at, tab to or select a node: its full name shows in the bar above the graph. Selecting it opens key features, a star, a note and links to other patterns that list it.","Drag a node to move it (or nudge a focused node with the arrow keys); drag the background to pan. The reset button restores the ring.","Expand (top right of the graph) gives the network the full width and keeps details in a side drawer; Esc returns. On phones, a full-name list and the details sit directly under the graph.","Switch to List for a reading view or Flashcards for self-testing (arrow keys move, Space reveals).","Stars and notes are kept in this browser only. Reload reloads the page without deleting them."]'>
     <div id="root"><p class="dpn-loading">Loading reference…</p></div>
 
-    <script type="module" src="./data-loader.js"></script>
+    <script src="./data-loader.js"></script>
 
     <script type="text/babel">
         const { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } = React;
@@ -734,23 +734,16 @@
 
         // ---------------------------------------------------------- flashcards
 
-        const FlashcardDeck = ({ finding, model, revealed, onReveal }) => {
-            const [index, setIndex] = useState(0);
-            const [shown, setShown] = useState(false);
+        const FlashcardDeck = ({ finding, model, card, shown, onSelect, onToggle, revealed }) => {
             const deckRef = useRef(null);
             const total = finding.diagnoses.length;
-            const card = finding.diagnoses[Math.min(index, total - 1)];
+            const index = finding.diagnoses.indexOf(card);
             const others = alsoIn(model, finding.id, card.name);
 
             const go = useCallback((delta) => {
-                setIndex((i) => Math.min(total - 1, Math.max(0, i + delta)));
-                setShown(false);
-            }, [total]);
-
-            const reveal = useCallback(() => {
-                if (!shown) onReveal(card.name);
-                setShown(!shown);
-            }, [shown, card.name, onReveal]);
+                const next = finding.diagnoses[index + delta];
+                if (next) onSelect(next.name);
+            }, [finding, index, onSelect]);
 
             useEffect(() => {
                 const onKey = (e) => {
@@ -760,12 +753,12 @@
                     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
                     else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON' && (document.activeElement === document.body || deckRef.current?.contains(document.activeElement))) {
                         e.preventDefault();
-                        reveal();
+                        onToggle();
                     }
                 };
                 document.addEventListener('keydown', onKey);
                 return () => document.removeEventListener('keydown', onKey);
-            }, [go, reveal]);
+            }, [go, onToggle]);
 
             return (
                 <div className="dpn-deck" data-testid="flashcards" ref={deckRef}>
@@ -789,7 +782,7 @@
                     </div>
                     <div className="dpn-deck__controls">
                         <button type="button" className="dpn-btn" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous card"><Icon name="left" />Previous</button>
-                        <button type="button" className="dpn-btn dpn-btn--primary" onClick={reveal}><Icon name="eye" />{shown ? 'Hide answer' : 'Reveal answer'}</button>
+                        <button type="button" className="dpn-btn dpn-btn--primary" onClick={onToggle}><Icon name="eye" />{shown ? 'Hide answer' : 'Reveal answer'}</button>
                         <button type="button" className="dpn-btn" onClick={() => go(1)} disabled={index >= total - 1} aria-label="Next card">Next<Icon name="right" /></button>
                     </div>
                     <p className="dpn-deck__hint">← → to move · Space to reveal</p>
@@ -1033,6 +1026,11 @@
             const [findingId, setFindingId] = useState(initial.findingId);
             const [selectedDx, setSelectedDx] = useState(initial.dx);
             const [view, setView] = useState(DEFAULT_VIEW);
+            const [answerShown, setAnswerShown] = useState(false);
+            const selectDx = useCallback((name) => {
+                setAnswerShown(false);
+                setSelectedDx(name);
+            }, []);
             const [paletteOpen, setPaletteOpen] = useState(false);
             const [favorites, setFavorites] = useState(() => new Set(stored.favorites));
             const [notes, setNotes] = useState(stored.notes);
@@ -1043,7 +1041,8 @@
             const detailsInStage = compact && view === 'network';
 
             const finding = model.byId.get(findingId) || model.findings[0];
-            const dx = selectedDx ? finding.diagnoses.find((d) => normDx(d.name) === normDx(selectedDx)) || null : null;
+            const selected = selectedDx && finding.diagnoses.find((d) => normDx(d.name) === normDx(selectedDx));
+            const dx = selected || (view === 'flashcards' ? finding.diagnoses[0] : null);
 
             useEffect(() => { writeHash(finding.id, dx ? dx.name : null); }, [finding.id, dx && dx.name]);
             useEffect(() => { saveStore(favorites, notes); }, [favorites, notes]);
@@ -1053,8 +1052,8 @@
                 if (!target) return;
                 const match = dxName ? target.diagnoses.find((d) => normDx(d.name) === normDx(dxName)) : null;
                 setFindingId(target.id);
-                setSelectedDx(match ? match.name : null);
-            }, [model]);
+                selectDx(match ? match.name : null);
+            }, [model, selectDx]);
 
             useEffect(() => {
                 const onHash = () => {
@@ -1139,7 +1138,7 @@
                                     </div>
                                     <div className="dpn-segmented" role="group" aria-label="View">
                                         {VIEWS.map((v) => (
-                                            <button key={v.id} type="button" data-view={v.id} aria-pressed={view === v.id ? 'true' : 'false'} onClick={() => setView(v.id)}>
+                                            <button key={v.id} type="button" data-view={v.id} aria-pressed={view === v.id ? 'true' : 'false'} onClick={() => { setAnswerShown(false); setView(v.id); }}>
                                                 <Icon name={v.icon} />{v.label}
                                             </button>
                                         ))}
@@ -1153,13 +1152,13 @@
                                                 model={model}
                                                 selectedDx={dx ? dx.name : null}
                                                 favorites={favorites}
-                                                onSelectDx={setSelectedDx}
+                                                onSelectDx={selectDx}
                                                 expanded={expanded}
                                                 onToggleExpanded={compact ? null : () => setExpandedPref((v) => !v)}
                                             />
                                             {detailsInStage && (
                                                 <div className="dpn-stage__details">
-                                                    <DxStrip finding={finding} model={model} selectedDx={dx ? dx.name : null} onSelectDx={setSelectedDx} />
+                                                    <DxStrip finding={finding} model={model} selectedDx={dx ? dx.name : null} onSelectDx={selectDx} />
                                                     {detailPanel}
                                                 </div>
                                             )}
@@ -1172,23 +1171,30 @@
                                             selectedDx={dx ? dx.name : null}
                                             favorites={favorites}
                                             notes={notes}
-                                            onSelectDx={setSelectedDx}
+                                            onSelectDx={selectDx}
                                             onToggleFavorite={toggleFavorite}
                                             onGoTo={goTo}
                                         />
                                     )}
                                     {view === 'flashcards' && (
-                                        <FlashcardDeck key={finding.id} finding={finding} model={model} revealed={revealedHere} onReveal={markRevealed} />
+                                        <FlashcardDeck
+                                            key={finding.id} finding={finding} model={model} card={dx}
+                                            shown={answerShown} onSelect={selectDx} revealed={revealedHere}
+                                            onToggle={() => {
+                                                if (!answerShown) markRevealed(dx.name);
+                                                setAnswerShown(!answerShown);
+                                            }}
+                                        />
                                     )}
                                 </div>
                             </section>
                         </main>
 
                         <aside className={'dpn-inspector' + (expanded ? ' dpn-inspector--drawer' : '')} aria-label="Details">
-                            {!detailsInStage && detailPanel}
+                            {!detailsInStage && (view !== 'flashcards' || answerShown) && detailPanel}
                             {!expanded && (
                                 <>
-                                    <Correlations finding={finding} model={model} selectedDx={dx ? dx.name : null} onSelectDx={setSelectedDx} />
+                                    {(view !== 'flashcards' || answerShown) && <Correlations finding={finding} model={model} selectedDx={dx ? dx.name : null} onSelectDx={selectDx} />}
                                     <ReviewPanel finding={finding} favorites={favorites} notes={notes} revealedHere={revealedHere} />
                                 </>
                             )}
@@ -1199,19 +1205,19 @@
         };
 
         const Boot = () => {
-            const [data, setData] = useState(() => window.dermDifferentialData || null);
+            const [model, setModel] = useState(null);
             useEffect(() => {
-                if (data) return undefined;
-                const onLoaded = () => setData(window.dermDifferentialData || []);
-                window.addEventListener('dermDataLoaded', onLoaded);
-                if (window.dermDifferentialData) onLoaded();
-                return () => window.removeEventListener('dermDataLoaded', onLoaded);
-            }, [data]);
-            const model = useMemo(() => (data ? buildModel(data) : null), [data]);
+                Promise.resolve(window.dermReference).then(rows => setModel(buildModel(rows)));
+            }, []);
 
             if (!model) return <p className="dpn-loading">Loading reference…</p>;
             if (!model.findings.length) {
-                return <p className="dpn-loading" role="alert">The reference data could not be loaded. Use Reload to try again.</p>;
+                return (
+                    <div className="dpn-loading" role="alert">
+                        <p>The reference could not be loaded. No patterns or entries are available.</p>
+                        <button type="button" className="dpn-btn" onClick={() => window.location.reload()}>Retry</button>
+                    </div>
+                );
             }
             return <App model={model} />;
         };

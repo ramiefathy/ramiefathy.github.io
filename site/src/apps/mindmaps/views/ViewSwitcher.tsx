@@ -19,6 +19,7 @@ export function ViewSwitcher({ value, onChange, counts }: ViewSwitcherProps) {
     <div className="view-switcher" role="tablist" aria-label="Mindmap view mode">
       {VIEWS.map((view) => {
         const count = view.id === 'compare' ? counts.comparisons : counts[view.id];
+        if (!count) return null;
         const isActive = value === view.id;
         return (
           <button

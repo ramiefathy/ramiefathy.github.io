@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import type { MindMapDataset } from '../types';
+import { getMindMapDataset } from '../dataLoader';
 
 // ─── jsdom shims (same pattern as AtlasView.test.tsx) ───────────────────────
 // AtlasView uses d3 and calls matchMedia/getComputedTextLength/getBBox in
@@ -107,11 +108,16 @@ describe('MindMapApp — F26: ViewSwitcher tab navigation', () => {
     const dataset = makeDataset([
       { id: 'd1', topic: 'test', title: 'Diag', type: 'classification', data: { root: { id: 'r', name: 'Root' } } },
     ]);
+    dataset.manifest.comparisons = [{
+      id: 'cmp', topic: 'test', title: 'Features',
+      entities: [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }],
+      features: [{ id: 'size', name: 'Size', values: { a: 'Small', b: 'Large' } }],
+    }];
     const { container } = render(<MindMapApp dataset={dataset} />);
     const tabs = container.querySelectorAll('.view-switcher__tab');
     const compareTab = Array.from(tabs).find((t) => t.textContent?.includes('Compare'))!;
     fireEvent.click(compareTab);
-    // CompareView renders .compare-view (empty state since no comparisons)
+    // CompareView renders .compare-view
     expect(container.querySelector('.compare-view')).toBeTruthy();
     expect(container.querySelector('.diagrams-view')).toBeNull();
   });
@@ -127,5 +133,29 @@ describe('MindMapApp — F26: ViewSwitcher tab navigation', () => {
     // AtlasView renders .mindmap-app
     expect(container.querySelector('.mindmap-app')).toBeTruthy();
     expect(container.querySelector('.diagrams-view')).toBeNull();
+  });
+});
+
+describe('MindMapApp — topic navigation', () => {
+  const dataset = makeDataset([
+    { id: 'd1', topic: 'test', title: 'Diag', type: 'classification', data: { root: { id: 'r', name: 'Root' } } },
+  ]);
+
+  it('opens Atlas on a valid copied node link even when diagrams are the default', () => {
+    window.history.replaceState(null, '', '#approach:history');
+    const { container } = render(<MindMapApp dataset={getMindMapDataset('alopecia')!} />);
+    expect(container.querySelector('.view-switcher__tab.is-active')).toHaveTextContent('Atlas');
+    expect(container.querySelector('.tooltip-content')).toHaveTextContent('The cornerstone of the evaluation');
+    fireEvent.click(container.querySelector('.view-switcher__tab')!);
+    expect(window.location.hash).toBe('');
+    expect(container.querySelector('.diagrams-view')).toBeTruthy();
+  });
+
+  it('hides empty views and ignores unknown anchors', () => {
+    window.history.replaceState(null, '', '#bad-node');
+    const only = { ...dataset, manifest: { ...dataset.manifest, diagramOnly: true } };
+    const { container } = render(<MindMapApp dataset={only} />);
+    expect(container.querySelectorAll('.view-switcher__tab')).toHaveLength(1);
+    expect(container.querySelector('.diagrams-view')).toBeTruthy();
   });
 });

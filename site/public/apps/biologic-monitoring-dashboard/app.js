@@ -464,7 +464,7 @@ function renderEntryCard(entry, query) {
         </section>
       </div>
       <section>
-        <h4>Hold or adjust therapy when</h4>
+        <h4>When to interrupt, discontinue or adjust treatment</h4>
         ${holdCriteria}
       </section>
     `,
@@ -672,7 +672,14 @@ function renderComparison() {
               </section>
               <section>
                 <h4>Cautions</h4>
-                <p>${entry.cautions}</p>
+                <p>${escapeHtml(entry.cautions)}</p>
+                <h4>Contraindications and interactions</h4>
+                <p>${escapeHtml(entry.contraindications)}</p>
+                <p>${escapeHtml(entry.interactions)}</p>
+                <h4>Treatment actions</h4>
+                ${buildHoldCriteria(entry, '')}
+                <p>${escapeHtml(reviewSummary(entry, dataVersion))}</p>
+                ${buildReferences(entry)}
               </section>
             </article>
           `;
@@ -682,7 +689,14 @@ function renderComparison() {
   `;
 }
 
+function renderMarkCount() {
+  const count = Object.values(userPreferences.checklist).flatMap(entry => Object.values(entry))
+    .flatMap(group => Object.values(group)).filter(Boolean).length;
+  document.querySelector('#mark-count').textContent = count + (count === 1 ? ' mark' : ' marks') + ' across all regimens, including hidden entries';
+}
+
 function render() {
+  renderMarkCount();
   const filtered = filterEntries();
   const viewLabel = state.viewMode === 'cards' ? 'Switch to table view' : 'Switch to card view';
   dom.viewToggle.textContent = viewLabel;
@@ -807,6 +821,7 @@ function handleChecklistChange(event) {
   const entryState = (userPreferences.checklist[entryId] = userPreferences.checklist[entryId] || {});
   const typeState = (entryState[type] = entryState[type] || {});
   typeState[itemId] = checkbox.checked;
+  renderMarkCount();
   // Completion is deliberately memory-only and is never autosaved.
 }
 
@@ -1143,7 +1158,7 @@ function resetAll() {
   document.body.setAttribute('data-view', 'cards');
   render();
   closeAllDropdowns();
-  showToast('Filters reset');
+  showToast('Filters reset. Checklist marks retained.');
 }
 
 function initialiseFilters() {
@@ -1154,6 +1169,11 @@ function initialiseFilters() {
 }
 
 function initialise() {
+  document.querySelector('#new-encounter').addEventListener('click', () => {
+    userPreferences.checklist = Object.create(null);
+    resetAll();
+    showToast('New encounter started. All marks cleared and favorites retained.');
+  });
   document.querySelector('#clear-checklists')?.addEventListener('click', () => {
     userPreferences.checklist = Object.create(null);
     render();

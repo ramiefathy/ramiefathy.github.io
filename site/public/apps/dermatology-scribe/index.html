@@ -238,15 +238,16 @@
 	                        <p class="text-muted mb-3">AI-suggested investigations, treatments, and referrals.</p>
 
                         <div class="form-group">
-                            <label class="form-label">Diagnoses (comma-separated)</label>
+                            <label for="diagnosesInput" class="form-label">Diagnoses (comma-separated)</label>
                             <input type="text" class="form-input" id="diagnosesInput"
                                 placeholder="e.g., Hypertension, Type 2 Diabetes">
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Transcript Summary</label>
-                            <textarea class="form-textarea" id="transcriptSummary"
+                            <label for="transcriptSummary" class="form-label">Transcript Summary</label>
+                            <textarea class="form-textarea" id="transcriptSummary" aria-describedby="summarySource"
                                 placeholder="Enter patient transcript or summary..."></textarea>
+                            <p class="text-muted" id="summarySource">The note and plan use this summary when filled. Clear it to use the recording. Both are saved separately.</p>
                         </div>
 
 	                        <p class="text-muted mt-3" style="font-size: 0.75rem;">

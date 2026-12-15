@@ -21,6 +21,7 @@ export interface MindMapManifest {
   id: string;
   title: string;
   defaultTab: string;
+  diagramOnly?: boolean;
   theme: string;
   tabs: MindMapManifestTab[];
   diagrams?: Diagram[];

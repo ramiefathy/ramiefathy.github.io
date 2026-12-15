@@ -10,7 +10,17 @@
       "Realtime Suggestions"
     ],
     "href": "/apps/dermatology-scribe/index.html",
-    "preview": "/apps/dermatology-scribe/index.html"
+    "preview": "/apps/dermatology-scribe/index.html",
+    "category": "clinical",
+    "access": "Demo · AI backend required",
+    "keywords": [
+      "consult",
+      "note",
+      "transcription",
+      "dictation",
+      "differential",
+      "diagnosis"
+    ]
   },
   {
     "name": "Diloti Table Guide",
@@ -29,7 +39,16 @@
     "accent": [
       "#1E5A4E",
       "#A97A1F"
-    ]
+    ],
+    "category": "games",
+    "access": "Local play",
+    "keywords": [
+      "cards",
+      "practice",
+      "scorekeeper",
+      "Greek"
+    ],
+    "featuredOrder": 1
   },
   {
     "name": "Skinoculars",
@@ -44,12 +63,21 @@
       "React"
     ],
     "href": "https://skinoculars.ramiefathy.com/",
-    "preview": "https://skinoculars.ramiefathy.com/"
+    "preview": "https://skinoculars.ramiefathy.com/",
+    "category": "learning",
+    "access": "3D teaching model · WebGL2",
+    "keywords": [
+      "anatomy",
+      "epidermis",
+      "dermis",
+      "histology"
+    ],
+    "featuredOrder": 2
   },
   {
     "name": "Dermpath Kodachromes · Board Review",
     "slug": "dermpath-kodachromes",
-    "description": "Interactive Kodachromes-style dermatopathology board review deck covering 114 unknown cases, 276 open-access histology fields, differential comparisons, and 134 multi-order board review MCQs.",
+    "description": "Study 114 unknown cases and 134 written questions. Compare source figures after the answer and review their original captions.",
     "featured": true,
     "status": "active",
     "runtimeStatus": "running",
@@ -63,20 +91,28 @@
     "accent": [
       "#F5B34A",
       "#161B22"
-    ]
+    ],
+    "category": "learning",
+    "access": "Study deck · Image review pending",
+    "keywords": [
+      "histopathology",
+      "flashcards",
+      "quiz",
+      "slides"
+    ],
+    "featuredOrder": 3
   },
   {
     "name": "Dermatopathology Navigator",
     "slug": "dermatopathology-navigator",
-    "description": "Modern React-powered learning platform with AI study assistant, spaced repetition, multiple view modes, and comprehensive differential diagnosis builder.",
+    "description": "Explore a network of dermatopathology diagnoses, study flashcards, mark favorites and keep notes.",
     "featured": true,
     "status": "active",
     "runtimeStatus": "running",
     "stack": [
-      "React 18",
-      "Gemini AI",
-      "WebGL Shaders",
-      "Spaced Repetition"
+      "React",
+      "D3.js",
+      "Flashcards"
     ],
     "href": "/apps/dermatopathology-modern/index-fixed.html",
     "preview": "/apps/dermatopathology-modern/index-fixed.html",
@@ -84,12 +120,22 @@
     "accent": [
       "#0f766e",
       "#164e63"
-    ]
+    ],
+    "category": "learning",
+    "access": "Local study tools",
+    "keywords": [
+      "dermpath",
+      "histology",
+      "diagnoses",
+      "flashcards",
+      "differential"
+    ],
+    "featuredOrder": 4
   },
   {
     "name": "Interactive Dermatology Mind Maps",
     "slug": "mindmaps",
-    "description": "Accessible, annotation-ready mind maps covering alopecia, CTCL, psoriasis, pruritus, and autoimmune bullous disease with advanced search and export tools.",
+    "description": "Interactive mind maps covering alopecia, CTCL, psoriasis, pruritus, and autoimmune bullous disease with advanced search and export tools.",
     "featured": true,
     "status": "active",
     "runtimeStatus": "growing",
@@ -100,7 +146,21 @@
       "Fuse.js"
     ],
     "href": "/apps/mindmaps/alopecia",
-    "preview": "/apps/mindmaps/alopecia"
+    "preview": "/apps/mindmaps/alopecia",
+    "category": "learning",
+    "access": "Teaching material",
+    "keywords": [
+      "alopecia",
+      "CTCL",
+      "cutaneous",
+      "lymphoma",
+      "acne",
+      "vasculitis",
+      "decision",
+      "trees"
+    ],
+    "featuredOrder": 5,
+    "reviewNote": "CTCL staging pending specialist review"
   },
   {
     "name": "Rheum–Derm Immune Atlas",
@@ -118,12 +178,22 @@
     "accent": [
       "#c2674a",
       "#b45309"
-    ]
+    ],
+    "category": "reference",
+    "access": "Educational atlas",
+    "keywords": [
+      "immunology",
+      "mechanisms",
+      "cytokines",
+      "pathways"
+    ],
+    "featuredOrder": 6,
+    "reviewNote": "Evidence through 13 Jul 2026 · Target update 8 Nov 2026"
   },
   {
     "name": "Rheum–Derm Clinical Trials Evidence Dashboard",
     "slug": "rheum-derm-clinical-trials",
-    "description": "Searchable evidence dashboard covering 214 landmark and emerging studies across rheumatologic–dermatologic and autoimmune skin disease, with quantitative outcomes, administration routes, citations, comparisons, and audit views.",
+    "description": "Explore rheumatology and dermatology trial outcomes, study designs and sources. Records under review are separated from evidence comparisons.",
     "featured": true,
     "status": "active",
     "stack": [
@@ -136,7 +206,17 @@
     "accent": [
       "#1f6e78",
       "#17324d"
-    ]
+    ],
+    "category": "reference",
+    "access": "Research reference",
+    "keywords": [
+      "trials",
+      "endpoints",
+      "enrollment",
+      "RCT"
+    ],
+    "featuredOrder": 7,
+    "reviewNote": "Evidence through 28 Jul 2026"
   },
   {
     "name": "Rheum–Derm Therapeutics Field Guide",
@@ -154,7 +234,19 @@
     "accent": [
       "#148879",
       "#103c35"
-    ]
+    ],
+    "category": "reference",
+    "access": "Teaching reference",
+    "keywords": [
+      "pharmacology",
+      "medications",
+      "therapy",
+      "drugs",
+      "treatment",
+      "combinations"
+    ],
+    "featuredOrder": 8,
+    "reviewNote": "Snapshot 12 Aug 2026 · Later updates dated separately"
   },
   {
     "name": "MARGIN//WAR — Reference V2 (DRAFT)",
@@ -171,6 +263,14 @@
     "accent": [
       "#0f766e",
       "#b45309"
+    ],
+    "category": "learning",
+    "access": "Draft · Simulated cases",
+    "keywords": [
+      "Mohs",
+      "surgery",
+      "simulation",
+      "reconstruction"
     ]
   },
   {
@@ -188,6 +288,14 @@
     "accent": [
       "#2563eb",
       "#16a34a"
+    ],
+    "category": "reference",
+    "access": "Study results",
+    "keywords": [
+      "models",
+      "accuracy",
+      "melanoma",
+      "AI"
     ]
   },
   {
@@ -225,19 +333,43 @@
     "accent": [
       "#2563eb",
       "#06b6d4"
-    ]
+    ],
+    "category": "reference",
+    "access": "Reference · Verify current labels",
+    "keywords": [
+      "pregnancy",
+      "lab",
+      "checks",
+      "screening",
+      "thalidomide",
+      "methotrexate"
+    ],
+    "reviewNote": "Dataset 23 Sep 2025 · Targeted checks 15 Dec 2026"
   },
   {
-    "name": "SkinScores.com",
+    "name": "SkinScores",
     "slug": "skinscores",
     "description": "A modern clinical scoring hub featuring PASI, SCORTEN, BSA, and DLQI with evidence citations and responsive design.",
     "status": "active",
     "stack": [
-      "Astro",
-      "Clinical Scoring"
+      "React",
+      "Clinical scoring"
     ],
-    "href": "https://www.skinscores.com",
-    "preview": "https://www.skinscores.com"
+    "href": "https://skinscores.ramiefathy.com/",
+    "preview": "https://skinscores.ramiefathy.com/",
+    "category": "reference",
+    "access": "Clinical calculators",
+    "keywords": [
+      "PASI",
+      "SCORTEN",
+      "BSA",
+      "DLQI",
+      "ALDEN",
+      "SJS",
+      "TEN",
+      "psoriasis",
+      "severity"
+    ]
   },
   {
     "name": "PDF Utility Suite",
@@ -250,7 +382,19 @@
       "Local OCR (beta)"
     ],
     "href": "/apps/pdf-studio.html",
-    "preview": "/apps/pdf-studio.html"
+    "preview": "/apps/pdf-studio.html",
+    "category": "productivity",
+    "access": "Local processing",
+    "keywords": [
+      "merge",
+      "PDFs",
+      "combine",
+      "split",
+      "rotate",
+      "extract",
+      "redact",
+      "OCR"
+    ]
   },
   {
     "name": "Clinisched",
@@ -267,6 +411,14 @@
     "accent": [
       "#3b82f6",
       "#10b981"
+    ],
+    "category": "clinical",
+    "access": "Sign-in required",
+    "keywords": [
+      "scheduling",
+      "resident",
+      "rotations",
+      "coverage"
     ]
   },
   {

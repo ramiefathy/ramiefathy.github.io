@@ -7,16 +7,21 @@
   "data": {
     "start": "start",
     "steps": [
-      { "id": "start", "type": "decision", "prompt": "Are nodules, cysts, scarring, severe truncal acne, or major psychosocial distress present?", "branches": [
-        { "label": "Yes", "nextStepId": "isotretinoin" },
-        { "label": "No", "nextStepId": "pregnancy" }
+      { "id": "start", "type": "decision", "prompt": "Pregnant, planning pregnancy, possibly pregnant or avoiding teratogens?", "branches": [
+        { "label": "Yes or uncertain", "nextStepId": "preg-severity" },
+        { "label": "No", "nextStepId": "severity" }
       ] },
-      { "id": "isotretinoin", "type": "terminal", "prompt": "Isotretinoin/referral pathway" },
-      { "id": "pregnancy", "type": "decision", "prompt": "Pregnant, trying pregnancy, or avoiding teratogenic agents?", "branches": [
-        { "label": "Yes", "nextStepId": "preg-safe" },
+      { "id": "preg-severity", "type": "decision", "prompt": "Nodules, cysts, scarring, severe truncal acne or major psychosocial distress?", "branches": [
+        { "label": "Yes", "nextStepId": "preg-referral" },
+        { "label": "No", "nextStepId": "preg-safe" }
+      ] },
+      { "id": "preg-referral", "type": "terminal", "prompt": "Prompt dermatology referral for pregnancy-compatible care", "detail": "Discuss treatment with dermatology and the obstetric team. Avoid retinoids during pregnancy or pregnancy planning." },
+      { "id": "preg-safe", "type": "terminal", "prompt": "Review pregnancy-compatible options with the treating clinician", "detail": "Check pregnancy status and medication safety before treatment. Avoid retinoids during pregnancy or pregnancy planning." },
+      { "id": "severity", "type": "decision", "prompt": "Nodules, cysts, scarring, severe truncal acne or major psychosocial distress?", "branches": [
+        { "label": "Yes", "nextStepId": "isotretinoin" },
         { "label": "No", "nextStepId": "morphology" }
       ] },
-      { "id": "preg-safe", "type": "terminal", "prompt": "Pregnancy-compatible topical/antibiotic pathway" },
+      { "id": "isotretinoin", "type": "terminal", "prompt": "Prompt dermatology referral to assess isotretinoin eligibility", "detail": "Oral isotretinoin is contraindicated in pregnancy. Review individual risks, pregnancy prevention and applicable iPLEDGE REMS requirements before prescribing in the US." },
       { "id": "morphology", "type": "decision", "prompt": "Predominantly comedonal or inflammatory papules/pustules?", "branches": [
         { "label": "Comedonal", "nextStepId": "comedonal" },
         { "label": "Inflammatory", "nextStepId": "inflammatory" }
@@ -31,6 +36,8 @@
     ]
   },
   "citations": [
+    { "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/021951s029lbl.pdf", "quote": "FDA isotretinoin prescribing information, boxed warning on embryo-fetal toxicity and iPLEDGE REMS." },
+    { "url": "https://www.nice.org.uk/guidance/ng198/chapter/Recommendations", "quote": "NICE NG198, recommendation 1.5.8. Discuss the restrictions on topical retinoids and oral tetracyclines during pregnancy and pregnancy planning." },
     { "pmid": "38300170", "quote": "AAD acne guideline: strong recommendations for benzoyl peroxide, topical retinoids, topical antibiotics, oral doxycycline, and oral isotretinoin for severe acne." },
     { "url": "https://www.aad.org/member/clinical-quality/guidelines/acne", "quote": "AAD acne guideline hub provides the current management guideline and implementation resources for acne vulgaris." }
   ]

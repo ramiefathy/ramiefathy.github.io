@@ -13,7 +13,7 @@ describe('clinical reference contract (not clinical validation)', () => {
     expect(validateMonitoringData(data)).toBe(true);
     expect(data.monitoringEntries).toHaveLength(23);
     expect(data.dataVersion).toBe('2025-09-23');
-    expect(data.safetyRevision).toBe('2026-09-07');
+    expect(data.safetyRevision).toBe('2026-12-15');
   });
   it.each([
     ['duplicate entries', (d) => d.monitoringEntries.push(d.monitoringEntries[0])],
@@ -43,8 +43,8 @@ describe('clinical reference contract (not clinical validation)', () => {
     expect(output).toContain('Original dataset: 2025-09-23');
   });
   it('does not invent a complete review for unchanged entries', () => {
-    expect(entry('acitretin').safetyReview).toBeUndefined();
-    expect(reviewSummary(entry('acitretin'), data.dataVersion)).toContain('has not received a complete current-label validation');
+    expect(entry('anifrolumab').safetyReview).toBeUndefined();
+    expect(reviewSummary(entry('anifrolumab'), data.dataVersion)).toContain('has not received a complete current-label validation');
     expect(reviewSummary(entry('il17-inhibitors'), data.dataVersion)).toContain('not a complete monograph validation');
   });
   it('accepts review dates up to today and keeps the ten-year timing ceiling inclusive', () => {
@@ -115,7 +115,7 @@ describe('clinical reference contract (not clinical validation)', () => {
 });
 
 describe('2026-09-07 targeted clinical corrections', () => {
-  const reviewed = ['ustekinumab', 'ivig', 'mycophenolate', 'methotrexate', 'baricitinib', 'hydroxychloroquine', 'cyclosporine', 'il4-13-blockers', 'tnf-inhibitors', 'il17-inhibitors'];
+  const reviewed = ['ustekinumab', 'ivig', 'mycophenolate', 'baricitinib', 'hydroxychloroquine', 'cyclosporine', 'il4-13-blockers', 'tnf-inhibitors', 'il17-inhibitors'];
   it.each(reviewed)('%s carries the dated targeted-correction summary', (id) => {
     expect(entry(id).safetyReview.date).toBe('2026-09-07');
     expect(reviewSummary(entry(id), data.dataVersion)).toMatch(/^Targeted safety correction 2026-09-07: /);
@@ -234,5 +234,21 @@ describe('safe rendering and export primitives', () => {
     const decoded = XLSX.read(bytes, { type: 'array' });
     expect(XLSX.utils.sheet_to_json(decoded.Sheets.Reference, { header: 1 })).toEqual(rows);
     expect(decoded.Sheets.Reference.B3.f).toBeUndefined();
+  });
+});
+
+describe('December targeted label checks', () => {
+  it.each(['thalidomide', 'ritlecitinib', 'acitretin', 'methotrexate'])('retains actions and dated sources for %s', id => {
+    const item = entry(id);
+    const out = clinicalExport(item, data.dataVersion, {});
+    expect(out).toContain('2026-12-15');
+    expect(out).toContain('dailymed.nlm.nih.gov');
+    const terms = {
+      thalidomide: ['10–14 days','within 24 hours','first 4 weeks','regular cycles','every 4 weeks','irregular cycles','every 2 weeks','Missed period','abnormal menstrual bleeding'],
+      ritlecitinib: ['Discontinue if platelets <50,000','Interrupt if ALC <500','restart once ALC >500','<100,000'],
+      acitretin: ['Methotrexate is contraindicated','Every 1–2 weeks','Fasting lipids'],
+      methotrexate: ['acitretin is contraindicated','ONCE WEEKLY']
+    };
+    for (const phrase of terms[id]) expect(out).toContain(phrase);
   });
 });

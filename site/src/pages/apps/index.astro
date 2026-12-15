@@ -3,43 +3,12 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import Header from '../../components/Header.jsx';
 import apps from '../../data/apps.json';
 
-// Map slugs to catalogue categories (clinical / learning / reference / productivity / external).
-const CATEGORY_BY_SLUG: Record<string, 'clinical' | 'learning' | 'reference' | 'productivity' | 'external'> = {
-  'dermatology-scribe': 'clinical',
-  'skinoculars': 'clinical',
-  'dermpath-kodachromes': 'learning',
-  'dermatopathology-navigator': 'learning',
-  'mindmaps': 'learning',
-  'margin-war-reference-v2': 'learning',
-  'rheum-derm-immune-atlas': 'reference',
-  'rheum-derm-clinical-trials': 'reference',
-  'rheum-derm-medication-dashboard': 'reference',
-  'dermoscopy-llm-dashboard': 'reference',
-  'biologic-monitoring': 'reference',
-  'skinscores': 'reference',
-  'pdf-tools': 'productivity',
-  'scheduler-pro': 'clinical',
-  'dermai-reference': 'productivity',
-  'dermascribe-legacy': 'clinical'
-};
+import { publicApps, searchIndex } from '../../utils/appCatalog.js';
 
-const CATEGORY_LABELS: Record<string, string> = {
-  all: 'All',
-  clinical: 'Clinical',
-  learning: 'Learning',
-  reference: 'Reference',
-  productivity: 'Productivity'
-};
-
-// Filter to active apps that are also publicly listed.
-// Set `"listed": false` on an apps.json entry to keep the data record but hide it
-// from the catalog (e.g., private dashboards still hosted at a subdomain but not
-// advertised on the public site).
-const active = apps.filter((app) => app.status === 'active' && app.listed !== false);
+const active = publicApps(apps);
 const enriched = active.map((app, idx) => ({
   ...app,
   indexNumber: String(idx + 1).padStart(2, "0"),
-  category: CATEGORY_BY_SLUG[app.slug] ?? 'clinical',
   isExternal: typeof app.href === 'string' && app.href.startsWith('http')
 }));
 
@@ -50,6 +19,7 @@ const counts: Record<string, number> = {
   clinical: enriched.filter((app) => app.category === 'clinical').length,
   learning: enriched.filter((app) => app.category === 'learning').length,
   reference: enriched.filter((app) => app.category === 'reference').length,
+  games: enriched.filter((app) => app.category === 'games').length,
   productivity: enriched.filter((app) => app.category === 'productivity').length
 };
 ---
@@ -66,7 +36,7 @@ const counts: Record<string, number> = {
         </div>
         <div class="right">
           Apps and projects, 2026.<br>
-          Local-first by default.<br>
+
           <span style="color:var(--terracotta)">Privacy and account requirements vary by tool.</span>
         </div>
       </div>
@@ -75,19 +45,24 @@ const counts: Record<string, number> = {
 
       <div class="apps-toolbar" style="margin-top:48px">
         <div class="left" id="apps-filters">
-          <button class="active" data-filter="all">All <span class="c">{counts.all}</span></button>
-          <button data-filter="featured">Featured <span class="c">{counts.featured}</span></button>
-          <button data-filter="clinical">Clinical <span class="c">{counts.clinical}</span></button>
-          <button data-filter="learning">Learning <span class="c">{counts.learning}</span></button>
-          <button data-filter="reference">Reference <span class="c">{counts.reference}</span></button>
-          <button data-filter="productivity">Productivity <span class="c">{counts.productivity}</span></button>
+          <button class="active" aria-pressed="true" data-filter="all">All <span class="c">{counts.all}</span></button>
+          <button aria-pressed="false" data-filter="featured">Featured <span class="c">{counts.featured}</span></button>
+          <button aria-pressed="false" data-filter="clinical">Clinical <span class="c">{counts.clinical}</span></button>
+          <button aria-pressed="false" data-filter="learning">Learning <span class="c">{counts.learning}</span></button>
+          <button aria-pressed="false" data-filter="reference">Reference <span class="c">{counts.reference}</span></button>
+          <button aria-pressed="false" data-filter="productivity">Productivity <span class="c">{counts.productivity}</span></button>
+          <button aria-pressed="false" data-filter="games">Games <span class="c">{counts.games}</span></button>
         </div>
         <div class="right" style="display:flex;align-items:center;gap:10px">
           <span>›</span>
-          <input id="apps-search" type="search" placeholder="filter by name, stack, or tag…" />
+          <input id="apps-search" type="search" aria-label="Search applications" placeholder="Search by name or task…" />
         </div>
       </div>
 
+      <div class="results-bar">
+        <span role="status" id="apps-count">{totalCount} applications</span>
+        <button type="button" id="apps-clear" hidden>Clear filters</button>
+      </div>
       <div class="apps-plates" id="apps-grid">
         {enriched.map((app) => (
           <a
@@ -95,8 +70,7 @@ const counts: Record<string, number> = {
             href={app.href}
             target={app.isExternal ? '_blank' : undefined}
             rel={app.isExternal ? 'noreferrer' : undefined}
-            data-name={app.name.toLowerCase()}
-            data-stack={(app.stack || []).join(' ').toLowerCase()}
+            data-search={searchIndex(app)}
             data-category={app.category}
             data-featured={app.featured ? 'true' : 'false'}
           >
@@ -107,6 +81,7 @@ const counts: Record<string, number> = {
             </div>
             <h4>{app.name.replace(/^RAMIE - /, 'RAMIE — ')}</h4>
             <p>{app.description}</p>
+            <div class="access">{app.access}{app.reviewNote && <div>{app.reviewNote}</div>}</div>
             <div class="stack">
               {(app.stack || []).slice(0, 3).map((tag) => <span>{tag}</span>)}
             </div>
@@ -116,43 +91,48 @@ const counts: Record<string, number> = {
     </section>
   </main>
 
+  <style>
+    .results-bar {display:flex; align-items:center; gap:1rem; min-height:3.5rem; flex-wrap:wrap}
+    .results-bar button {color:inherit; background:none; border:0; text-decoration:underline; cursor:pointer; padding:.6rem}
+    .access {font-size:.86rem; font-weight:600; color:var(--text-muted)}
+    .cat-games .swatch {background:var(--terracotta)}
+    .app-plate[hidden] {display:none}
+  </style>
   <script>
-    (function () {
-      const filterButtons = document.querySelectorAll('#apps-filters button');
-      const searchInput = document.getElementById('apps-search') as HTMLInputElement | null;
-      const grid = document.getElementById('apps-grid');
-      if (!grid) return;
-      const cards = Array.from(grid.querySelectorAll<HTMLElement>('.app-plate'));
-
-      let activeFilter = 'all';
-      let activeSearch = '';
-
-      const applyFilters = () => {
-        for (const card of cards) {
-          const matchesFilter =
-            activeFilter === 'all' ||
-            (activeFilter === 'featured' ? card.dataset.featured === 'true' : card.dataset.category === activeFilter);
-          const haystack = `${card.dataset.name || ''} ${card.dataset.stack || ''}`;
-          const matchesSearch = !activeSearch || haystack.includes(activeSearch);
-          card.style.display = matchesFilter && matchesSearch ? '' : 'none';
-        }
-      };
-
-      filterButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-          filterButtons.forEach((other) => other.classList.remove('active'));
-          button.classList.add('active');
-          activeFilter = (button as HTMLButtonElement).dataset.filter || 'all';
-          applyFilters();
-        });
+    import { normalizeSearch } from '../../utils/appCatalog.js';
+    const buttons = document.querySelectorAll<HTMLButtonElement>('#apps-filters button');
+    const input = document.querySelector<HTMLInputElement>('#apps-search')!;
+    const clear = document.querySelector<HTMLButtonElement>('#apps-clear')!;
+    const count = document.querySelector<HTMLElement>('#apps-count')!;
+    const cards = document.querySelectorAll<HTMLElement>('#apps-grid .app-plate');
+    let filter = 'all';
+    function applyFilters() {
+      const words = normalizeSearch(input.value).split(' ');
+      let shown = 0;
+      cards.forEach(card => {
+        const matches = filter === 'all' || (filter === 'featured' ? card.dataset.featured === 'true' : card.dataset.category === filter);
+        card.hidden = !matches || !words.every(word => card.dataset.search?.includes(word));
+        if (!card.hidden) shown++;
       });
-
-      if (searchInput) {
-        searchInput.addEventListener('input', () => {
-          activeSearch = searchInput.value.trim().toLowerCase();
-          applyFilters();
-        });
-      }
-    })();
+      buttons.forEach(button => {
+        const active = button.dataset.filter === filter;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      count.textContent = shown ? shown + (shown === 1 ? ' application' : ' applications') : 'No matching applications. Try another search or clear filters.';
+      clear.hidden = !input.value && filter === 'all';
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      filter = button.dataset.filter || 'all';
+      applyFilters();
+    }));
+    input.addEventListener('input', applyFilters);
+    clear.addEventListener('click', () => {
+      filter = 'all';
+      input.value = '';
+      applyFilters();
+      input.focus();
+    });
+    applyFilters();
   </script>
 </MainLayout>

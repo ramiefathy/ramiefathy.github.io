@@ -167,12 +167,12 @@ export function createThumbnailBoard({
 
   const handleTileClick = (event, pageNumber) => {
     if (event.shiftKey && anchorPage !== null) {
-      const lower = Math.min(anchorPage, pageNumber)
-      const upper = Math.max(anchorPage, pageNumber)
+      const order = getOrderedPagesFromDom()
+      const anchor = order.indexOf(anchorPage)
+      const end = order.indexOf(pageNumber)
+      if (anchor < 0 || end < 0) return
       selected.clear()
-      for (let index = lower; index <= upper; index += 1) {
-        selected.add(index)
-      }
+      order.slice(Math.min(anchor, end), Math.max(anchor, end) + 1).forEach(page => selected.add(page))
     } else if (event.metaKey || event.ctrlKey) {
       if (selected.has(pageNumber)) {
         selected.delete(pageNumber)

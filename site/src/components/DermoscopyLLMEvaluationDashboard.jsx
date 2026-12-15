@@ -1,9 +1,35 @@
+import { binaryCounts, comparisonRows, diagnosisCounts } from './dermoscopy-dashboard/metrics.js';
 import { validateEvidence } from './dermoscopy-dashboard/evidence-contract.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ARM_KEYS, ARM_NAMES, DATA_URL, DIAG_KEYS, DIAG_LABELS, ERROR_TYPE_META, PROVIDER_COLORS } from './dermoscopy-dashboard/constants.js';
 import { clamp, formatCents, formatNumber, formatPercent, formatUSD, getProviderPalette, safeDivide, shortModelName, wilsonInterval } from './dermoscopy-dashboard/formatters.js';
 import { useMountAnimationReady } from './dermoscopy-dashboard/hooks.js';
+
+function rateText(count, total) {
+  if (!total || !Number.isInteger(count)) return '–';
+  return formatNumber(count) + '/' + formatNumber(total) + ' (' + formatPercent(count / total) + ')';
+}
+
+function ScoringNote({ data, selectedModels }) {
+  const counts = useMemo(() => diagnosisCounts(data, selectedModels), [data, selectedModels]);
+  const scc = counts.find((row) => row.diagnosis === 'squamous cell carcinoma');
+  const total = counts.reduce((sum, row) => sum + row.n, 0);
+  if (!total) return null;
+  const scored = counts.reduce((sum, row) => sum + row.scored, 0);
+  const exact = counts.reduce((sum, row) => sum + row.exact, 0);
+  return (
+    <aside className="llm-dashboard__notice" aria-label="Scoring rule">
+      <strong>Accuracy uses the benchmark’s adjusted score.</strong>{' '}
+      Free-form Arms 5 and 6 accept actinic keratosis for one image labeled squamous cell carcinoma (SCC).
+      Exact matches use the raw diagnosis labels. Across all arms for the selected models, adjusted accuracy is{' '}
+      {rateText(scored, total)} and exact accuracy is {rateText(exact, total)}.{' '}
+      {scc?.n > 0 && <>For SCC, the scores are {rateText(scc.scored, scc.n)} adjusted and {rateText(scc.exact, scc.n)} exact. </>}
+      {!data.modelArmTradeoffs.every((row) => Number.isInteger(row.strict_correct)) &&
+        'The published aggregates do not separate exact matches by arm.'}
+    </aside>
+  );
+}
 
 function StatCard({ value, label, tone = 'neutral', format = 'number' }) {
   const formatted = useMemo(() => {
@@ -455,7 +481,8 @@ function OverviewTab({ data, selectedModels }) {
     for (const entry of data.modelArmTradeoffs) {
       if (!selectedModels.includes(entry.model)) continue;
       const arm = Number(entry.arm);
-      const current = byArm.get(arm) || { correct: 0, n: 0 };
+      const current = byArm.get(arm) || { correct: 0, n: 0, exact: 0 };
+      current.exact = Number.isInteger(entry.strict_correct) && current.exact !== null ? current.exact + entry.strict_correct : null;
       current.correct += entry.correct || 0;
       current.n += entry.n_trials || 0;
       byArm.set(arm, current);
@@ -465,7 +492,7 @@ function OverviewTab({ data, selectedModels }) {
       const agg = byArm.get(arm) || { correct: 0, n: 0 };
       const acc = safeDivide(agg.correct, agg.n);
       const color = acc > 0.7 ? 'rgba(34,197,94,0.9)' : acc > 0.6 ? 'rgba(245,158,11,0.9)' : 'rgba(239,68,68,0.9)';
-      return { label: `Arm ${arm}: ${ARM_NAMES[arm]}`, value: acc, color, n: agg.n, correct: agg.correct };
+      return { label: `Arm ${arm}: ${ARM_NAMES[arm]}`, value: acc, color, ...agg };
     });
   }, [data.modelArmTradeoffs, selectedModels]);
 
@@ -477,31 +504,12 @@ function OverviewTab({ data, selectedModels }) {
     return lookup;
   }, [data.diagnosisSummary]);
 
-  const diagnoses = useMemo(() => {
-    const byDiag = new Map();
-    for (const entry of data.confusionByModel) {
-      if (!selectedModels.includes(entry.model)) continue;
-      const gt = entry.gt_parent;
-      const pred = entry.pred_parent;
-      const count = entry.count || 0;
-      const current = byDiag.get(gt) || { total: 0, correct: 0 };
-      current.total += count;
-      if (gt === pred) current.correct += count;
-      byDiag.set(gt, current);
-    }
-
-    return data.diagnoses.map((diag) => {
-      const agg = byDiag.get(diag) || { total: 0, correct: 0 };
-      const acc = safeDivide(agg.correct, agg.total);
-      const isMalignant = diagnosisMeta.get(diag);
-      return {
-        label: DIAG_LABELS[diag] || diag,
-        value: acc,
-        color: isMalignant ? 'rgba(220,38,38,0.9)' : 'rgba(22,163,74,0.9)',
-        total: agg.total
-      };
-    });
-  }, [data.confusionByModel, data.diagnoses, diagnosisMeta, selectedModels]);
+  const diagnoses = useMemo(() => diagnosisCounts(data, selectedModels).map((row) => ({
+    ...row,
+    label: DIAG_LABELS[row.diagnosis] || row.diagnosis,
+    value: safeDivide(row.scored, row.n),
+    color: diagnosisMeta.get(row.diagnosis) ? 'rgba(220,38,38,0.9)' : 'rgba(22,163,74,0.9)'
+  })), [data, diagnosisMeta, selectedModels]);
 
   return (
     <div className="llm-dashboard__tab">
@@ -519,11 +527,13 @@ function OverviewTab({ data, selectedModels }) {
       <div className="llm-dashboard__grid-two">
         <div className="llm-dashboard__card">
           <h2 className="llm-dashboard__card-title">Accuracy by prompting strategy</h2>
-          <BarList items={arms} />
+          <BarList items={arms} valueFormatter={(_, row) => (
+            <>{rateText(row.correct, row.n)}{Number.isInteger(row.exact) && <> · {rateText(row.exact, row.n)} exact</>}</>
+          )} />
         </div>
         <div className="llm-dashboard__card">
           <h2 className="llm-dashboard__card-title">Accuracy by diagnosis</h2>
-          <BarList items={diagnoses} />
+          <BarList items={diagnoses} valueFormatter={(_, row) => rateText(row.scored, row.n)} />
           <div className="llm-dashboard__legend">
             <span className="llm-dashboard__legend-item">
               <span className="llm-dashboard__legend-swatch" style={{ background: 'rgba(220,38,38,0.9)' }} />
@@ -549,42 +559,22 @@ function LeaderboardTab({ data, selectedModels }) {
   const [figureMetric, setFigureMetric] = useState('accuracy');
   const [detailModel, setDetailModel] = useState('');
 
+  const filtered = diagFilter !== 'all' || armFilter !== 'all';
   const rankedData = useMemo(() => {
-    let rows = data.modelSummary
-      .filter((model) => selectedModels.includes(model.model))
-      .map((model) => {
-        let displayAccuracy = model.accuracy;
-        let displayCiLow = null; // Repeated images across arms: pooled binomial CI is not valid.
-        let displayCiHigh = null;
-        let displayN = model.n_trials;
-        if (rankBy === 'diagnosis' && diagFilter !== 'all') {
-          const byDiag = data.modelDiagCounts.find((entry) => entry.model === model.model && entry.key === diagFilter);
-          displayAccuracy = byDiag ? byDiag.accuracy || 0 : 0;
-          displayN = byDiag ? byDiag.n_trials : 0;
-          const [low, high] = [null, null]; // Diagnosis aggregates still repeat images across arms.
-          displayCiLow = low;
-          displayCiHigh = high;
-        }
-        if (rankBy === 'arm' && armFilter !== 'all') {
-          const byArm = data.modelArmTradeoffs.find((entry) => entry.model === model.model && Number(entry.arm) === Number(armFilter));
-          displayAccuracy = byArm ? byArm.accuracy || 0 : 0;
-          displayN = byArm ? byArm.n_trials : 0;
-          const [low, high] = wilsonInterval(byArm?.correct || 0, byArm?.n_trials || 0);
-          displayCiLow = low;
-          displayCiHigh = high;
-        }
-        return { ...model, displayAccuracy, displayCiLow, displayCiHigh, displayN };
-      });
-
-    const key = sortKey === 'accuracy' ? 'displayAccuracy' : sortKey;
-    rows.sort((a, b) => {
-      const aValue = a[key] ?? 0;
-      const bValue = b[key] ?? 0;
-      return sortDir === 'desc' ? bValue - aValue : aValue - bValue;
+    const rows = comparisonRows(data, selectedModels, { arm: armFilter, diagnosis: diagFilter });
+    rows.sort((a, b) => sortDir === 'desc' ? b[sortKey] - a[sortKey] : a[sortKey] - b[sortKey]);
+    return rows.map((row, index) => {
+      // Only one prompting arm observes each image once per model.
+      const [displayCiLow, displayCiHigh] = armFilter === 'all' ? [null, null] : wilsonInterval(row.correct, row.n_trials);
+      return { ...row, displayCiLow, displayCiHigh, rank: index + 1 };
     });
+  }, [armFilter, data, diagFilter, selectedModels, sortDir, sortKey]);
+  const hasExact = rankedData.some((row) => Number.isInteger(row.exact));
 
-    return rows.map((row, index) => ({ ...row, rank: index + 1 }));
-  }, [armFilter, data.modelArmTradeoffs, data.modelDiagCounts, data.modelSummary, diagFilter, rankBy, selectedModels, sortDir, sortKey]);
+  const resetSort = () => {
+    setSortKey('accuracy');
+    setSortDir('desc');
+  };
 
   const handleSort = (key) => {
     if (sortKey === key) {
@@ -606,7 +596,7 @@ function LeaderboardTab({ data, selectedModels }) {
       return {
         key: row.model,
         label: shortModelName(row.model),
-        value: row.displayAccuracy,
+        value: row.accuracy,
         ciLow: row.displayCiLow,
         ciHigh: row.displayCiHigh,
         color: palette.primary
@@ -718,8 +708,10 @@ function LeaderboardTab({ data, selectedModels }) {
           <span className="llm-dashboard__filter-label">Rank by</span>
           <select
             className="llm-dashboard__select"
+            aria-label="Rank by"
             value={rankBy}
             onChange={(event) => {
+              resetSort();
               setRankBy(event.target.value);
               setDiagFilter('all');
               setArmFilter('all');
@@ -734,7 +726,10 @@ function LeaderboardTab({ data, selectedModels }) {
         {rankBy === 'diagnosis' && (
           <div className="llm-dashboard__filter">
             <span className="llm-dashboard__filter-label">Diagnosis</span>
-            <select className="llm-dashboard__select" value={diagFilter} onChange={(event) => setDiagFilter(event.target.value)}>
+            <select className="llm-dashboard__select" aria-label="Diagnosis" value={diagFilter} onChange={(event) => {
+              resetSort();
+              setDiagFilter(event.target.value);
+            }}>
               <option value="all">All diagnoses</option>
               {DIAG_KEYS.map((key) => (
                 <option key={key} value={key}>
@@ -748,7 +743,10 @@ function LeaderboardTab({ data, selectedModels }) {
         {rankBy === 'arm' && (
           <div className="llm-dashboard__filter">
             <span className="llm-dashboard__filter-label">Arm</span>
-            <select className="llm-dashboard__select" value={armFilter} onChange={(event) => setArmFilter(event.target.value)}>
+            <select className="llm-dashboard__select" aria-label="Arm" value={armFilter} onChange={(event) => {
+              resetSort();
+              setArmFilter(event.target.value);
+            }}>
               <option value="all">All arms</option>
               {ARM_KEYS.map((key) => (
                 <option key={key} value={key}>
@@ -760,17 +758,18 @@ function LeaderboardTab({ data, selectedModels }) {
         )}
       </div>
 
-      {(rankBy !== 'overall' && (diagFilter !== 'all' || armFilter !== 'all')) && (
+      {filtered && (
         <div className="llm-dashboard__notice">
           Rankings reflect{' '}
           <strong>
             {rankBy === 'diagnosis' ? `${DIAG_LABELS[diagFilter] || diagFilter} accuracy` : `${ARM_NAMES[Number(armFilter)]} performance`}
           </strong>
-          .
+          . Sensitivity and specificity are available only for pooled results.
+          {diagFilter !== 'all' && ' Latency is unavailable by diagnosis.'}
         </div>
       )}
 
-      <div className="llm-dashboard__table-shell">
+      <div className="llm-dashboard__table-shell llm-dashboard__table-shell--scroll">
         <table className="llm-dashboard__table">
           <thead>
             <tr>
@@ -779,27 +778,34 @@ function LeaderboardTab({ data, selectedModels }) {
               <th scope="col">Provider</th>
               <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('accuracy')}>
                 <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('accuracy')}>
-                  Accuracy
+                  Accuracy (adjusted)
                   <span className="llm-dashboard__sort-indicator" aria-hidden="true">
                     {sortKey === 'accuracy' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                   </span>
                 </button>
               </th>
-              <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('sensitivity')}>
-                <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('sensitivity')}>
-                  Sensitivity
-                </button>
-              </th>
-              <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('specificity')}>
-                <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('specificity')}>
-                  Specificity
-                </button>
-              </th>
-              <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('mean_latency')}>
-                <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('mean_latency')}>
-                  Latency
-                </button>
-              </th>
+              {hasExact && <th scope="col">Exact label</th>}
+              {!filtered && (
+                <>
+                  <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('sensitivity')}>
+                    <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('sensitivity')}>
+                      Sensitivity
+                    </button>
+                  </th>
+                  <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('specificity')}>
+                    <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('specificity')}>
+                      Specificity
+                    </button>
+                  </th>
+                </>
+              )}
+              {diagFilter === 'all' && (
+                <th scope="col" className="llm-dashboard__th-sort" aria-sort={getAriaSort('mean_latency')}>
+                  <button type="button" className="llm-dashboard__sort-button" onClick={() => handleSort('mean_latency')}>
+                    Latency
+                  </button>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -816,10 +822,15 @@ function LeaderboardTab({ data, selectedModels }) {
                       {palette.name}
                     </span>
                   </td>
-                  <td style={{ fontWeight: 700, color: palette.primary }}>{formatPercent(row.displayAccuracy, 1)}</td>
-                  <td>{formatPercent(row.sensitivity, 1)}</td>
-                  <td>{formatPercent(row.specificity, 1)}</td>
-                  <td>{typeof row.mean_latency === 'number' ? `${row.mean_latency.toFixed(1)}s` : '–'}</td>
+                  <td style={{ fontWeight: 700, color: palette.primary }}>{rateText(row.correct, row.n_trials)}</td>
+                  {hasExact && <td>{rateText(row.exact, row.n_trials)}</td>}
+                  {!filtered && (
+                    <>
+                      <td>{formatPercent(row.sensitivity, 1)}</td>
+                      <td>{formatPercent(row.specificity, 1)}</td>
+                    </>
+                  )}
+                  {diagFilter === 'all' && <td>{typeof row.mean_latency === 'number' ? row.mean_latency.toFixed(1) + 's' : '–'}</td>}
                 </tr>
               );
             })}
@@ -835,7 +846,7 @@ function LeaderboardTab({ data, selectedModels }) {
 
       <div className="llm-dashboard__grid-two">
         <div className="llm-dashboard__card llm-dashboard__card--tight">
-          <h2 className="llm-dashboard__card-title">Metric ranking (point estimates)</h2>
+          <h2 className="llm-dashboard__card-title">Metric ranking across all arms and diagnoses</h2>
           <p className="llm-dashboard__card-subtitle">Descriptive performance endpoints, not clinical safety validation. Pooled confidence intervals are withheld because these summaries repeat the same images across prompting arms.</p>
           <div className="llm-dashboard__filters">
             <div className="llm-dashboard__filter">
@@ -846,7 +857,7 @@ function LeaderboardTab({ data, selectedModels }) {
                 <option value="specificity">Benign specificity</option>
                 <option value="mel_sensitivity">Melanoma sensitivity</option>
                 <option value="mel_specificity">Melanoma specificity</option>
-                <option value="other_rate">Non-diagnostic rate</option>
+                <option value="other_rate">Raw “other” rate</option>
               </select>
             </div>
           </div>
@@ -928,11 +939,10 @@ function HeatmapsTab({ data, selectedModels }) {
     [data.modelDiagMatrix, selectedModels]
   );
 
-  const getCellColor = (value, min, max) => {
+  const getCellColor = (value) => {
     if (typeof value !== 'number') return 'rgba(148,163,184,0.12)';
-    const normalized = clamp((value - min) / (max - min), 0, 1);
-    if (normalized < 0.33) return 'rgba(239,68,68,0.78)';
-    if (normalized < 0.66) return 'rgba(245,158,11,0.8)';
+    if (value < 0.5) return 'rgba(239,68,68,0.78)';
+    if (value <= 0.7) return 'rgba(245,158,11,0.8)';
     return 'rgba(34,197,94,0.8)';
   };
 
@@ -982,7 +992,7 @@ function HeatmapsTab({ data, selectedModels }) {
                           <div
                             className="llm-dashboard__heat-cell"
                             style={{
-                              background: getCellColor(value, 0.35, 0.92),
+                              background: getCellColor(value),
                               transition: prefersReducedMotion ? 'none' : 'transform 200ms var(--ease-spring)'
                             }}
                           >
@@ -1022,7 +1032,7 @@ function HeatmapsTab({ data, selectedModels }) {
                           <div
                             className="llm-dashboard__heat-cell"
                             style={{
-                              background: getCellColor(value, 0.1, 1.0),
+                              background: getCellColor(value),
                               transition: prefersReducedMotion ? 'none' : 'transform 200ms var(--ease-spring)'
                             }}
                           >
@@ -1090,10 +1100,8 @@ function ErrorsTab({ data, selectedModels }) {
     return items.sort((a, b) => b.value - a.value);
   }, [errorCounts, totalTrialsInView]);
 
-  const missedMalignancies = errorItems.find((entry) => entry.key === 'malignant_to_benign');
-  const falseAlarms = errorItems.find((entry) => entry.key === 'benign_to_malignant');
-  const cancerConfusions = errorItems.find((entry) => entry.key === 'within_malignant');
-  const nonDiagnostic = errorItems.find((entry) => entry.key === 'pred_other');
+  const binary = useMemo(() => binaryCounts(data, selectedModels), [data, selectedModels]);
+  const nonDiagnostic = errorCounts.get('pred_other') || 0;
 
   const confusion = useMemo(() => {
     const rows = Array.isArray(data.diagnoses) && data.diagnoses.length ? data.diagnoses : [];
@@ -1272,7 +1280,7 @@ function ErrorsTab({ data, selectedModels }) {
       <div className="llm-dashboard__grid-two">
         <div className="llm-dashboard__card">
           <h2 className="llm-dashboard__card-title">Error type distribution</h2>
-          <p className="llm-dashboard__card-subtitle">Counts and shares are computed for the currently selected models.</p>
+          <p className="llm-dashboard__card-subtitle">Adjusted scoring categories as shares of all evaluations for the selected models.</p>
           <BarList
             items={errorItems.map((entry) => ({
               key: entry.key,
@@ -1287,21 +1295,20 @@ function ErrorsTab({ data, selectedModels }) {
         </div>
 
         <div className="llm-dashboard__card llm-dashboard__card--alert">
-          <h2 className="llm-dashboard__card-title">Clinical impact summary</h2>
+          <h2 className="llm-dashboard__card-title">Binary classification outcomes</h2>
           <p className="llm-dashboard__impact">
-            <strong>{formatNumber(missedMalignancies?.value)}</strong> missed malignancies ({missedMalignancies?.percent.toFixed(1)}%)
+            Sensitivity was <strong>{rateText(binary.tp, binary.positive)}</strong> across malignant-image evaluations.
           </p>
           <p className="llm-dashboard__impact">
-            <strong>{formatNumber(falseAlarms?.value)}</strong> false alarms ({falseAlarms?.percent.toFixed(1)}%)
+            False negatives accounted for <strong>{rateText(binary.fn, binary.positive)}</strong>, including{' '}
+            {formatNumber(binary.missed)} benign predictions and {formatNumber(binary.malignantOther)} “other” responses.
           </p>
           <p className="llm-dashboard__impact">
-            <strong>{formatNumber(cancerConfusions?.value)}</strong> cancer type confusions ({cancerConfusions?.percent.toFixed(1)}%)
-          </p>
-          <p className="llm-dashboard__impact">
-            <strong>{formatNumber(nonDiagnostic?.value)}</strong> non-diagnostic outputs ({nonDiagnostic?.percent.toFixed(1)}%)
+            False positives accounted for <strong>{rateText(binary.falseAlarms, binary.negative)}</strong> of benign-image evaluations.
           </p>
           <p className="llm-dashboard__impact-note">
-            These are aggregate error counts over the selected models and prompting arms, intended for research discussion rather than clinical deployment decisions.
+            Binary scoring treats “other” as nonmalignant. Across all selected trials, {rateText(binary.other, totalTrialsInView)}{' '}
+            had a raw “other” response and {rateText(nonDiagnostic, totalTrialsInView)} were scored as non-diagnostic after adjustment.
           </p>
         </div>
       </div>
@@ -1309,7 +1316,7 @@ function ErrorsTab({ data, selectedModels }) {
       <div className="llm-dashboard__grid-two">
         <div className="llm-dashboard__card">
           <h2 className="llm-dashboard__card-title">Top confusions</h2>
-          <p className="llm-dashboard__card-subtitle">Most frequent GT → Pred mistakes across selected models.</p>
+          <p className="llm-dashboard__card-subtitle">Most frequent raw label mismatches across selected models, before scoring adjustments.</p>
           <div className="llm-dashboard__table-shell">
             <table className="llm-dashboard__table llm-dashboard__table--compact">
               <thead>
@@ -1342,7 +1349,7 @@ function ErrorsTab({ data, selectedModels }) {
         </div>
 
         <div className="llm-dashboard__card">
-          <h2 className="llm-dashboard__card-title">Non-diagnostic rate by model</h2>
+          <h2 className="llm-dashboard__card-title">Raw “other” rate by model</h2>
           <p className="llm-dashboard__card-subtitle">Fraction of predictions emitted as "other".</p>
           <BarList items={otherRateByModel} maxValue={Math.max(...otherRateByModel.map((entry) => entry.value), 0.01)} />
         </div>
@@ -1428,7 +1435,7 @@ function ErrorsTab({ data, selectedModels }) {
 
       <div className="llm-dashboard__card llm-dashboard__card--tight">
         <h2 className="llm-dashboard__card-title">Confusion matrix</h2>
-        <p className="llm-dashboard__card-subtitle">Rows are ground truth diagnosis, columns are predicted diagnosis (aggregated over selected models and prompting arms).</p>
+        <p className="llm-dashboard__card-subtitle">Rows show ground truth and columns show raw predictions before scoring adjustments. Diagonal cells count exact label matches.</p>
 
         <div className="llm-dashboard__filters llm-dashboard__filters--tabs" role="tablist" aria-label="Confusion matrix view">
           <button
@@ -1973,12 +1980,8 @@ function HeadToHeadTab({ data, selectedModels }) {
   const prefersReducedMotion = useReducedMotion();
   const [arm, setArm] = useState(1);
 
-  const models = useMemo(() => {
-    return data.modelSummary
-      .filter((entry) => selectedModels.includes(entry.model))
-      .slice()
-      .sort((a, b) => (b.accuracy || 0) - (a.accuracy || 0));
-  }, [data.modelSummary, selectedModels]);
+  const models = useMemo(() => comparisonRows(data, selectedModels, { arm })
+    .sort((a, b) => b.accuracy - a.accuracy), [arm, data, selectedModels]);
 
   const limitedModels = useMemo(() => {
     const max = 6;
@@ -1999,7 +2002,8 @@ function HeadToHeadTab({ data, selectedModels }) {
       model: entry.model,
       label: shortModelName(entry.model),
       provider: entry.provider,
-      accuracy: entry.accuracy
+      correct: entry.correct,
+      n_trials: entry.n_trials
     }));
 
     const results = items.map((row) => {
@@ -2055,14 +2059,14 @@ function HeadToHeadTab({ data, selectedModels }) {
 
         {models.length > limitedModels.length && (
           <div className="llm-dashboard__notice">
-            Showing <strong>{limitedModels.length}</strong> models (top by overall accuracy). Use the model selector above to compare a different subset.
+            Showing <strong>{limitedModels.length}</strong> models (top by Arm {arm} accuracy). Use the model selector above to compare a different subset.
           </div>
         )}
 
         <div className="llm-dashboard__filters">
           <div className="llm-dashboard__filter">
             <span className="llm-dashboard__filter-label">Arm</span>
-            <select className="llm-dashboard__select" value={arm} onChange={(event) => setArm(Number(event.target.value))}>
+            <select className="llm-dashboard__select" aria-label="Head-to-head arm" value={arm} onChange={(event) => setArm(Number(event.target.value))}>
               {ARM_KEYS.map((key) => (
                 <option key={key} value={key}>
                   Arm {key}: {ARM_NAMES[key]}
@@ -2092,7 +2096,7 @@ function HeadToHeadTab({ data, selectedModels }) {
                     <td style={{ fontWeight: 800, color: palette.primary }}>
                       <div className="llm-dashboard__h2h-rowhead">
                         <span>{row.label}</span>
-                        <span className="llm-dashboard__h2h-rowmeta">{formatPercent(row.accuracy, 1)} acc</span>
+                        <span className="llm-dashboard__h2h-rowmeta">{rateText(row.correct, row.n_trials)} in Arm {arm}</span>
                       </div>
                     </td>
                     {row.cells.map((cell) => (
@@ -2409,6 +2413,7 @@ export default function DermoscopyLLMEvaluationDashboard() {
 	          </nav>
 	
 	          <ModelPicker data={data} selectedModels={selectedModels} setSelectedModels={setSelectedModels} />
+            <ScoringNote data={data} selectedModels={selectedModels} />
 	
 	          <AnimatePresence mode="wait">
 	            <motion.div

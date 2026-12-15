@@ -1,6 +1,24 @@
 # Image attribution and license inventory
 
-Code and collection do not change individual image rights. Crops retain their source license and disclose the altered panel extent. All 423 images (276 study images + 80 differential comparison images + 67 board review MCQ images) carry commercial-compatible open-access licenses (`CC BY 4.0`, `CC BY 3.0`, `CC BY 2.0`, `CC BY-SA 4.0`, `CC BY-SA 3.0`, or `CC0 1.0`) with zero Non-Commercial (`NC`) licenses.
+The [asset manifest](asset-manifest.json) inventories 423 distributed files, including 276 study fields, 80 comparison fields and 67 board review fields. The deck references 422 of them. The comparison file `cmp-pv` ships with the app but has no current lesson. The entries below preserve contributor credits, license records and reported alterations. Check the linked source and its terms before reusing any individual panel.
+
+## Reading the inventory
+
+The manifest keys match the deck’s field IDs. The SHA-256 values on the source records below are historical digests (`recordedSha256`). The manifest also stores the bytes of each distributed file as a separate digest (`servedSha256`). The appendix lists the 205 files whose distributed and recorded digests differ. Re-encoding or cropping can change a digest. A mismatch alone does not identify the cause.
+
+The deck records an `originalSha256` for 276 study fields. In 240 cases this agrees with the recorded digest. Nine identify a documented crop source. For 27 replacements the link to the current source remains unresolved. The comparison and review records lack separate original hashes, so their `originalSha256` values are null. Do not treat a recorded digest as verification of the publisher’s original bytes.
+
+A null DOI, figure, panel or source diagnosis denotes missing or unverified information. `figureBasis` distinguishes caption checks against the paper, identifiers in the deck caption and filenames that match the cited article. `panel` preserves the deck’s panel description where available. The deck topic records the lesson’s subject. Only the source diagnosis field reports what was checked against a publication. The 67 review images require dermatopathologist review before use as diagnostic test items.
+
+## Documented discrepancies and reuse
+
+- [Section 1, case 1](https://doi.org/10.3390/dermatopathology9030032) uses Figure 2 from a report of genital folliculosebaceous cystic hamartoma. This is a mismatch for a question keyed to fibrofolliculoma or trichodiscoma. The field is unsuitable as a diagnostic example of that key.
+- [Section 1, case 2](https://doi.org/10.7759/cureus.107284) and study case 083, plate 098 share the x20 caption and closely matching pixels from Figure 2. The paper’s figure number takes precedence over the old stain label.
+- [Section 14, case 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC11290594/) and final review case 18 share the H&E caption for Figure 4 and closely matching pixels. Treat the final item as review.
+
+The generator compares all 89,253 file pairs by SHA-256 and Pearson correlation of 128 × 128 grayscale thumbnails. All served hashes differ. Eight pairs exceed the 0.97 correlation threshold and are flagged as near duplicates. Another six pairs share an article and caption across sets or between review items. A shared caption can cover different panels. Crops, changes in orientation and annotations can evade this screen, so an unflagged pair does not establish independence.
+
+Run `python3 scripts/generate_kodachrome_manifest.py --check` from the repository root with NumPy and Pillow installed. After reviewing an asset change, omit `--check` to refresh the inventory and appendix.
 
 ## app-plate-001 — Normal follicular microanatomy
 Creator/authors: ['Oscar Tellechea', 'José Carlos Cardoso', 'José Pedro Reis', 'Leonor Ramos', 'Ana Rita Gameiro', 'Inês Coutinho', 'António Poiares Baptista']
@@ -2236,7 +2254,7 @@ Changes: Retain named neuroendocrine comparison; patchy extent is visible, numer
 SHA-256: 5223597acb786a970ad1c014307314b2883210d3b3d26c78b2d45dbf6516b9fd
 
 
-## Promoted Commercial-Safe (`CC BY 4.0`) Replacements for Former Non-Commercial (`NC`) Study Images
+## Study image replacements recorded under CC BY 4.0
 
 All 49 formerly Non-Commercial (`CC BY-NC` / `CC BY-NC-SA` / `CC BY-NC-ND`) study images across 39 cases have been replaced with high-resolution `CC BY 4.0` open-access histopathology figures.
 
@@ -2290,9 +2308,9 @@ All 49 formerly Non-Commercial (`CC BY-NC` / `CC BY-NC-SA` / `CC BY-NC-ND`) stud
 - **app-plate-130** (`assets/app-plate-130.jpg`, Case 107 — *Primary cutaneous anaplastic large cell lymphoma*) — *Lymphomatoid Papulosis With DUSP22 Rearrangement in a Patient With a Historical Diagnosis of Primary Cutaneous Anaplastic Large Cell Lymphoma* (PMC11366282, DOI: `10.7759/cureus.66022`). Creator: Alexander Muacevic; John R Adler; FNU Monika; Shuai Li; Emily Ambler; David Cantu; Andrew Siref. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11366282/. SHA-256: `73471a12b9a34cf92e87e5ba09827e895777b5d3d56d4885a8b2971c57c4c246`.
 - **app-plate-131** (`assets/app-plate-131.jpg`, Case 108 — *Cutaneous B-cell lymphoma: pattern approach*) — *Primary cutaneous follicle center lymphoma* (PMC10494308, DOI: `10.1016/j.jdcr.2023.07.028`). Creator: JAAD Case Reports Authors (CC BY 4.0). License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10494308/. SHA-256: `5be2777fe913482e43d1fb545e90384ba981b07b54cf533ab4fd5e41fe7f2839`.
 
-## Dedicated Non-Overlapping Comparison Images (`assets/cmp/*`)
+## Differential comparison images (`assets/cmp/*`)
 
-All side-by-side comparator images representing differential diagnoses or contrasting patterns are sourced from independent open-access histopathology figures and never reuse any of the 276 blind study images.
+These comparison fields illustrate alternative patterns. Some closely match study fields. See the manifest for the linked field IDs.
 
 - **cmp-aa** (`assets/cmp/cmp-aa.jpg`) — *Coexistence of cicatricial alopecia and alopecia areata: A case series*. Creator: Meshi Paz; Caroline Kreytak; Aubrey Martin; Raymond Z. Ezzat; Divya Sharma; Artur Zembowicz; Jamie MacKelfresh; Maryanne M. Senna. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13251494/. Framing: Cropped to single H&E histology panel [0.00, 0.00, 0.48, 1.00]. SHA-256: `767bd43fcf3dc26345c3797b85c1d9f79401dd87130d3774de82a57bab667b65`.
 - **cmp-acral_invasive** (`assets/cmp/cmp-acral_invasive.jpg`) — *File:Histopathology of invasive acral lentiginous melanoma.jpg*. Creator: Xavier-Júnior, José & Munhoz, Tania & Souza, Vinicius & Campos, Eloísa & Stolf, Hamilton & Marques, Mariângela.. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). Source: https://commons.wikimedia.org/wiki/File:Histopathology_of_invasive_acral_lentiginous_melanoma.jpg. Framing: Full frame (unmodified histology figure). SHA-256: `ce9b7923a1c09756ba71c6ddf6f5b589251fcb8eeae781197987b0577df12765`.
@@ -2379,7 +2397,7 @@ All side-by-side comparator images representing differential diagnoses or contra
 
 ## End-of-Section & Comprehensive Board Review MCQ Images (`assets/mcq/*`)
 
-All 67 end-of-section and comprehensive board review MCQ cases use independent high-resolution open-access (`CC BY 4.0`) histopathology figures that never overlap with the 276 blind study images or 80 differential comparison images.
+The 67 fields below are review material. Their correspondence to the questions remains pending specialist review, with a known mismatch in section 1, case 1. Some images overlap with the study or review sets.
 
 - **mcq-sec01-01** (`assets/mcq/sec01_05/mcq_s01_c01.jpg`) — *Genital Folliculosebaceous Cystic Hamartoma: A Case Report and Concise Review of the Literature* (PMC9397042, DOI: `10.3390/dermatopathology9030032`). Creator: Maged Daruish; Mona Abdel-Halim Ibrahim. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC9397042/. Caption: Anastomosing epithelial strands with multiple radiating sebaceous glands. Artefactual retraction can be seen between the mesenchymal component and surrounding uninvolved dermis. (H&E) ×100.. SHA-256: `3c043d66793adbc1d2011c7153c8521cde06ffa6508d56154ce06f0bcdf71cbe`.
 - **mcq-sec01-02** (`assets/mcq/sec01_05/mcq_s01_c02.jpg`) — *Apocrine Hidrocystoma of Foreskin: A Rare Benign Cystic Lesion* (PMC13092328, DOI: `10.7759/cureus.107284`). Creator: Alexander Muacevic; John R Adler; Lin Aung Han; Laura Potter; Mallikarjun Bardapure. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC13092328/. Caption: Histopathological feature of apocrine hidrocystoma (H&E, x20) showing large cystic structures in dermis lined by double layers of epithelial cells. SHA-256: `5a9405268b7455050cc8790a0df61d1a4ddf14e535ff038ad9b36924ee00734f`.
@@ -2448,3 +2466,213 @@ All 67 end-of-section and comprehensive board review MCQ cases use independent h
 - **mcq-final-18** (`assets/mcq/final_exam/mcq_final_c18.jpg`) — *A Unique Case of Cutaneous Schwannoma With Coexistent Masson's Hemangioma* (PMC11290594, DOI: `10.7759/cureus.63600`). Creator: Alexander Muacevic; John R Adler; Svetlana Bobkova; Eli P Oldham; Igor Shendrik. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11290594/. Caption: Schwannoma with Verocay body (hematoxylin & eosin, original magnification x100).. SHA-256: `761c301ccc1c0d3b5c7367359bbe8beb6c449005e5cbc6ba91d411d6dab70498`.
 - **mcq-final-19** (`assets/mcq/final_exam/mcq_final_c19.jpg`) — *Reflectance Confocal Microscopy Can Help Differentiate Adult Xanthogranulomatous Disease from Xanthelasma—A Case Report* (PMC11856271, DOI: `10.3390/jcm14041359`). Creator: Larysa Krajewska-Węglewicz; Monika Dźwigała; Piotr Sobolewski; Anna Wasążnik-Jędras; Irena Walecka; Luigi Bennardo. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC11856271/. Caption: XP histology: arrow indicates small clusters of foamy histiocytes in the dermis (H&E, 10× magnification).. SHA-256: `950ad4cd13758d1859a5dd94bae943c30d610c670858a6898dc1c888866e6d43`.
 - **mcq-final-20** (`assets/mcq/final_exam/mcq_final_c20.jpg`) — *Perforating Gout: Expanding the Differential for Transepidermal Elimination* (PMC10366899, DOI: `10.3390/dermatopathology10030029`). Creator: Michal Bohdanowicz; Scott H. Bradshaw; Gürkan Kaya. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC10366899/. Caption: Reactive perforating collagenosis. ( A ) Hematoxylin and eosin-stained skin at low magnification shows a cup-shaped depression with degenerating collagen extending from the ulcer base into the crust. ( B ) High magnification showing the TE of collagen fibers between keratinocytes at one edge of the ulcer (white arrows). ( C ) Masson’s trichrome confirms the presence of collagen fibers extruding between keratinocytes (black arrow). ( D ) Verhoeff elastic stain showing extrusion of elastic fragments between keratinocytes at one edge of the ulcer (white arrows).. SHA-256: `c6df25dc9c6b72b288404911277926f9ffe6191545824f502edcd4fd51a05a44`.
+
+## Distributed file digests that differ from the source records
+
+| Field | Served SHA-256 |
+| --- | --- |
+| `app-plate-003` | `5e2d73930b14c57d2c29f4befd75b8d2881ddb38c68a7a9cde3df444af399970` |
+| `app-plate-004` | `23ba513706f294cb5603829ed7b46629310cc2f0e88b398047b5cc8ed349c9da` |
+| `app-plate-005` | `261120ea76c8c7489d3cdca24a7ca45071b8267047a8f2092cb71f81fcb5bc05` |
+| `app-plate-007` | `47e47b269e1b4c84b3fa3c04e7c458ae6362deeb3bf058fae6e98e4c0c8d7ffd` |
+| `app-plate-008` | `0f6a0afd01b3f01ca2ded8ebb4390a6372ac1f507cd3793cff9ca7f977fbf833` |
+| `app-plate-009` | `4f719ae9bf38c5d6c9a46a012b9420744b8d05297872ea9a6cf4e22eb2992c6c` |
+| `app-plate-010` | `53fee7f302459fb9f3b1ced2e0e05b92cbf0968dd7c1f0213aeff0e4fb404497` |
+| `app-plate-011` | `d10716006ecf6d0adb888dd9c7ec14714b943e1480b47534ecc0a152c769d326` |
+| `app-plate-012` | `41d1e8bf0da52883c5ab9528489b9ce3ed0059e09f0e8c18e1de186d23d5cf5d` |
+| `app-plate-013` | `ca7a3c7a1786e311b401f042e9a0e059e8806b9f75c6c32a418d2b2151817651` |
+| `app-plate-014` | `22db6aad92cccb3bec6847946de58dc52b179ffd8118f5fe7853f1bc0d2d9be5` |
+| `app-plate-015` | `1551244655746040edb516236862ed3897b9b18d8792f7312fa7523b7b14f1f4` |
+| `app-plate-017` | `8318516c61ed99c6ee6db1b8b7c7fc8d35f972a6b1fddb34be2edbe0c79af13c` |
+| `app-plate-019` | `d7b6db3023634a19e2539cfb9c66d47843ef51405a28ceb5f6c6d50998f53cf7` |
+| `app-plate-021` | `76b1ea43103a6c4dfbc746892b742346f9c4fb71e4f431e619b3709ffeabebc8` |
+| `app-plate-022` | `3213bac9d9db1b8fbdd8873e050024c76386b78bc7eb79749c282aa88741fe76` |
+| `app-plate-024` | `416dcaba2d17ed177f84063f6b17e9db87efe15aa220d16f4d1ede921c2cef82` |
+| `app-plate-029` | `4c96eaf9e6e6a4dbf07f406433c1a9db193de22c61cd34b0a5ecbe9cbfbdd563` |
+| `app-plate-030` | `e991059e7383f501d281072d7b5eff62bfee1daef7c30aa9906e5efaf99edcad` |
+| `app-plate-032` | `0ce8213a5966a2093ea7104839b6b1e06e6201fb970679c136276ed06c086e9e` |
+| `app-plate-034` | `725220b09c05c515cfbb383aff112505ebafc44018f0d43c11e4e3dbd9bd944d` |
+| `app-plate-035` | `11304d9480f8c52811f59bcec3f229618666ce59e1c7789afa896d1f7b95e2f2` |
+| `app-plate-040` | `26cf1af0477f76b8999d13ca522c3f247e43d883c61e179b7b4ca97eeea402b2` |
+| `app-plate-046` | `074dec07c5c21d846446e48c436297cbd7088e3d637cf97ae5f4773110682604` |
+| `app-plate-047` | `736585148e7a66f84025251067a034582057f28763d238470f605a109fcf9c34` |
+| `app-plate-063` | `22ae2c69b3dd5f2c9705dd5b63d01a86cb806e38666bdc0191bb04a2f67c4a5c` |
+| `app-plate-071` | `d01cdb09cba4094a6b5c4572b85d78a55cdcd33c3acf24cd4dee2a8ebbfca50d` |
+| `app-plate-072` | `422c448aa76e7dd0c120f7402f74319f5aed7bbcdbc11415f6f0be6c97b73970` |
+| `app-plate-073` | `f4f8236719dd04c2ea83ba327c46e2a6b9dd4f63dc4bc1f67c68c99ee81fbf1d` |
+| `app-plate-074` | `a9210a02ca3bafe5027b4736cafd2401c5c7145e187acd35a6b6b5c096ea6c75` |
+| `app-plate-084` | `743752466585998f0b7d95474dd78cb3bbd8ca52acd8cef4fed30c2d49b743d7` |
+| `app-plate-085` | `52c265b17f2b13083841de8d5195e730d08760fa6d01d597f11b755709dd06da` |
+| `app-plate-088` | `65a65d8a29e24e754e5c9dba75f85b071918d9e694b4bb5fd64c233c5765ef7e` |
+| `app-plate-092` | `2365a76afab16ae88dcc6502bc40d1be6f12638b9feb1029466cf007ad25445c` |
+| `app-plate-093` | `5d5def245ab476342c7959944cdea8c0cb991e2b82bac097e6ab13593a97e864` |
+| `app-plate-096` | `0ff1dd96fe24ecd5250df15742f70911a98f59e6f31752045b8bf2dcf1772089` |
+| `app-plate-098` | `380e928a5d103e093a0518c248d4ec54985a709bbf24f94e9bf3d96142fbb29d` |
+| `app-plate-099` | `c489955c2cf0e593e921594221a1fc6cf26a772ca2f63103d6612d24194b7c13` |
+| `app-plate-110` | `66bd6d9d4487f51bd2dd4995d4112d4e98167f7eb4eb36f2e6141519683221c5` |
+| `app-plate-117` | `77664911ad2ad66011a8e877e2b9ad0971b43e342f3326e8201bd04b4516e060` |
+| `app-plate-121` | `e34fe692f6de7a19f7e88efb8df6bdfd7d0e1670c9a2665c11bbcafeb10b0350` |
+| `app-plate-122` | `9151a19bcdf48e07aa70e1addbd2ae6f3f404b3640d6d183e59cd428294c6b9c` |
+| `app-plate-125` | `728697644f25657c861b7d85b272a6f40b064830bc223f9afe597539eaf15e73` |
+| `app-plate-126` | `3bf257979d2814f8988f5e2dd033cf9a5e11ea57e60535f1daad93b5942ed22c` |
+| `app-plate-130` | `9549b9aae9dfc1ab22f9fac34d480073984c49de2e8604fda995d2baf4a8b490` |
+| `app-plate-131` | `a8036cd1818e82fe2cb0528c57e9f8cb767c47af9b68138c78cb822a9ca90255` |
+| `app-plate-133` | `2f610e9a98d7e68476d003cbfad0283b631ff5dd296224c6970a5e232790a342` |
+| `app-plate-135` | `1b3ac4a89c8d82cb2a132ab5034c09ec38c33ebe3b1ff1ce564cd9a0a847fb1a` |
+| `app-plate-136` | `1af4d19dd8dbb14b94ffe902c619639260688a0e1a348758c4d94688f030ea38` |
+| `app-plate-137` | `d54cccac868ec1536ef286686a600dc8f3e7cbc46f6f71b1c64099868c39ee56` |
+| `app-plate-143` | `de915ed11b78dd5fd708b7cf26d5286d27ca2863add4463a0866ece4fa4672fe` |
+| `app-plate-144` | `3dd6e3ebeea4a1f41bc47655cdb5977610f3c4c1e94c0c4179159ee6d39b7b7e` |
+| `app-plate-145` | `cc4786147d771796442e8d137a81af391223ce55b1ade171f7dd826850ca81ce` |
+| `app-plate-146` | `f97ffcbcb536ef8180538bc2ad926db711b5614503ae5ae9c72f2dde6427ea77` |
+| `app-plate-147` | `f664027b5d4a2be32a961cda7de47cef08b135dcf4f3c2efa4c3d2b6e3ae6473` |
+| `app-plate-151` | `11b8bb198407f1466b9c680895f524d7b73659dd5c1158f6bd287287da7ae2d3` |
+| `app-plate-154` | `b998d7d52cdc492b1006f76161874f38742ce63c818cbd6dfa22d138d770a40d` |
+| `app-plate-155` | `f7fb0eee8e2c47af1fe7201dbe8ca9e27ea302efe1ddb67e72450ba5a2ea1c0b` |
+| `app-plate-158` | `18487d8b7f06d5e06c498f8ccc235a6c83f94c748d0c8fca0c4f7883ef899753` |
+| `app-plate-169` | `826aa08f4fc4195160dda6f2702de03f312af5d9c09c8383a22939d48fddf1ce` |
+| `app-plate-170` | `34352ff055f75b1c5085618bd6caf0d2297c4c5dee6a5955527ff40c9d18575b` |
+| `app-plate-171` | `e347062353a36cb083267b2c404ba22e035a7817a482b312b4d9903cd7ef7f4a` |
+| `app-plate-172` | `45cc57ed65c05af5dd4d76f9564aebf4e29386f7489b3e3f05f2fe09c9255e25` |
+| `app-plate-173` | `f28cad7acf49a4956a22eb5d6eb80ddd2adce1c07a4984eaaaec58f9dd5c5b14` |
+| `app-plate-174` | `07d08942bc474fdbd1b693f3ab06c6c41f9683b98600051a7a0b83cc732f3ab4` |
+| `cmp-aa` | `f86feb2200e807f8662f48a491637339bfe0169acb0929330a4b2afdddc33b4f` |
+| `cmp-acral_invasive` | `063e04cb364c04c035b266a042d46eab32a49a7ec797ecc5f6ea053a22e6fa51` |
+| `cmp-angiokeratoma` | `003f1c597914e65ad0ff71eaa5fd20da631c7fa33dd34ef1ef757a5795fa8f01` |
+| `cmp-bcc` | `fcabfa558c17ddc4b5c1c932a4894e048df65249ac6ef7eb7a9927ae507bfd0c` |
+| `cmp-ccca` | `a1d9a9a4972093be5670867c9e58626f028cb2799ab493f4e2a5aa5116a3dfdb` |
+| `cmp-chondroid_syringoma` | `00996f1602e9759d3c5e0ebce19a3decd0219c43af38241ea313b2b716adfea6` |
+| `cmp-cutaneous_bcell` | `8be80c86eeefe19ccc2eabf91feefa5d5258a646b51946e1336e33f9b8202614` |
+| `cmp-cylindroma` | `ea11b633d97e8ca40b6adf24620fbd432e3977e125287fd07a233c82cc4fda21` |
+| `cmp-en` | `cc405f1b5a3b86ff2bd5e501f5824725146fa2929171bf283ef12750123618b2` |
+| `cmp-epidermal_cyst` | `11e539d253d1f7998bab00704f7b6bf01fc0ef0a32e52e409d3b7005342a6463` |
+| `cmp-epidermal_necrosis` | `8f83ca943c431057f06293e300cb91b4ba5e4ee6aedc6afa89ae8d4089c29d1a` |
+| `cmp-fibrofolliculoma` | `642a728d7b771ab804023224d7493c38284143f3c7e2f6afbb0ec5aa9cc92066` |
+| `cmp-ga` | `3abfbf4e039b257ef8ff26cd921671cae8bf6854eb32e302702740e5e32f12a1` |
+| `cmp-gran_rosacea` | `b0b0743bd86a0940fe0cbe1a535339352eb3a5d69e6ed2c4e2bf4b0121d40402` |
+| `cmp-kaposi` | `6141e9d5a08ff3650a6db5db526dc3a093519c802d856a331c96830883362727` |
+| `cmp-lpp` | `9db7b7f9fd2ecfef383f7bd208441a81c986429ae158f2937f1cf0ee952ad298` |
+| `cmp-ls` | `cb2dc81371abb489eff86e39c8f01e4072e0f1d08f45eb79e6b67657017902f3` |
+| `cmp-morphea` | `5d155c8b46f1a2246b1fc19fec3109e0964f2f08195da17db783fe0ba63a06ef` |
+| `cmp-neurofibroma` | `38ebe1a32ef58934c646afe8e3febe8560ecb44b3e6e8dd804aeddec3918cff0` |
+| `cmp-nl` | `18a01d461797a43d76ce4793adba3206b90227f5761202cefd85494cb597faa4` |
+| `cmp-paget` | `f2b7ed7d37c91766baf5b9eefa0365b765594b7106d8a35f72e5673853224c48` |
+| `cmp-pg` | `8c13427a35321366d2f5b77a130494945f7db5cf8eb19ab47b586836c015ad1d` |
+| `cmp-psoriasis` | `d21bcb7b9ad92e64eb7595d33f5668d5397fede7bea87565b5e8922c1a677d91` |
+| `cmp-ptt` | `bb586597bd9cd7a0cf68c12e17169d3858cd69582b7414b32e39ea5d9e098aee` |
+| `cmp-pv` | `543a1427eed369c160fbf69d4703d493de9a9a28c85d4f708236ea60f6c898cc` |
+| `cmp-reed` | `0e480d07ef92169a7eb005699ae25f6ea17a4b92785670db8ff142a3c86549a8` |
+| `cmp-sarcoid` | `106426737b65703aeaba00abbddb1f3155d8b8141b70f936db25116afb29c0a1` |
+| `cmp-scap` | `a17a5026dc0c5ec5aefd8f2d1547605529a2495b18baa4beeb6c25049d7c638d` |
+| `cmp-sccis` | `8597a8aea578e64cc914e18af38368866f2e97af8520654846bbe6f5727f98ec` |
+| `cmp-scfn` | `1e4f8fa9d09c78a771e99dcfe981cb5a7921a53004811d334e4cbaf7a5b24cb5` |
+| `cmp-spitz` | `62f29a225ade6b8da53e2b281cf52bafdcc7df79c5e6877f19749037e880f27e` |
+| `cmp-spongiotic` | `8b27f546932f7be92389fd8278e301396c3d2e26c03007acaf905c318b28f75e` |
+| `cmp-sweet` | `4e77854fcc0c29a33ca16856ca48aa51cdbeb8ab2225752d54299958d1637b71` |
+| `cmp-trichoblastoma` | `10db782e432fadbac9c1a2f3bb74b2813ffc3d12120927105c907829221a584c` |
+| `cmp-trichofolliculoma` | `133a275739bd17d19858a222cfb3b1ded06b4811776dc67498e5a7caed75ea20` |
+| `cmp-tuberculoid` | `b22b6c7db64b497590e91ee11782d752b20909cbf5d52424f4a428c32148ff18` |
+| `cmp-zinc` | `b5a6a962d1af4f23571fa8954bf7083de93df820380b077d1cd91279c472cf2a` |
+| `mcq-final-01` | `64223a8db1b6a3c82118eb026bb4355b5ea742bf8445d83aeef48b901f3580f7` |
+| `mcq-final-03` | `e3f9347d2b490c76aa6f1ce5f2a6b90350ed08fd892f8751c6a9bc3641ca514f` |
+| `mcq-final-04` | `89e2c5b3d35c9c70e1cdf924fd9648fb701d4f2d204b8479fd628bd98073bf2e` |
+| `mcq-final-05` | `2fc10b79bfd0642e4f8100627d15b76ddf0d89ed01d31b2dffa0761353397205` |
+| `mcq-final-07` | `70dc6bd6fca361703c8cf16691c26335ebb9cf431d0cbcd48ba3a391af1b0965` |
+| `mcq-final-08` | `4573da66bfa2ae12733dbf36957c39dedac4715068d336cf914ca976f9dd28d8` |
+| `mcq-final-09` | `b0c022921f8f49c23a4c80a4552f604b38972550721961efb6d7738352cdb9fc` |
+| `mcq-final-10` | `caec625ebb8ffebd62ec8fa25f91626bca9e9c64fd866a672432253f45221eec` |
+| `mcq-final-11` | `5e3bb7b0eca2996c7719bf0774b1771d71df0015dfa6d7cd066f623049abcf25` |
+| `mcq-final-12` | `49866455cded6f7599c636182f4021c941a44a1ce813f7a726dd7bbefca7388b` |
+| `mcq-final-13` | `feb3637ed5c814a98afed09ff5e9567e3170c43c67f179edf0873699b8db544a` |
+| `mcq-final-15` | `0f5d0d8e5675d2f372c6dbbdc61cc3cd24d7144ae2a91541459849cde12d850d` |
+| `mcq-final-16` | `88ca637caebb3734bec5881ec296b230f1ac0cbc3e12c8ebffd77be664b71d2c` |
+| `mcq-final-18` | `ef0fbc3f9072ef6918678f2a4aaa32bf8f3dbfd6bde582f89c979417d9a541a7` |
+| `mcq-final-19` | `4fa4286f0a868158df6412f70c9c5f38f60162bb3c376662305ae97f0031b982` |
+| `mcq-sec01-01` | `dd76ae1111b77f6db224c7b8f3111c0e363c8a16bff59c4d0b2ef0cd3870f8e0` |
+| `mcq-sec01-02` | `1b9438a70fba293f1c8d0c1a09546e074e430b91493fcccb459ac16ef5869023` |
+| `mcq-sec02-01` | `61e558512661a3e012a81e541ed6310623c7c4b9a23671e5891525c685e8f30d` |
+| `mcq-sec02-02` | `03571e57d376aad443c45d95ecfcb4daf49024371dced337ecc8274294d06220` |
+| `mcq-sec02-03` | `c478a511fc13f10e3a2c9c2ba0c20ae163d8cb9146d8943dd366a71a3dd8da47` |
+| `mcq-sec03-01` | `fd31039866b3756cb7236793b055ffc5ea20deb5ca6c93305298a1120c4db8b3` |
+| `mcq-sec03-02` | `81987dde633fe4bf817da7a57eccacde1082fc14fe44b8da969b5f27707cfd23` |
+| `mcq-sec03-03` | `77a262cf502a8d598f495121d245bd58989deadd7d5bbf94a43cbddef937971d` |
+| `mcq-sec04-01` | `7b8683914616bd42bd9044d677f021a9856c4925e25287f9ca4c8f2c972e6ec1` |
+| `mcq-sec04-02` | `faa603dd5085bdc4590834fc2a921981938bf49081461b3fe8f0cd7da11faf9e` |
+| `mcq-sec04-03` | `4044ecf4c3b8108e32a5e676296371f4585c20a511f13bdc03a8b63410a51738` |
+| `mcq-sec05-01` | `948a92d87aa7d07e94bd0a19546383b2c575f99cfc4d6628bf43e25557d73d43` |
+| `mcq-sec05-02` | `43951a1c3ae4257542194c36def749ad931982f00c856524ed3d3574c0a35f39` |
+| `mcq-sec05-03` | `4323c8a91ebc27f540298f99169a0ae31967ace44dac21fb043cc29d083cfb4a` |
+| `mcq-sec06-01` | `f5d10a71aed9a1d79199fab56c3d25fb14820a147b615ed220da6d706cf5cf8f` |
+| `mcq-sec06-03` | `23bd0b0acac41f44199aab6c8a38c9334603ea0ddfb328a5eec46d841d4951be` |
+| `mcq-sec07-01` | `0779463381b14bc8d5c8f862aa656244f07e5bfc06bb73157a9ff07af3c891f4` |
+| `mcq-sec07-02` | `0f7af9dac95791f6dc6ebd4a78ce7c949cb2d97dc98abb289985a480ff9ba91a` |
+| `mcq-sec07-03` | `eedb29916733a6a0c444ce2dd857b573d07a67b20052bcab2d1c6973e9cd41ed` |
+| `mcq-sec09-01` | `5bc9cefc187fb0e4a64e77f20db6d409fabc6f8359f7064a1363c94504899155` |
+| `mcq-sec09-02` | `31fbddd1d5045e2423cad2122a3c77354218ad0f30e79ae4b277d2b1a7fca9cd` |
+| `mcq-sec09-03` | `1ea8f085f764d2c8d65ba8d64fd182e1c60410e60938a071877d6cb1f9fdc2a8` |
+| `mcq-sec10-01` | `009e7ff2dce83047742e233d315d6dbd30a1afef7adce3176b04741f2ac3c369` |
+| `mcq-sec10-02` | `5a59f1100991ff0c59b7e0dc8ee9a4558f8253f8ce4e7c81aaad754ddbd56c89` |
+| `mcq-sec10-03` | `ba7ac42ab10b1b8195d370c2950be25484fffd59c074ac065d8434ba8c203034` |
+| `mcq-sec11-02` | `7979d72318542ca307b8a758251f51b3b09a0f161e92c27e623ea2ff24db3c49` |
+| `mcq-sec11-03` | `a54cf9ed51c1ba16e59cab8d2a5e97fc12ca6375c21e0fdfb533e0de36a4ab2f` |
+| `mcq-sec12-02` | `d6b91570b53b2bdc6d536e09a8b85c4b377be20931946a2fd0037481e6f1dd02` |
+| `mcq-sec12-03` | `41479118b758d16fe210d0d24063aebe9c88924a8db69dee3efa6dbbc2a537cd` |
+| `mcq-sec13-01` | `3ab546ebe57ddd4fc4919347b11ebf19daabb520a5b4557e5142b864b96ff032` |
+| `mcq-sec14-01` | `ef6f36daf2bd8be6cdf9f12ba039377e8f008f21a7bd3692169e9873da5692e0` |
+| `mcq-sec15-01` | `5a33cf14e9b5102162abb91c9bf511aaa52721160dac1d3397cd7de8fe538bda` |
+| `mcq-sec15-03` | `4d5b101f20d0ff4bbec807bc194b5f474c96e9b6680273e008988f49ccfc6bfb` |
+| `mcq-sec16-01` | `08af45e5296868056f5183a04b0df6f15a8a4e88f17ab0866752d5db8473164d` |
+| `prior-002` | `1ced9118f83132b069644288f0e77479e5352164eab9c7611968095ec0c2a942` |
+| `prior-003` | `49c3d955086a16d34e4effe09f3aed9a9aef8ddaa126f3ab92b68049dc96e070` |
+| `prior-009` | `f840f6b933f2ff79de5c57d5c43f5e7db6c7e8539f724a0a2dd41267c04b370e` |
+| `prior-010` | `34dfedfed52096d2473098130fdd01c51ef6e344e5809bd9efe3b21200920b4a` |
+| `prior-013` | `b5e63f721eb8aa649f26181a5563e8c117b28ffc4e34f13274aa042ec8e76141` |
+| `prior-014` | `9693bfbbc81525dbf249028fa05fc0fce2da9c8214ff33cbdcae15be4188f820` |
+| `prior-017` | `8f8c9a4b076062518df0a73b00978892a2c867b87b85275e71b83a3c3fff5841` |
+| `prior-019` | `f1d17dd89d848d5144250410570c1e5fa510a88528548f89987a9f106f93d8f4` |
+| `prior-028` | `01bae6d4c02c614adf91689138a1f0cb6f579993ba81f46624de90e4ba0a5c22` |
+| `prior-033` | `2199fa2b4d073b8988b78103e3773c379d304c4d895a12974e2eef804c098fbf` |
+| `prior-035` | `89f630d9dcff7c943a8064abba49ab9b0464e9af200c99fad1c0be4f2596af88` |
+| `prior-050` | `438e22aa7e640a686a1ec96ff209f996baeb607b01d9bb1375998745b9f14853` |
+| `prior-052` | `dde9c349c09173145f89e600c8800a20ae3f8179039683ceada47718a2cccc0b` |
+| `prior-055` | `ac6c442248565941b89e332fe72eff29d72c42ce9c0baa5ec0433ef005e110a8` |
+| `prior-056` | `9d8a15d3cb3591c56e2a35bbb0e076643a43fbb3cbc81b50126474945a111cf1` |
+| `prior-058` | `c1be80f6d76874bd4d186e91c8614d9bda0cc1d790f1f7def3a39e7a8d3597cf` |
+| `prior-059` | `68f93072e6b5f242aa05d7a8bd8f0fc00d00e2d4dc53a4ecfbd94676f5d2339f` |
+| `prior-060` | `b5768ce3254759e7c82bb58cababfd4b46decdfd006f851fd27dc1aa0b0dc7c1` |
+| `prior-061` | `8effb6cccf426b51cde0876b127b1d555eec4393fbd8af8b37bd0eb94308d42d` |
+| `prior-067` | `9a84960c49a578495bfc52823c9b62fa13959e2eaddc56d5af71c35c829c3e46` |
+| `prior-068` | `f9917e60537ba790b7f3a93f5aea8cbdf452f748a604d0ce997f104f2e824d0d` |
+| `prior-072` | `3a9a054b93b0dffbdd01800bbd0553432aa3c4ed057dc2f5ad880b5eef634141` |
+| `prior-075` | `aeb974790f076495a0926c1e990f0894b308b6ac8d06870cef870216c801b99f` |
+| `prior-077` | `f0fafe5c0f3d757cebd18e864463d783a0792d47e593f94f7973ec149eafc105` |
+| `prior-078` | `cf38d8ebe1fb3565546b9353df599dee8b3c37453fa528d11397c6ade6ec423c` |
+| `prior-079` | `93bc0868f2509102208d3ba5e2b4ffa8e5b3b298648ce8a4994eeda443f2778d` |
+| `prior-084` | `c9d01aa55d8f626f583e7a62e2de21d8efcaabcbd3e947dc7b1fb417f74b074d` |
+| `prior-085` | `aeb67ff78790c4a86caf96a417f65cae74441ba3a3a34503d8246ddbf288d3ca` |
+| `prior-086` | `4817fa546cfeceec7906a9d45596f45c647cf17eb682a619c425abf8ad261c48` |
+| `prior-087` | `defb01517cd6ac737b84a528dcb2e0c4707d4433f9ecdccfa3ad3a89791655b4` |
+| `prior-092` | `f3eacfbbea87874239c79fc0374a02b1ec039c93f2e80c24e97d9cf120b36831` |
+| `prior-093` | `a6ecd3f4f9db7a71e14e581ee6dd056ed98cc1390a95c9d34818b2970d906e5d` |
+| `prior-094` | `c4bdcb4ecce42afbbff8e4ec0701cf9ab97b38ba21f02d096399f2d3cf2725c0` |
+| `prior-096` | `d1aee40943930e2fa5333f5c3db3b8c5e76441e96c7314bdbe978e1b02be333e` |
+| `prior-098` | `4431f61a6076e0e0c80d16460cf326ce8886a74261fac2e994ddbe7b01be128e` |
+| `prior-100` | `dbc03a6ac059eb9659a9a4d5474ac83dc9b1cccb60d2d20956c31aca488660a0` |
+| `prior-101` | `37458b3b7408347d1ddb2ea770fd32b983bc33a909c54cc292c2035e9a337e29` |
+| `prior-104` | `b241f55edd8e860b2d31ce8ebddd5aeccf0a0360f5ca5f97234517a705986a12` |
+| `prior-109` | `0178e68016a2de4856f63ab5fea8862e7d35c8158607aec3e9b9a29e131e70e7` |
+| `prior-110` | `d7e42dbc5318c39f209e210652451e11e0eed5d58ce08be97a45a0214c96b6c4` |
+| `prior-112` | `e108c3006593ef63e4e23e001d6dd87e6b8799932fc7cfa834cbcdc59c54fa36` |
+| `v03-018-pmc12479053-fig2` | `734abad325d51c1dd0a4a03d436c123ea33ec8e49b8448a0f61db2e23695fba7` |
+| `v03-041-pmc11962920-fig0025` | `133a170b2480c6332b138d0cfddfedf4817fa2a1cf09cb9440c09338ab67956d` |
+| `v03-043-pmc4124686-f2` | `8a4a6402a3d9022eff5bc11b2d2f59aeb9878cc2d29ad33d09020b1dc6face26` |
+| `v03-044-pmc6743397-f4` | `26bff82820c81ee9561fe084fe4465456232e6724c042016e58230d40a95b820` |
+| `v03-049-pmc12830022-ijd.ijd-1064-23-f005` | `ba6abf613dbe7f29b8cfed4aac6afb012536abee799aa0519d497a699522af38` |
+| `v03-049-pmc12830022-ijd.ijd-1064-23-f006` | `cf81a631da8b09a9ec91b37c90d48d75cd5ad53a2997bcf4b1a84f93dff260fe` |
+| `v03-049-pmc12830022-ijd.ijd-1064-23-f008` | `5a1498bffc5d66e18e0143c2630977e4c951543ad5d7b07d1163a2ecb15d3115` |
+| `v03-069-commons-11962896` | `efa661d3e42d579336a33ee6b654fc14c799fe8346a24ebee3f6a0dde7411d3e` |
+| `v03-069-pmc3657267-f2` | `55e46e04168be2c1b51d63eb86693eca3cc284bb3477e2a973e3c0b14430c8aa` |
+| `v03-071-commons-11799055` | `3e99f14e05bece01a4f253c3212c27a39bb4a9f7914c3c39fd1819740359bb35` |
+| `v03-071-commons-11799080` | `2fb96f4991f29449a14ca58a9de301bbfcddfb5d03269e93dcada45636936c54` |
+| `v03-074-commons-11578910` | `a4f5080d97891c6bdb370a7d7151050b65c07ee8d8e29ae3b498bcce7bc8ffa9` |
+| `v03-074-commons-16509708` | `a5b70ffe32689edea0e264665941fd01e3ef2f8617aeec1f1127335bff25ac90` |

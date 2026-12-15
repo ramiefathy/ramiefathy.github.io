@@ -356,14 +356,12 @@ const AtlasView: React.FC<AtlasViewProps> = ({ dataset }) => {
     // Hash format: tabId:nodeId or just nodeId
     const [first, second] = hash.split(':');
     const targetNodeId = second || first;
-    const targetTabId = second ? first : null;
 
     const lookup = nodeLookup.get(targetNodeId);
     if (lookup) {
       initialHashProcessed.current = true;
-      // F2: guard against hash-supplied tab id that no longer exists in the dataset.
-      // Falling back to lookup.tabId ensures buildRenderableTree receives a valid root.
-      const tabId = targetTabId && tabs[targetTabId] ? targetTabId : lookup.tabId;
+      // Node IDs are unique across tabs. Trust their current location for older links.
+      const tabId = lookup.tabId;
       setActiveTab(tabId);
       // Expand path to this node
       setCollapsedByTab((prev) => {

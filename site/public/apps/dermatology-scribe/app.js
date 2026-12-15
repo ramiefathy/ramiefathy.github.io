@@ -81,7 +81,8 @@
 	        let fullTranscript = '';
 	        let currentDraftNote = '';
 	        let currentAiAnalysis = '';
-	        let pendingSaveRequest = null;
+	        let encounterVersion = 0;
+	        let editRevision = 0;
 	        let currentManagementPlan = '';
 
 		        // Global state
@@ -233,7 +234,10 @@
 		                wsReconnectAttempts++;
 		                const delay = Math.min(1000 * Math.pow(2, wsReconnectAttempts), 30000);
 	                console.log(`Reconnecting in ${delay}ms (attempt ${wsReconnectAttempts})...`);
-	                setTimeout(connectWebSocket, delay);
+                    const version = encounterVersion;
+                    setTimeout(() => {
+                        if (version === encounterVersion) connectWebSocket();
+                    }, delay);
 	            } else {
 	                showNotification('Unable to connect to AI server. Please refresh the page.', 'error');
 	            }
@@ -290,8 +294,8 @@
             }
             if (!websocket || websocket.readyState !== WebSocket.OPEN) {
                 // Nothing was sent, so no acknowledgment can be expected: do not arm the fence.
-                showNotification('Not connected to server. Attempting to reconnect...', 'warning');
-                connectWebSocket();
+                showNotification('Not connected to server. Please retry after connecting.', 'warning');
+                if (!websocket || websocket.readyState !== WebSocket.CONNECTING) connectWebSocket();
                 return false;
             }
             const resetId = isReset ? String(++resetSequence) : null;
@@ -475,35 +479,6 @@
 		                    }
 		                    break;
 
-	                case 'session_data_response': {
-	                    if (!pendingSaveRequest) {
-	                        console.warn('Received session_data_response with no pending save request');
-	                        break;
-	                    }
-
-	                    const { type, localSnapshot } = pendingSaveRequest;
-	                    pendingSaveRequest = null;
-
-	                    const transcriptFromServer = typeof message.transcript === 'string' ? message.transcript : '';
-	                    const noteFromServer = typeof message.aiClinicalNote === 'string' ? message.aiClinicalNote : '';
-	                    const analysisFromServer = typeof message.aiAnalysis === 'string' ? message.aiAnalysis : '';
-
-	                    const merged = {
-	                        ...localSnapshot,
-	                        source: 'server',
-	                        patientId: message.patientId,
-	                        visitDate: message.visitDate,
-	                        duration: message.duration,
-	                        transcript: transcriptFromServer.trim() ? transcriptFromServer : (localSnapshot.transcript || fullTranscript),
-	                        draftNote: noteFromServer.trim() ? noteFromServer : (localSnapshot.draftNote || currentDraftNote),
-	                        aiAnalysis: analysisFromServer.trim() ? analysisFromServer : (localSnapshot.aiAnalysis || currentAiAnalysis)
-	                    };
-
-	                    // Persist the merged snapshot locally (IndexedDB).
-	                    saveSessionToStorage(type, merged);
-	                    break;
-	                }
-
 			                case 'discussion_response':
 			                    hideTypingIndicator();
 			                    if (pendingDiscussionTarget === 'management') {
@@ -540,6 +515,10 @@
             hideTypingIndicator();
             displaySOAPNote(currentDraftNote);
             displayDifferentialDiagnosis(currentAiAnalysis);
+            if (pendingDiscussionTarget === 'management') {
+                displayManagementPlan(currentManagementPlan);
+                pendingDiscussionTarget = 'chat';
+            }
         }
 
         // Streaming display functions
@@ -611,7 +590,7 @@
             streamBuffers.note = '';
             sendToServer('stream_generate', {
                 streamType: 'note',
-                transcript: fullTranscript
+                transcript: currentMode === 'transcription' ? getTranscriptionInputs().transcript : fullTranscript
             });
         }
 
@@ -886,7 +865,13 @@ Atopic dermatitis, [mild/moderate/severe]
 		            currentAiAnalysis = '';
 		            currentManagementPlan = '';
 		            chatHistory = [];
-		            pendingSaveRequest = null;
+                    encounterVersion++;
+                    editRevision = 0;
+                    stopAutosave();
+                    hideRecoveryBanner();
+                    closeModal('outputsModal');
+                    closeModal('imageIntegrationModal');
+                    closeModal('exportModal');
 		            pendingDiscussionTarget = 'chat';
 		
 		            // Streaming buffers / flags
@@ -899,7 +884,11 @@ Atopic dermatitis, [mild/moderate/severe]
 		            lastImageAnalysisDescription = '';
 		            removeChatImagePreview();
 		
-		            // Stop speech recognition if active
+		            // An already queued result belongs to the old encounter.
+                    if (recognition) recognition.onresult = null;
+                    document.getElementById('startBtn').classList.remove('hidden');
+                    document.getElementById('stopBtn').classList.add('hidden');
+                    // Stop speech recognition if active
 		            if (recognition && isRecording) {
 		                try {
 		                    recognition.stop();
@@ -1045,9 +1034,15 @@ Atopic dermatitis, [mild/moderate/severe]
 
 	            document.getElementById('generatePlanBtn').addEventListener('click', generateManagementPlan);
 	            document.getElementById('generateNoteBtn').addEventListener('click', generateSOAPNote);
+                document.getElementById('diagnosesInput').addEventListener('input', markAutosaveDirty);
+                document.getElementById('transcriptSummary').addEventListener('input', () => {
+                    markAutosaveDirty();
+                    if (!fullTranscript.trim() && !isRecording) renderTranscript();
+                });
 	        }
 
 	        function startRecording() {
+                if (currentMode !== 'transcription') return;
 	            if (!recognition) {
 	                showNotification('Speech recognition not supported', 'error');
 	                return;
@@ -1059,7 +1054,9 @@ Atopic dermatitis, [mild/moderate/severe]
             document.getElementById('transcriptionOutput').innerHTML =
                 '<p class="text-accent">Listening...</p>';
 
-	            recognition.onresult = (event) => {
+	            const recordingVersion = encounterVersion;
+                recognition.onresult = (event) => {
+                    if (recordingVersion !== encounterVersion || currentMode !== 'transcription') return;
 	                let interimTranscript = '';
 	                let finalTranscript = '';
 
@@ -1106,7 +1103,7 @@ Atopic dermatitis, [mild/moderate/severe]
 	            document.getElementById('startBtn').classList.remove('hidden');
 
 	            // Final DDx generation
-	            const transcript = fullTranscript.trim();
+	            const { transcript } = getTranscriptionInputs();
 	            if (transcript && transcript.length > 50) {
 	                generateDifferentialDiagnosis(transcript);
 	            } else {
@@ -1114,44 +1111,48 @@ Atopic dermatitis, [mild/moderate/severe]
 	            }
 	        }
 
-	        function clearTranscript() {
-            // Confirmation dialog for destructive action
-            if (fullTranscript && fullTranscript.length > 50) {
-                if (!confirm('Are you sure you want to clear the transcript? This action cannot be undone.')) {
-                    return;
-                }
-            }
-	            fullTranscript = '';
-	            currentDraftNote = '';
-	            currentAiAnalysis = '';
-	            currentManagementPlan = '';
-	            document.getElementById('transcriptionOutput').innerHTML =
-	                '<p class="transcript-placeholder">Press \'Start\' to begin transcription...</p>';
-            document.getElementById('differentialOutput').innerHTML =
-                '<p class="text-muted">AI analysis will appear here...</p>';
-	            document.getElementById('soapNoteOutput').innerHTML =
-	                '<p class="text-muted">SOAP note will appear here after generation.</p>';
-	            const planResult = document.getElementById('managementPlanResult');
-	            if (planResult) {
-	                planResult.innerHTML = '';
-	            }
+        function clearTranscript() {
+            const { transcript, diagnoses } = getTranscriptionInputs();
+            if ((transcript || diagnoses || currentDraftNote || currentManagementPlan || currentAiAnalysis) &&
+                !confirm('Clear the transcript, summary, diagnoses and generated outputs? This cannot be undone.')) return;
+            beginNewTranscriptionSession();
+        }
 
-	            // Start new session on server
-	            sendToServer('start_new_session', {});
-	            showNotification('Transcript cleared', 'info');
-	        }
+        // Keep dictation intact. The editable summary, when present, is the input for generation.
+        function getTranscriptionInputs() {
+            const transcriptSummary = document.getElementById('transcriptSummary').value;
+            const diagnoses = document.getElementById('diagnosesInput').value;
+            return {
+                rawTranscript: fullTranscript,
+                transcriptSummary,
+                diagnoses,
+                transcript: transcriptSummary.trim() || fullTranscript.trim()
+            };
+        }
+
+        function renderTranscript() {
+            const { rawTranscript, transcriptSummary } = getTranscriptionInputs();
+            const output = document.getElementById('transcriptionOutput');
+            const text = rawTranscript.trim() || transcriptSummary.trim();
+            const label = rawTranscript.trim() ? '' : 'Entered summary: ';
+            const paragraph = document.createElement('p');
+            paragraph.className = text ? 'transcript-text' : 'transcript-placeholder';
+            paragraph.textContent = text ? label + text : 'Press "Start" to begin transcription...';
+            output.replaceChildren(paragraph);
+        }
 
         // ========== AI Generation Functions (WebSocket-backed) ==========
         function generateDifferentialDiagnosis(transcript) {
+            if (currentMode !== 'transcription') return;
             const output = document.getElementById('differentialOutput');
             output.innerHTML = `
                 <div class="loading-spinner"></div>
                 <p class="text-muted">Generating differential diagnosis via AI...</p>
             `;
 
-            // Store transcript and trigger server-side generation
-            fullTranscript = transcript;
-            sendToServer('stop_finalize_recording', { transcript: fullTranscript });
+            if (!sendToServer('stop_finalize_recording', { transcript })) {
+                displayDifferentialDiagnosis(currentAiAnalysis);
+            }
         }
 
 	        function displayDifferentialDiagnosis(analysisText) {
@@ -1180,54 +1181,39 @@ Atopic dermatitis, [mild/moderate/severe]
 	            output.innerHTML = formatAiOutput(planText, 'Management Plan');
 	        }
 
-	        function generateManagementPlan() {
-	            const diagnoses = document.getElementById('diagnosesInput').value;
-	            const summary = document.getElementById('transcriptSummary').value;
-
-            if (!diagnoses && !fullTranscript) {
-                showNotification('Please enter diagnoses or record a transcript first', 'warning');
+        function generateManagementPlan() {
+            if (currentMode !== 'transcription') return;
+            const { diagnoses, transcript } = getTranscriptionInputs();
+            if (!diagnoses.trim() && !transcript) {
+                showNotification('Please enter diagnoses, paste a summary or record a transcript first', 'warning');
                 return;
             }
 
-	            const output = document.getElementById('managementPlanResult') || document.getElementById('managementOutput');
-	            currentManagementPlan = '';
-	            output.innerHTML = `
-	                <div class="loading-spinner"></div>
-	                <p class="text-muted">Generating management plan via AI...</p>
-	            `;
+            const additionalContext = diagnoses.trim()
+                ? '\n\n--- PHYSICIAN DIAGNOSES ---\n' + diagnoses + '\n--- END DIAGNOSES ---' : '';
+            if (!sendToServer('discussion_input', {
+                intent: 'management_plan',
+                text: 'Based on this consultation and the diagnoses (' + diagnoses +
+                    '), please generate a comprehensive management plan including investigations, treatments, and follow-up recommendations.',
+                transcript: transcript + additionalContext
+            })) return;
 
-            // Add diagnoses to transcript context and request plan
-	            const additionalContext = diagnoses ? `\n\n--- PHYSICIAN DIAGNOSES ---\n${diagnoses}\n--- END DIAGNOSES ---` : '';
-	            const transcriptWithContext = (summary || fullTranscript) + additionalContext;
+            pendingDiscussionTarget = 'management';
+            document.getElementById('managementPlanResult').innerHTML =
+                '<div class="loading-spinner"></div><p class="text-muted">Generating management plan via AI...</p>';
+        }
 
-	            pendingDiscussionTarget = 'management';
-	            sendToServer('discussion_input', {
-	                intent: 'management_plan',
-	                text: `Based on this consultation and the diagnoses (${diagnoses}), please generate a comprehensive management plan including investigations, treatments, and follow-up recommendations.`,
-	                transcript: transcriptWithContext
-	            });
-	        }
-
-	        function generateSOAPNote() {
-	            const output = document.getElementById('soapNoteOutput');
-	            output.innerHTML = `
-	                <div class="loading-spinner"></div>
-	                <p class="text-muted">Generating SOAP note via AI...</p>
-	            `;
-
-	            const summary = document.getElementById('transcriptSummary')?.value?.trim() || '';
-	            const transcript = fullTranscript.trim() ? fullTranscript.trim() : summary;
-	
-	            if (!transcript) {
-	                showNotification('Please record a consultation or paste a summary first', 'warning');
-	                output.innerHTML = `<p class="text-muted">Record a consultation or paste a summary to generate a SOAP note.</p>`;
-	                return;
-	            }
-	
-	            // Ask the backend to generate the structured note + analysis (SOAP is derived from the note output).
-	            fullTranscript = transcript + ' ';
-	            sendToServer('stop_finalize_recording', { transcript });
-	        }
+        function generateSOAPNote() {
+            if (currentMode !== 'transcription') return;
+            const { transcript } = getTranscriptionInputs();
+            if (!transcript) {
+                showNotification('Please record a consultation or paste a summary first', 'warning');
+                return;
+            }
+            if (!sendToServer('stop_finalize_recording', { transcript })) return;
+            document.getElementById('soapNoteOutput').innerHTML =
+                '<div class="loading-spinner"></div><p class="text-muted">Generating SOAP note via AI...</p>';
+        }
 
         function displaySOAPNote(noteText) {
             const output = document.getElementById('soapNoteOutput');
@@ -1341,73 +1327,39 @@ Atopic dermatitis, [mild/moderate/severe]
 	            }).join('\n\n').trim();
 	        }
 
-	        function buildLocalSessionSnapshot(type) {
-	            const base = {
-	                sessionId: currentSessionId,
-	                mode: currentMode,
-	                schemaVersion: 1
-	            };
+        function buildLocalSessionSnapshot(type) {
+            const base = {
+                sessionId: currentSessionId,
+                mode: type,
+                schemaVersion: 2,
+                draftNote: currentDraftNote,
+                aiAnalysis: currentAiAnalysis,
+                managementPlan: currentManagementPlan,
+                analytics: { ...sessionAnalytics }
+            };
+            if (type === 'chat') {
+                return {
+                    ...base,
+                    transcript: getChatTranscriptSnapshot(),
+                    chatHistory: chatHistory.map(message => ({ ...message }))
+                };
+            }
+            return { ...base, ...getTranscriptionInputs() };
+        }
 
-	            if (type === 'chat') {
-	                const transcript = getChatTranscriptSnapshot();
-	                return {
-	                    ...base,
-	                    transcript: transcript,
-	                    draftNote: currentDraftNote,
-	                    aiAnalysis: currentAiAnalysis,
-	                    chatHistory: Array.isArray(chatHistory) ? [...chatHistory] : []
-	                };
-	            }
-
-	            return {
-	                ...base,
-	                transcript: fullTranscript,
-	                draftNote: currentDraftNote,
-	                aiAnalysis: currentAiAnalysis,
-	                managementPlan: currentManagementPlan
-	            };
-	        }
-
-	        function saveCurrentSession() {
-	            if (!currentMode) {
-	                showNotification('Start a session before saving', 'warning');
-	                return;
-	            }
-
-	            const type = currentMode === 'chat' ? 'chat' : 'transcription';
-	            const localSnapshot = buildLocalSessionSnapshot(type);
-
-	            if (pendingSaveRequest) {
-	                showNotification('Save already in progress…', 'info');
-	                return;
-	            }
-
-	            const canAskServer = wsConnected && websocket && websocket.readyState === WebSocket.OPEN;
-	            if (canAskServer) {
-	                pendingSaveRequest = { type, localSnapshot };
-	                showNotification('Saving session…', 'info');
-
-	                const visitDate = new Date().toISOString().slice(0, 10);
-	                const sent = sendToServer('request_session_data_for_save', { visitDate });
-	                if (!sent) {
-	                    pendingSaveRequest = null;
-	                    saveSessionToStorage(type, { ...localSnapshot, source: 'client' });
-	                    return;
-	                }
-
-	                // Fallback if the server never responds (e.g., transient network issues).
-	                setTimeout(() => {
-	                    if (!pendingSaveRequest) return;
-	                    const fallback = pendingSaveRequest;
-	                    pendingSaveRequest = null;
-	                    saveSessionToStorage(fallback.type, { ...fallback.localSnapshot, source: 'client', saveError: 'timeout' });
-	                    showNotification('Server save timed out; saved local snapshot instead', 'warning');
-	                }, 6500);
-	                return;
-	            }
-
-	            saveSessionToStorage(type, { ...localSnapshot, source: 'client' });
-	        }
+        function saveCurrentSession() {
+            if (!currentMode) {
+                showNotification('Start a session before saving', 'warning');
+                return;
+            }
+            // IndexedDB is the destination. The server's working prompt may contain
+            // appended diagnoses, an earlier draft, or a different session entirely.
+            const snapshot = buildLocalSessionSnapshot(currentMode);
+            return saveSessionToStorage(currentMode, {
+                ...snapshot, source: 'client', visitDate: new Date().toISOString().slice(0, 10),
+                duration: getSessionDuration()
+            });
+        }
 
 	        // Backwards-compat: older UI/shortcuts called this.
 	        function saveRawChat() {
@@ -1490,6 +1442,7 @@ Atopic dermatitis, [mild/moderate/severe]
             const transcriptSummary = document.getElementById('transcriptSummary');
             if (transcriptSummary && currentMode === 'transcription') {
                 transcriptSummary.value = template.template;
+                transcriptSummary.dispatchEvent(new Event('input', { bubbles: true }));
                 showNotification(`${template.name} template inserted`, 'success');
             } else if (currentMode === 'chat') {
                 // Insert into chat input
@@ -1575,68 +1528,26 @@ ${formatInlineMarkdownSafe(content)}
             }
         }
 
-	        function buildSessionExportObject() {
-	            const base = {
-	                exportedAt: new Date().toISOString(),
-	                sessionId: currentSessionId,
-	                mode: currentMode,
-	                analytics: { ...sessionAnalytics },
-	            };
-
-	            if (currentMode === 'chat') {
-	                return {
-	                    ...base,
-	                    transcript: getChatTranscriptSnapshot(),
-	                    chatHistory: Array.isArray(chatHistory) ? [...chatHistory] : [],
-	                    draftNote: currentDraftNote,
-	                    aiAnalysis: currentAiAnalysis,
-	                    managementPlan: currentManagementPlan
-	                };
-	            }
-
-	            return {
-	                ...base,
-	                transcript: fullTranscript,
-	                draftNote: currentDraftNote,
-	                aiAnalysis: currentAiAnalysis,
-	                managementPlan: currentManagementPlan
-	            };
-	        }
+        function buildSessionExportObject() {
+            if (!currentMode) return null;
+            return { exportedAt: new Date().toISOString(), ...buildLocalSessionSnapshot(currentMode) };
+        }
 
         function getFullNoteContent() {
-            let content = '';
-
-	            if (currentMode === 'transcription') {
-	                const transcript = document.getElementById('transcriptionOutput')?.textContent || '';
-	                const ddx = document.getElementById('differentialOutput')?.textContent || '';
-	                const plan = document.getElementById('managementPlanResult')?.textContent || document.getElementById('managementOutput')?.textContent || '';
-	                const soap = document.getElementById('soapNoteOutput')?.textContent || '';
-
-                content = `CLINICAL NOTE - ${new Date().toLocaleString()}\n\n`;
-                content += `=== TRANSCRIPT ===\n${transcript}\n\n`;
-                content += `=== DIFFERENTIAL DIAGNOSIS ===\n${ddx}\n\n`;
-                content += `=== MANAGEMENT PLAN ===\n${plan}\n\n`;
-	                content += `=== SOAP NOTE ===\n${soap}\n`;
-	            } else if (currentMode === 'chat') {
-	                content = `CHAT SESSION - ${new Date().toLocaleString()}\n\n`;
-
-	                const chatTranscript = getChatTranscriptSnapshot();
-	                if (chatTranscript) {
-	                    content += `=== CHAT TRANSCRIPT ===\n${chatTranscript}\n\n`;
-	                }
-
-	                if (typeof currentAiAnalysis === 'string' && currentAiAnalysis.trim()) {
-	                    content += `=== AI ANALYSIS ===\n${currentAiAnalysis.trim()}\n\n`;
-	                }
-	                if (typeof currentManagementPlan === 'string' && currentManagementPlan.trim()) {
-	                    content += `=== MANAGEMENT PLAN ===\n${currentManagementPlan.trim()}\n\n`;
-	                }
-	                if (typeof currentDraftNote === 'string' && currentDraftNote.trim()) {
-	                    content += `=== CLINICAL NOTE ===\n${currentDraftNote.trim()}\n`;
-	                }
-	            }
-
-            return content;
+            const snapshot = buildSessionExportObject();
+            if (!snapshot) return '';
+            const chat = snapshot.mode === 'chat';
+            const sections = [
+                [chat ? 'CHAT TRANSCRIPT' : 'TRANSCRIPT', snapshot.transcript],
+                ['RAW DICTATION', snapshot.transcriptSummary?.trim() ? snapshot.rawTranscript : ''],
+                ['PHYSICIAN DIAGNOSES', snapshot.diagnoses],
+                [chat ? 'AI ANALYSIS' : 'DIFFERENTIAL DIAGNOSIS', snapshot.aiAnalysis],
+                ['MANAGEMENT PLAN', snapshot.managementPlan],
+                [chat ? 'CLINICAL NOTE' : 'SOAP NOTE', snapshot.draftNote]
+            ].filter(([, text]) => typeof text === 'string' && text.trim());
+            if (!sections.length) return '';
+            const heading = (chat ? 'CHAT SESSION' : 'CLINICAL NOTE') + ' - ' + new Date().toLocaleString();
+            return [heading, ...sections.map(([label, text]) => '=== ' + label + ' ===\n' + text.trim())].join('\n\n');
         }
 
         function downloadFile(content, filename, mimeType) {
@@ -2106,11 +2017,11 @@ ${formatInlineMarkdownSafe(content)}
 	                    clearTranscript();
 	                    break;
 	                case 'generate-ddx':
-	                    if (!fullTranscript || !fullTranscript.trim()) {
+	                    if (currentMode !== 'transcription' || !getTranscriptionInputs().transcript) {
 	                        showNotification('No transcript available yet', 'warning');
 	                        break;
 	                    }
-	                    generateDifferentialDiagnosis(fullTranscript);
+	                    generateDifferentialDiagnosis(getTranscriptionInputs().transcript);
 	                    break;
 	                case 'generate-soap':
 	                    generateSOAPNote();
@@ -2230,43 +2141,36 @@ ${formatInlineMarkdownSafe(content)}
 
         async function saveSessionToStorage(type, data, options = {}) {
             const silent = options.silent === true;
+            const version = encounterVersion;
+            const revision = editRevision;
             try {
                 const db = await openDatabase();
+                if (silent && (version !== encounterVersion || revision !== editRevision)) return false;
                 const tx = db.transaction(STORE_NAME, 'readwrite');
                 const store = tx.objectStore(STORE_NAME);
-
-                const session = {
-                    type: type,
-                    timestamp: new Date().toISOString(),
-                    transcript: fullTranscript,
-                    draftNote: currentDraftNote,
-                    aiAnalysis: currentAiAnalysis,
-                    analytics: { ...sessionAnalytics },
-                    chatHistory: type === 'chat' ? chatHistory : [],
-                    ...data
-                };
-
-                store.add(session);
+                // Replace the recovery draft in the same transaction. A failed save
+                // must leave the previous successful draft available for recovery.
+                if (version === encounterVersion && revision === editRevision) {
+                    const drafts = store.index('type').getAllKeys('autosave');
+                    drafts.onsuccess = () => drafts.result.forEach(key => store.delete(key));
+                }
+                store.add({ ...data, type, timestamp: new Date().toISOString() });
                 await new Promise((resolve, reject) => {
                     tx.oncomplete = resolve;
-                    tx.onerror = () => reject(tx.error);
+                    tx.onabort = tx.onerror = () => reject(tx.error);
                 });
 
-                if (type !== 'autosave') {
-                    // Manual save supersedes any autosaved draft; clear it to avoid repeated recovery prompts.
-                    clearAutosaveDrafts();
-                }
-
-                if (!silent) {
-                    showNotification('Session saved successfully', 'success');
-                }
-                if (type !== 'autosave') {
-                    window.LegacyShell?.setSaved(true);
+                if (version === encounterVersion && revision === editRevision) {
+                    autosaveDirty = false;
+                    if (!silent) {
+                        window.LegacyShell?.setSaved(true);
+                        showNotification('Session saved successfully', 'success');
+                    }
                 }
                 return true;
             } catch (error) {
                 console.error('Error saving session:', error);
-                if (!silent) {
+                if (!silent && version === encounterVersion) {
                     showNotification('Failed to save session', 'error');
                 }
                 return false;
@@ -2326,7 +2230,8 @@ ${formatInlineMarkdownSafe(content)}
         }
 
 	        function markAutosaveDirty() {
-	            autosaveDirty = true;
+	            editRevision++;
+                autosaveDirty = true;
 	            window.LegacyShell?.setSaved(false);
 	        }
 
@@ -2345,54 +2250,24 @@ ${formatInlineMarkdownSafe(content)}
 	            autosaveDirty = false;
 	        }
 
-	        async function clearAutosaveDrafts() {
-	            try {
-	                const db = await openDatabase();
-	                const tx = db.transaction(STORE_NAME, 'readwrite');
-	                const store = tx.objectStore(STORE_NAME);
-	                const index = store.index('type');
-
-	                const keys = await new Promise((resolve, reject) => {
-	                    const request = index.getAllKeys('autosave');
-	                    request.onsuccess = () => resolve(request.result || []);
-	                    request.onerror = () => reject(request.error);
-	                });
-
-	                keys.forEach((key) => store.delete(key));
-	                await new Promise((resolve, reject) => {
-	                    tx.oncomplete = resolve;
-	                    tx.onerror = () => reject(tx.error);
-	                });
-	            } catch (error) {
-	                console.warn('Failed to clear autosave drafts:', error);
-	            }
-	        }
+        function hasSessionContent(record) {
+            return [record.transcript, record.rawTranscript, record.transcriptSummary, record.diagnoses,
+                record.draftNote, record.aiAnalysis, record.managementPlan]
+                .some(value => typeof value === 'string' && value.trim()) ||
+                (Array.isArray(record.chatHistory) && record.chatHistory.length > 0);
+        }
 
 	        async function getLatestAutosaveDraft() {
 	            const sessions = await getAllSessions();
 	            return sessions.find((s) => s.type === 'autosave') || null;
 	        }
 
-	        async function performAutosave() {
-	            if (!autosaveDirty || !currentMode) return;
-
-	            const snapshotType = currentMode === 'chat' ? 'chat' : 'transcription';
-	            const snapshot = buildLocalSessionSnapshot(snapshotType);
-
-	            const hasTranscript = typeof snapshot.transcript === 'string' && snapshot.transcript.trim();
-	            const hasChat = Array.isArray(snapshot.chatHistory) && snapshot.chatHistory.length > 0;
-	            const hasOutputs = (snapshot.draftNote && String(snapshot.draftNote).trim()) || (snapshot.aiAnalysis && String(snapshot.aiAnalysis).trim());
-
-	            if (!hasTranscript && !hasChat && !hasOutputs) {
-	                autosaveDirty = false;
-	                return;
-	            }
-
-	            // Keep only one autosave draft to avoid cluttering the session list.
-	            await clearAutosaveDrafts();
-	            const ok = await saveSessionToStorage('autosave', { ...snapshot, autosaveFor: snapshotType }, { silent: true });
-	            if (ok) autosaveDirty = false;
-	        }
+        async function performAutosave() {
+            if (!autosaveDirty || !currentMode) return;
+            const snapshot = buildLocalSessionSnapshot(currentMode);
+            if (!hasSessionContent(snapshot)) return;
+            await saveSessionToStorage('autosave', { ...snapshot, autosaveFor: currentMode }, { silent: true });
+        }
 
 	        async function checkForAutosaveRecovery() {
 	            try {
@@ -2404,13 +2279,9 @@ ${formatInlineMarkdownSafe(content)}
 	                    localStorage.removeItem('legacy_recovery_seed');
 	                }
 
-	                const autosave = await getLatestAutosaveDraft();
-	                if (!autosave) return;
-
-	                const hasTranscript = typeof autosave.transcript === 'string' && autosave.transcript.trim();
-	                const hasChat = Array.isArray(autosave.chatHistory) && autosave.chatHistory.length > 0;
-	                const hasOutputs = (autosave.draftNote && String(autosave.draftNote).trim()) || (autosave.aiAnalysis && String(autosave.aiAnalysis).trim());
-	                if (!hasTranscript && !hasChat && !hasOutputs) return;
+                    const version = encounterVersion;
+                    const autosave = await getLatestAutosaveDraft();
+                    if (version !== encounterVersion || currentMode || !autosave || !hasSessionContent(autosave)) return;
 
 	                // Avoid repeated prompting during a single page lifecycle.
 	                if (sessionStorage.getItem('dermascribe.autosavePrompted') === 'true') return;
@@ -2419,7 +2290,7 @@ ${formatInlineMarkdownSafe(content)}
 	                const when = autosave.timestamp ? new Date(autosave.timestamp).toLocaleString() : 'an earlier session';
 	                const shouldRecover = confirm(`Recover autosaved draft from ${when}?`);
 	                if (shouldRecover) {
-	                    await loadSavedSession(autosave.id);
+	                    if (!await loadSavedSession(autosave.id)) return;
 	                    showNotification('Recovered autosaved draft', 'success');
 	                    setRecoveryBanner(`Recovered from ${when} snapshot (confidence: High).`, 'success');
 	                } else {
@@ -2490,49 +2361,68 @@ ${formatInlineMarkdownSafe(content)}
             });
         }
 
+        function restoredMode(session) {
+            const mode = session.type === 'autosave' ? session.autosaveFor : session.type;
+            if (mode === 'chat' || mode === 'transcription') return mode;
+            if (session.mode === 'chat' || session.mode === 'transcription') return session.mode;
+            return Array.isArray(session.chatHistory) && session.chatHistory.length ? 'chat' : 'transcription';
+        }
+
         async function loadSavedSession(sessionId) {
-	            const session = await loadSessionFromStorage(sessionId);
-	            if (!session) {
-	                showNotification('Failed to load session', 'error');
-	                return;
-	            }
+            // A server session belongs to its socket. Retire that socket before
+            // reading B so that late replies from A cannot populate B, even after
+            // a reset timeout. The existing socket handlers check socket identity.
+            const previousSocket = websocket;
+            websocket = null;
+            wsConnected = false;
+            currentSessionId = null;
+            releaseResetFence();
+            previousSocket?.close();
+            currentMode = null;
+            resetSessionState();
+            resetTranscriptionOutputsUI();
+            resetChatUI();
+            const version = encounterVersion;
+            const session = await loadSessionFromStorage(sessionId);
+            if (version !== encounterVersion) return false;
+            if (!session) {
+                showNotification('Failed to load session', 'error');
+                return false;
+            }
 
-	            // Restore session data
-	            fullTranscript = session.transcript || '';
-	            currentDraftNote = session.draftNote || '';
-	            currentAiAnalysis = session.aiAnalysis || '';
-	            currentManagementPlan = session.managementPlan || '';
-	            chatHistory = session.chatHistory || [];
-
-            // Switch to appropriate mode
-            if (session.type === 'chat') {
+            startSession();
+            currentDraftNote = session.draftNote || '';
+            currentAiAnalysis = session.aiAnalysis || '';
+            currentManagementPlan = session.managementPlan || '';
+            if (restoredMode(session) === 'chat') {
+                chatHistory = Array.isArray(session.chatHistory) ? session.chatHistory : [];
+                // Some early exports contain only a text transcript.
+                if (!chatHistory.length && session.transcript) {
+                    chatHistory = [{ role: 'user', content: session.transcript }];
+                }
+                fullTranscript = getChatTranscriptSnapshot();
                 startChatMode();
-                // Restore chat messages
-                const messagesContainer = document.getElementById('chatMessages');
-                messagesContainer.innerHTML = '';
-                chatHistory.forEach(m => {
-                    addChatMessage(m.content, m.role === 'user' ? 'user' : 'ai', { record: false });
+                document.getElementById('chatMessages').replaceChildren();
+                chatHistory.forEach(message => {
+                    addChatMessage(message.content, message.role === 'user' ? 'user' : 'ai', { record: false });
                 });
-	            } else {
-		                startTranscriptionMode();
-		                // Restore transcription data
-		                if (fullTranscript) {
-		                    document.getElementById('transcriptionOutput').innerHTML =
-		                        `<p class="transcript-text">${escapeHtml(fullTranscript)}</p>`;
-		                }
-		                if (currentManagementPlan) {
-		                    displayManagementPlan(currentManagementPlan);
-		                }
-		                if (currentAiAnalysis) {
-		                    displayDifferentialDiagnosis(currentAiAnalysis);
-		                }
-	                if (currentDraftNote) {
-	                    displaySOAPNote(currentDraftNote);
-	                }
-	            }
+            } else {
+                // Legacy records stored dictation and pasted text in a single field.
+                fullTranscript = session.rawTranscript ?? session.transcript ?? '';
+                document.getElementById('transcriptSummary').value = session.transcriptSummary || '';
+                document.getElementById('diagnosesInput').value = session.diagnoses || '';
+                startTranscriptionMode();
+                renderTranscript();
+                displayManagementPlan(currentManagementPlan);
+                displayDifferentialDiagnosis(currentAiAnalysis);
+                displaySOAPNote(currentDraftNote);
+            }
 
             closeModal('sessionsModal');
+            window.LegacyShell?.setSaved(session.type !== 'autosave');
             showNotification('Session loaded successfully', 'success');
+            connectWebSocket();
+            return true;
         }
 
         async function deleteSavedSession(sessionId) {
@@ -2555,6 +2445,7 @@ ${formatInlineMarkdownSafe(content)}
 	        let lastImageAnalysisDescription = '';
 
 	        function openTranscriptionImageUpload() {
+                const version = encounterVersion;
 	            const input = document.createElement('input');
 	            input.type = 'file';
 	            input.accept = 'image/*';
@@ -2564,7 +2455,8 @@ ${formatInlineMarkdownSafe(content)}
 
 	                const reader = new FileReader();
 	                reader.onload = (event) => {
-	                    const dataUrl = event.target.result;
+	                    if (version !== encounterVersion || currentMode !== 'transcription') return;
+                        const dataUrl = event.target.result;
 	                    const base64 = String(dataUrl).split(',')[1] || '';
 	                    if (!base64) {
 	                        showNotification('Failed to read image data', 'error');
@@ -2591,15 +2483,17 @@ ${formatInlineMarkdownSafe(content)}
 	        }
 
         function openChatImageUpload() {
+            const version = encounterVersion;
             const input = document.createElement('input');
             input.type = 'file';
             input.accept = 'image/*';
             input.onchange = (e) => {
                 const file = e.target.files[0];
                 if (file) {
-                    chatImageMimeType = file.type;
                     const reader = new FileReader();
                     reader.onload = (event) => {
+                        if (version !== encounterVersion || currentMode !== 'chat') return;
+                        chatImageMimeType = file.type;
                         chatImageBase64 = event.target.result.split(',')[1];
                         showImagePreviewInChat(event.target.result);
                     };
@@ -2745,9 +2639,8 @@ ${formatInlineMarkdownSafe(content)}
 	            if (currentMode === 'chat') {
 	                baseTranscript = getChatTranscriptSnapshot();
 	            } else {
-	                const summary = document.getElementById('transcriptSummary')?.value?.trim() || '';
-	                baseTranscript = fullTranscript.trim() || summary;
-	            }
+                baseTranscript = getTranscriptionInputs().transcript;
+            }
 
 	            if (!baseTranscript) {
 	                showNotification('Add a transcript/chat context before integrating image findings', 'warning');
@@ -2755,19 +2648,16 @@ ${formatInlineMarkdownSafe(content)}
 	            }
 
 	            const transcriptWithImage = `${baseTranscript}\n\n--- CLINICAL IMAGE FINDINGS ---\n${lastImageAnalysisDescription}\n--- END CLINICAL IMAGE FINDINGS ---\n`.trim();
-	            fullTranscript = transcriptWithImage + ' ';
-	            markAutosaveDirty();
-
-	            showNotification('Integrating image findings and regenerating outputs…', 'info');
-	            sendToServer('stop_finalize_recording', { transcript: transcriptWithImage });
-
-	            if (currentMode === 'transcription') {
-	                const output = document.getElementById('transcriptionOutput');
-	                if (output) {
-	                    output.innerHTML = `<p class="transcript-text">${escapeHtml(transcriptWithImage)}</p>`;
-	                }
-	            }
-	        }
+            if (currentMode === 'transcription') {
+                document.getElementById('transcriptSummary').value = transcriptWithImage;
+                renderTranscript();
+            } else {
+                fullTranscript = transcriptWithImage;
+            }
+            markAutosaveDirty();
+            showNotification('Integrating image findings and regenerating outputs…', 'info');
+            sendToServer('stop_finalize_recording', { transcript: transcriptWithImage });
+        }
 
 	        // Override sendChatMessage to include image if attached
 	        const originalSendChatMessage = sendChatMessage;

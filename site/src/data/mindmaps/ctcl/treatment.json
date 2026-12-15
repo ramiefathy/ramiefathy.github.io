@@ -137,7 +137,7 @@
               "name": "Brentuximab Vedotin",
               "tooltip": {
                 "title": "Brentuximab Vedotin (Anti-CD30)",
-                "markdown": "An antibody-drug conjugate targeting CD30. Highly effective for CD30+ LPDs and transformed MF."
+                "markdown": "Brentuximab vedotin targets CD30. Its US indication for adult CD30-expressing MF requires prior systemic therapy."
               }
             },
             {
@@ -145,7 +145,7 @@
               "name": "Mogamulizumab (Anti-CCR4)",
               "tooltip": {
                 "title": "Mogamulizumab (Anti-CCR4)",
-                "markdown": "A monoclonal antibody targeting CCR4. FDA-approved for relapsed/refractory MF/SS."
+                "markdown": "Mogamulizumab targets CCR4. Its US indication is for adults with relapsed or refractory MF or Sézary syndrome after at least one prior systemic therapy."
               }
             }
           ]

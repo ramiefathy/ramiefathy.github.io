@@ -45,7 +45,7 @@
       "name": "Flow Cytometry (Blood)",
       "tooltip": {
         "title": "Flow Cytometry (Peripheral Blood)",
-        "markdown": "The primary method for quantifying blood involvement (B stage) and diagnosing Sézary Syndrome."
+        "markdown": "Flow cytometry quantifies the aberrant blood T-cell population. Assess the clinical presentation and skin and blood clonality separately."
       },
       "children": [
         {
@@ -53,7 +53,7 @@
           "name": "CD4:CD8 Ratio",
           "tooltip": {
             "title": "CD4:CD8 Ratio",
-            "markdown": "-   **Purpose:** Measures the ratio of helper (CD4+) to cytotoxic (CD8+) T-cells.\n-   **Relevance:** A ratio >10 is one criterion for B2 blood involvement."
+            "markdown": "-   **Purpose:** Measures the ratio of helper (CD4+) to cytotoxic (CD8+) T-cells.\n-   **Relevance:** An elevated ratio warrants further evaluation. Use the absolute count of aberrant T cells for current flow-based B staging."
           }
         },
         {
@@ -61,7 +61,7 @@
           "name": "Aberrant Markers",
           "tooltip": {
             "title": "Loss of Pan-T-Cell Antigens",
-            "markdown": "-   **Purpose:** Malignant T-cells often lose expression of normal T-cell markers.\n-   **Relevance:** Loss of CD7 or CD26 on a significant portion of the CD4+ population is a key diagnostic criterion for Sézary Syndrome. (e.g., >40% CD4+CD7- cells)."
+            "markdown": "-   **Purpose:** Malignant T-cells often lose expression of normal T-cell markers.\n-   **Relevance:** Loss of CD7 or CD26 can help identify an aberrant T-cell population. Interpret the phenotype, absolute count and clonality together."
           }
         },
         {
@@ -69,7 +69,7 @@
           "name": "Sézary Cell Count",
           "tooltip": {
             "title": "Absolute Sézary Cell Count",
-            "markdown": "-   **Purpose:** To directly quantify the tumor burden in the blood.\n-   **Relevance:** An absolute count ≥1000 cells/μL is a major criterion for diagnosing Sézary Syndrome and defines B2 blood involvement."
+            "markdown": "-   **Purpose:** To directly quantify the tumor burden in the blood.\n-   **Relevance:** At least 1,000 aberrant T cells/μL meets the B2 flow threshold. Assess erythroderma and matched skin and blood clonality separately."
           }
         }
       ]

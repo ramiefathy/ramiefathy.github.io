@@ -1404,3 +1404,9 @@ small {
 }
 
 .table-safety { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+
+@media print {
+  .entry-details .tab-panel, .comparison-section.is-visible {display:block !important}
+  .comparison-grid {display:block}
+  .tab-panel::before {content:attr(data-tab-panel); font-weight:bold; text-transform:capitalize}
+}

@@ -14,8 +14,18 @@
       ] },
       { "id": "platelet", "type": "terminal", "prompt": "Platelet/coagulation/trauma/capillaritis pathway" },
       { "id": "occlusive", "type": "terminal", "prompt": "Occlusive vasculopathy/embolism/cryoglobulin/sepsis pathway" },
-      { "id": "vasculitis", "type": "action", "prompt": "Biopsy fresh lesion for H&E and perilesional lesion for DIF; screen systemic symptoms", "branches": [
-        { "label": "Systemic symptoms", "nextStepId": "systemic" },
+      { "id": "vasculitis", "type": "action", "prompt": "Suspected immune-complex small-vessel vasculitis in an adult? Take two biopsies", "detail": "Choose specimens by lesion age and morphology. Evaluate systemic involvement in parallel. Urgent evaluation takes priority over waiting for an ideal biopsy site.", "branches": [
+        { "label": "Routine histology", "nextStepId": "he" },
+        { "label": "Direct immunofluorescence", "nextStepId": "dif" }
+      ] },
+      { "id": "he", "type": "action", "prompt": "H&E · Purpuric papule, ideally 24–48 hours old", "detail": "Select an established palpable purpuric papule. Obtain sufficient depth to sample the vessels of interest.", "branches": [
+        { "label": "Plus DIF", "nextStepId": "screen" }
+      ] },
+      { "id": "dif", "type": "action", "prompt": "DIF · Early, partially blanchable macule, ideally 8–24 hours old", "detail": "Sample the active edge of a fresh pink macule. Avoid uninvolved skin or a necrotic center. A negative DIF on an older lesion can be misleading.", "branches": [
+        { "label": "Plus H&E", "nextStepId": "screen" }
+      ] },
+      { "id": "screen", "type": "decision", "prompt": "Systemic findings on history, examination or initial tests including urinalysis and creatinine?", "branches": [
+        { "label": "Present or suspected", "nextStepId": "systemic" },
         { "label": "Skin-limited", "nextStepId": "skin" }
       ] },
       { "id": "systemic", "type": "terminal", "prompt": "Systemic vasculitis workup: UA, creatinine, CBC, CMP, complements, hepatitis, ANCA as indicated" },
@@ -23,6 +33,8 @@
     ]
   },
   "citations": [
+    { "pmid": "41399325", "doi": "10.1111/jdv.70249", "quote": "EADV task force consensus on adult small-vessel vasculitis. For suspected immune-complex disease, sample an early partially blanchable macule for DIF." },
+    { "pmid": "38390848", "doi": "10.3390/dermatopathology11010006", "quote": "Mahmood, 2024. Section 5 discusses selection of the active lesion edge and the preferred 8–24 hour window for DIF." },
     { "url": "https://www.ncbi.nlm.nih.gov/books/NBK482159/", "quote": "StatPearls Leukocytoclastic Vasculitis review summarizes palpable purpura evaluation, biopsy, DIF, and systemic workup." },
     { "pmid": "36213632", "doi": "10.3389/fmed.2022.1012554", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9532537/", "quote": "Algorithmic cutaneous vasculitis review discusses biopsy timing, direct immunofluorescence, and systemic assessment." }
   ]

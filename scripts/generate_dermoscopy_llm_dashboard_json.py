@@ -281,6 +281,7 @@ def main() -> None:
                     "n_trials": n,
                     "correct": correct,
                     "accuracy": round(acc, 6),
+                    "strict_correct": int(group_arm["gt_parent"].eq(group_arm["pred_parent"]).sum()),
                     "mean_latency": round(safe_mean(group_arm["latency_seconds"]), 6),
                     "mean_tokens": int(round(safe_mean(group_arm["total_tokens"]))),
                     "mean_cost": round(safe_mean(group_arm["cost_estimate_usd"]), 8),

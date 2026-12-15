@@ -142,6 +142,10 @@ test.describe('PDF Studio professional suite', () => {
     await page.keyboard.up(CONTROL_KEY)
 
     await page.click('button[data-action="rotate-right"]')
+    page.once('dialog', async dialog => {
+      expect(dialog.message()).toContain('Remove 2')
+      await dialog.accept()
+    })
     await page.click('button[data-action="delete-toggle"]')
     await expect(page.locator('.legacy-workflow__section:has-text("Preflight")')).toContainText('Pages: 4.')
     await expect(page.locator('.pdf-thumb-chip[data-tone="danger"]')).toHaveCount(2)

@@ -35,18 +35,19 @@ const otherMaps = available.filter((manifest) => manifest.id !== dataset.manifes
       <div class="section-marker"><b>$</b><span>open mindmap/{dataset.manifest.id}</span></div>
       <div class="section-head">
         <div>
-          <span class="kicker">Interactive · D3 · Searchable</span>
+          <span class="kicker">{dataset.manifest.diagramOnly ? 'Interactive diagram' : 'Interactive · D3 · Searchable'}</span>
           <h1 class="display1 mindmap-title">{dataset.manifest.title}</h1>
         </div>
         <div class="right">
           Diagnostic pathways +<br>
           treatment strategies.<br>
-          <span style="color:var(--terracotta)">Tabs · Search · Export</span>
+          <span style="color:var(--terracotta)">{dataset.manifest.diagramOnly ? 'Select a step to explore' : 'Tabs · Search · Export'}</span>
         </div>
       </div>
       <p class="lede">
-        Explore diagnostic pathways, disease classifications, and treatment strategies using an accessible, fully interactive mind map.
-        Tabs organize content into focused perspectives; search, annotations, and export tools support study and teaching workflows.
+        {dataset.manifest.diagramOnly
+          ? 'Select a step to open its details and references. This topic contains a single diagram.'
+          : 'Explore the diagrams and comparison tables, or open Atlas to search nodes and export a teaching view.'}
       </p>
       {otherMaps.length ? (
         <p class="mindmap-other">

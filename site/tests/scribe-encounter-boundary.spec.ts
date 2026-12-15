@@ -207,3 +207,46 @@ test('connectWebSocket closes a superseded CONNECTING socket instead of orphanin
   });
   await expect(page.locator('#soapNoteOutput')).toContainText('REPLACEMENT_SOCKET');
 });
+
+test('a restored transcription uses only its own IndexedDB inputs and confirmed outputs', async ({ page }) => {
+  await page.fill('#transcriptSummary', 'Synthetic B summary')
+  await page.fill('#diagnosesInput', 'Synthetic B diagnosis')
+  const id = await page.evaluate(async () => {
+    const w = window as any
+    await w.saveCurrentSession()
+    return (await w.getAllSessions())[0].id
+  })
+  await page.fill('#transcriptSummary', 'A_ONLY summary')
+  await page.fill('#diagnosesInput', 'A_ONLY diagnosis')
+  await page.evaluate(async savedId => {
+    const w = window as any
+    const previous = w.__sockets.at(-1)
+    previous.emit({ type: 'initial_generation_complete', draftNote: 'A_ONLY note', aiAnalysis: 'A_ONLY analysis' })
+    w.backToHome()
+    await w.loadSavedSession(savedId)
+    w.__sockets.at(-1).emit({ type: 'connection_ack', sessionId: 'new-B' })
+    previous.emit({ type: 'note_updated', draftNote: 'A_ONLY late note' })
+  }, id)
+  await expect(page.locator('#transcriptSummary')).toHaveValue('Synthetic B summary')
+  await expect(page.locator('#diagnosesInput')).toHaveValue('Synthetic B diagnosis')
+  await expect(page.locator('#mainApp')).not.toContainText('A_ONLY')
+  await page.click('#generateNoteBtn')
+  await page.fill('#transcriptSummary', 'Corrected B')
+  await page.click('#generateNoteBtn')
+  const result = await page.evaluate(async () => {
+    const w = window as any
+    await w.saveCurrentSession()
+    return {
+      sent: w.__sent.filter((message: any) => message.type === 'stop_finalize_recording')
+        .map((message: any) => message.data.transcript),
+      saved: await w.getAllSessions(),
+      text: w.getFullNoteContent(),
+      json: w.buildSessionExportObject()
+    }
+  })
+  expect(result.sent).toEqual(['Synthetic B summary', 'Corrected B'])
+  expect(result.saved).toHaveLength(2)
+  expect(result.text).toContain('Corrected B')
+  expect(result.json).toMatchObject({ transcriptSummary: 'Corrected B', rawTranscript: '' })
+  expect(JSON.stringify(result)).not.toContain('A_ONLY')
+})

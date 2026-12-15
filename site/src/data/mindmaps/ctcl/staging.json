@@ -3,7 +3,7 @@
   "name": "TNMB Staging",
   "tooltip": {
     "title": "MF/SS Staging System",
-    "markdown": "The TNMB system is the standard for staging Mycosis Fungoides (MF) and Sézary Syndrome (SS). The final clinical stage (IA through IVB) is determined by combining the individual T, N, M, and B scores."
+    "markdown": "Use the four documented categories to look up the group in Diagrams → TNMB stage groups. Defer grouping if one is unknown. Sézary syndrome requires erythroderma, high blood involvement and matching skin and blood T-cell clones in the appropriate clinical setting. [Stage groups, Table 6](https://doi.org/10.1002/hem3.70505)."
   },
   "children": [
     {
@@ -35,7 +35,7 @@
           "name": "T3",
           "tooltip": {
             "title": "T3: Tumor(s)",
-            "markdown": "One or more tumors that are ≥1 cm in diameter."
+            "markdown": "One or more solid or nodular lesions ≥1 cm in diameter with evidence of depth or vertical growth."
           }
         },
         {
@@ -129,31 +129,31 @@
       "name": "B (Blood)",
       "tooltip": {
         "title": "B - Blood Involvement",
-        "markdown": "Based on the presence and quantity of malignant Sézary cells in the peripheral blood, as measured by flow cytometry."
+        "markdown": "Use the absolute count of the aberrant T-cell population on flow cytometry. Document clonality separately. If blood involvement cannot be quantified, record Bx. [ISCL, USCLC and EORTC staging update](https://doi.org/10.1182/blood.2021012057)."
       },
       "children": [
         {
           "id": "b0",
           "name": "B0",
           "tooltip": {
-            "title": "B0: Low Blood Involvement",
-            "markdown": "Absolute Sézary cell count <1000/μL AND ≤5% of total lymphocytes."
+            "title": "B0: No significant blood involvement",
+            "markdown": "Fewer than 250 aberrant T cells/μL on flow cytometry."
           }
         },
         {
           "id": "b1",
           "name": "B1",
           "tooltip": {
-            "title": "B1: Moderate Blood Involvement",
-            "markdown": "Absolute Sézary cell count <1000/μL BUT >5% of total lymphocytes."
+            "title": "B1: Low blood burden",
+            "markdown": "250 to fewer than 1,000 aberrant T cells/μL on flow cytometry."
           }
         },
         {
           "id": "b2",
           "name": "B2",
           "tooltip": {
-            "title": "B2: High Blood Involvement (Sézary Syndrome)",
-            "markdown": "Absolute Sézary cell count ≥1000/μL OR meets other criteria for a significant clonal population."
+            "title": "B2: High blood burden",
+            "markdown": "At least 1,000 aberrant T cells/μL on flow cytometry. B2 alone does not establish Sézary syndrome."
           }
         }
       ]

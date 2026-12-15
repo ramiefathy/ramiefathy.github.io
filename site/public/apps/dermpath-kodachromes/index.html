@@ -291,7 +291,7 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
       if (!VALID_CASES.has(k) || !v || typeof v !== 'object') continue;
       const r = mapGrade[v.rating || v.grade];
       if (!r && !v.bookmarked) continue;
-      out[k] = { rating: r || 'review', bookmarked: v.bookmarked === true || v.grade === 'flag' };
+      out[k] = { rating: r || null, bookmarked: v.bookmarked === true || v.grade === 'flag' };
     }
     return out;
   }
@@ -494,7 +494,50 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
   let i = 0, step = 0, fieldIdx = 0, regionsOn = false, labelsOn = true, notesOn = false, menuOn = false, zoomOn = false, provUnlocked = false;
   let editRoisOn = false, selectedRoiIdx = 0, lastRoiDragTime = 0;
   let menuFilter = 'all', covQuery = '';
-  const mcqChoice = Object.create(null);
+  // These are text vignettes. Source figures become optional comparisons only after reveal.
+  const substitutions = [
+    ['Biopsy reveals the pattern shown.', 'Biopsy shows a band of lymphocytes at the junction, basal injury and saw-toothed rete ridges.'],
+    ['A frozen and permanent section biopsy shows the findings pictured.', 'Biopsy shows full-thickness epidermal necrosis with scant inflammation.'],
+    ['reveals the finding shown.', 'reveals a narrow column of parakeratosis above an attenuated granular layer.'],
+    ['undergoes a deep punch biopsy shown here.', 'undergoes a deep biopsy showing lobular fat necrosis with anucleate ghost adipocytes and basophilic deposits.'],
+    ['shows the deep dermal and subcutaneous pattern pictured.', 'shows lobular lymphocytic inflammation, lymphoid follicles and hyaline fat necrosis.'],
+    ['benign inflammatory entity shown here', 'benign inflammatory process of lupus panniculitis'],
+    ['the subepidermal split shown.', 'a subepidermal split with eosinophils.'],
+    ['the superficial epidermal finding pictured.', 'subcorneal acantholysis.'],
+    ['the structure in the center of this field.', 'a thin column of retained nuclei in the stratum corneum over a focal gap in the granular layer.'],
+    ['the biphasic proliferation shown here.', 'basaloid cells transitioning into eosinophilic shadow cells.'],
+    ['immunohistochemistry shown here', 'immunohistochemistry'],
+    ['Immunohistochemistry shown here', 'Immunohistochemistry'],
+    ['is shown?', 'is described?'], ['are illustrated,', 'are described,'], ['is seen here?', 'is described?']
+  ];
+  const attempts = new Map();
+  const attemptKey = key => 'kodachromes-vignette-v1:' + key;
+  function saveAttempt(key, attempt) {
+    attempts.set(key, attempt);
+    try { sessionStorage.setItem(attemptKey(key), JSON.stringify(attempt)); } catch {}
+  }
+  function getAttempt(s, fresh = false) {
+    const key = s.qKey;
+    let attempt = attempts.get(key);
+    if (!fresh && !attempt) {
+      try { attempt = JSON.parse(sessionStorage.getItem(attemptKey(key))); } catch {}
+    }
+    const ids = s.options.map((_, id) => id);
+    if (fresh || !Array.isArray(attempt?.order) || attempt.order.length !== ids.length ||
+        !ids.every(id => attempt.order.includes(id)) || (attempt.choice != null && !ids.includes(attempt.choice))) {
+      const previous = attempt?.order;
+      do {
+        for (let n = ids.length - 1; n > 0; n--) {
+          const pick = Math.floor(Math.random() * (n + 1));
+          [ids[n], ids[pick]] = [ids[pick], ids[n]];
+        }
+      } while (fresh && ids.length > 1 && previous && ids.every((id,n) => previous[n] === id));
+      attempt = {order: ids, choice: null};
+      saveAttempt(key, attempt);
+    }
+    attempts.set(key, attempt);
+    return attempt;
+  }
 
   function imgSrc(f) {
     if (typeof IMG !== 'undefined' && IMG && IMG[f.id]) return IMG[f.id];
@@ -1051,11 +1094,7 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
       return `<h3>Blind Observation Mode</h3><div class="nbox"><p>${esc(s.notes)}</p><p style="margin-top:.4rem;color:var(--muted)">${hintHtml}</p></div>`;
     }
     if (s.t === 'mcq_q') {
-      const hasRois = s.field && s.field.rois && s.field.rois.length > 0;
-      const hintHtml = hasRois
-        ? 'Select an answer option (A–E) or advance to the next slide to reveal the correct answer, board explanation, labeled histopathologic findings, and CC BY 4.0 source provenance.'
-        : 'Select an answer option (A–E) or advance to the next slide to reveal the correct answer, board explanation, and CC BY 4.0 source provenance.';
-      return `<h3>Board Review MCQ · Blind Assessment Mode</h3><div class="nbox"><p>${esc(s.notes)}</p><p style="margin-top:.4rem;color:var(--muted)">${hintHtml}</p></div>`;
+      return '<h3>Vignette review</h3><div class="nbox">Answer from the written case. A separate source figure is available for comparison after the answer. Figures can recur between cases.</div>';
     }
     if (s.t === 'mcq_a') {
       const p = s.provenance || {};
@@ -1074,7 +1113,7 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
       }
       const links = [extLink(p.sourceUrl, 'Original Source (PMC)')].filter(Boolean).join(' · ');
       if (links) h += `<p style="margin-top:.35rem">${links}</p>`;
-      h += `<p style="margin-top:.25rem;font-size:.7rem;color:var(--muted)">Credit: ${esc(p.creator || 'See source')} · ID: ${esc(f.id || '')} · SHA-256: ${esc((p.sha256 || '').slice(0, 16))}…</p></div>`;
+      h += `<p style="margin-top:.25rem;font-size:.7rem;color:var(--muted)">Credit: ${esc(p.creator || 'See source')} · ID: ${esc(f.id || '')} · Recorded SHA-256: ${esc((p.sha256 || '').slice(0, 16))}…</p></div>`;
       return h;
     }
     if (s.t === 'labeled') {
@@ -1302,42 +1341,15 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
     } else if (s.t === 'mcq_q' || s.t === 'mcq_a') {
       const isAns = s.t === 'mcq_a';
       const f = s.field;
-      const effRois = getEffectiveRois(f);
-      const hasRois = effRois.length > 0;
-      const chosen = mcqChoice[s.qKey];
-      h = `<div class="fbar"><div class="fbar-left"><span class="caselbl">${esc(s.label)}</span><span class="stainbadge" id="stainLabel">${esc(f.stain || 'H&E')}</span></div><div class="fbar-right">`;
-      if (hasRois) {
-        if (!isAns) {
-          h += `<button type="button" class="pillbtn${regionsOn ? ' on' : ''}" data-action="toggle-regions" aria-pressed="${regionsOn}">${regionsOn ? 'Hide Findings' : 'Show Findings (' + effRois.length + ')'}</button>`;
-        } else {
-          h += `<button type="button" class="pillbtn${labelsOn ? ' on' : ''}" data-action="toggle-labels" aria-pressed="${labelsOn}">${labelsOn ? 'Hide Labels' : 'Show Labels (' + effRois.length + ')'}</button>`;
-        }
-        h += `<button type="button" class="pillbtn${editRoisOn ? ' on' : ''}" data-action="toggle-edit-rois" aria-pressed="${editRoisOn}">\u270E Edit Labels</button>`;
-      }
-      h += `<button type="button" class="pillbtn" data-action="open-zoom">Zoom</button></div></div>`;
-      h += `<div class="mcq-layout"><div class="mcq-imgcol"><div class="imgstage${isAns ? ' labeled-stage' : ''}" style="width:100%"><div class="imgframe" data-field-id="${esc(fieldKey(f))}" style="aspect-ratio:${f.w}/${f.h}">` +
-           `<img src="${esc(imgSrc(f))}" width="${f.w}" height="${f.h}" alt="${esc((isAns ? 'MCQ review image — ' : 'Blind MCQ review image — ') + s.label)}">`;
-      if (hasRois && ((!isAns && regionsOn) || (isAns && labelsOn))) {
-        h += renderRoiSvg(f, isAns);
-      }
-      h += `</div>`;
-      if (hasRois && ((!isAns && regionsOn) || (isAns && labelsOn)) && editRoisOn) {
-        h += renderRoiEditBar(f, isAns);
-      }
-      if (isAns && hasRois) {
-        h += `<div class="roi-legend" aria-label="Labeled findings legend">`;
-        effRois.forEach((r, idx) => {
-          const col = ROI_PALETTE[idx % ROI_PALETTE.length];
-          h += `<div class="roi-item roi-legend-item" style="border-left-color:${col}"><strong class="roi-legend-title" style="color:${col}">${r.n}. ${esc(r.label)}</strong> — <span class="roi-legend-detail">${esc(r.detail)}</span></div>`;
-        });
-        h += `</div>`;
-      }
-      const mcqCap = hasRois
-        ? (isAns ? 'Labeled diagnostic findings & answer explanation · Tap right (or →) to continue' : 'Select an answer option (A–E) to check & reveal labeled findings, or tap "Show Findings" for unlabeled pointers')
-        : (isAns ? 'Answer explanation & board distinctions · Tap right (or →) to continue' : 'Select an answer option (A–E) to check your answer, or tap right (or →) to reveal');
-      h += `<div class="cap"><div>${esc(mcqCap)}</div></div></div></div>`;
-      h += `<div class="mcq-qcol"><span class="mcq-order">${esc(s.order || 'Board Review MCQ')}</span><div class="mcq-stem">${esc(s.stem)}</div><div class="mcq-opts" role="group" aria-label="Answer options">`;
-      (s.options || []).forEach((optText, optIdx) => {
+      const { choice: chosen, order } = getAttempt(s);
+      const letter = pos => String.fromCharCode(65 + pos);
+      const stem = substitutions.reduce((text, [from, to]) => text.replace(from, to), s.stem);
+      h = `<div class="fbar"><div class="fbar-left"><span class="caselbl">${esc(s.label)}</span></div>`;
+      if (isAns) h += '<button type="button" class="pillbtn" data-retry-question>Retry question</button>';
+      h += '</div><div class="mcq-layout" style="display:flex;max-width:54rem;width:100%;margin:auto">';
+      h += `<div class="mcq-qcol" style="width:100%"><span class="mcq-order">Written case · ${esc(s.order || 'Board Review MCQ')}</span><div class="mcq-stem">${esc(stem)}</div><div class="mcq-opts" role="group" aria-label="Answer options">`;
+      order.forEach((optIdx, position) => {
+        const optText = letter(position) + '. ' + s.options[optIdx].replace(/^[A-E]\.\s*/, '');
         let cls = 'mcq-opt';
         let badge = '';
         if (!isAns) {
@@ -1351,11 +1363,23 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
             badge = `<span class="mcq-badge">\u2717 Selected</span>`;
           }
         }
-        h += `<button type="button" class="${cls}" data-mcq-opt="${optIdx}"><span>${esc(optText)}</span>${badge}</button>`;
+        h += `<button type="button" class="${cls}" data-mcq-opt="${optIdx}" ${isAns ? 'disabled' : ''}><span>${esc(optText)}</span>${badge}</button>`;
       });
       h += `</div>`;
       if (isAns && s.explanation) {
-        h += `<div class="mcq-exp"><div class="mcq-exp-hdr">Board Explanation &amp; Key Distinctions</div><div class="mcq-exp-body">${renderAnswerHtml(s.explanation)}</div></div>`;
+        h += `<div class="mcq-exp"><div class="mcq-exp-hdr">Board Explanation &amp; Key Distinctions</div><div class="mcq-exp-body">${renderAnswerHtml(s.explanation.replace(/^\*\*Correct Answer: [A-E]\./, '**Correct Answer: ' + letter(order.indexOf(s.correctIndex)) + '.'))}</div></div>`;
+      }
+      if (isAns) {
+        const source = s.provenance || {};
+        const notice = s.reviewId === 'sec01_rev01'
+          ? 'The source biopsy is a genital folliculosebaceous cystic hamartoma. Compare its folliculosebaceous architecture with the fibrofolliculoma described in the vignette.'
+          : 'The source image may represent a different diagnosis. Use its original caption when comparing morphology. A dermatopathologist has yet to verify the match.';
+        h += `<details class="nbox"><summary style="cursor:pointer">Compare source morphology · Review material</summary>
+          <p>${esc(notice)} These figures can recur elsewhere in the deck.</p>
+          <p><strong>${esc(source.articleTitle || 'Source figure')}</strong> ${esc(source.caption || '')}</p>
+          <img loading="lazy" src="${esc(imgSrc(f))}" alt="Separate comparison figure, ${esc(f.id)}" width="${f.w}" height="${f.h}" style="width:100%;height:auto">
+          <p>${esc(source.creator || '')} · ${esc(source.license || '')} · ${extLink(source.sourceUrl, 'Source publication')} · <a href="asset-manifest.json" target="_blank" rel="noopener">Image ledger</a></p>
+          <button type="button" class="pillbtn" data-action="open-zoom">Zoom comparison</button></details>`;
       }
       h += `</div></div>`;
     } else if (s.t === 'ref') {
@@ -1580,12 +1604,13 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
 
   function openZoom() {
     const s = S[i];
-    if (s.t === 'mcq_q' || s.t === 'mcq_a') {
+    if (s.t === 'mcq_q') return;
+    if (s.t === 'mcq_a') {
       const f = s.field;
       const isLabeled = s.t === 'mcq_a';
       const showOv = isLabeled ? labelsOn : regionsOn;
       openZoomCustom(
-        `${s.label} (${f.stain || 'H&E'} · ${f.w}×${f.h})`,
+        `Separate comparison figure · ${f.id} (${f.stain || 'H&E'} · ${f.w}×${f.h})`,
         imgSrc(f),
         f.w,
         f.h,
@@ -2192,7 +2217,7 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
       if (btn.dataset.action === 'toggle-bmk') {
         const cid = S[i].caseId;
         if (cid) {
-          saved[cid] = { rating: saved[cid]?.rating || 'review', bookmarked: !saved[cid]?.bookmarked };
+          saved[cid] = { rating: saved[cid]?.rating || null, bookmarked: !saved[cid]?.bookmarked };
           saveProgress();
           render(true);
         }
@@ -2213,10 +2238,15 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
         render(true);
         return;
       }
+      if (btn.dataset.retryQuestion !== undefined && S[i].t === 'mcq_a') {
+        getAttempt(S[i], true);
+        setSlide(i - 1, 0);
+        return;
+      }
       if (btn.dataset.mcqOpt !== undefined) {
         const optIdx = Number(btn.dataset.mcqOpt);
         const s = S[i];
-        if (s.qKey) mcqChoice[s.qKey] = optIdx;
+        if (s.t === 'mcq_q') saveAttempt(s.qKey, {order:getAttempt(s).order, choice:optIdx});
         if (s.t === 'mcq_q' && i + 1 < S.length) {
           setSlide(i + 1, 0);
         } else {
@@ -2289,7 +2319,7 @@ const S=[{"t":"divider","eyebrow":"Section 1 of 18","title":"Foundations","sub":
     }
 
     const cur = secOf(i);
-    const ratedCount = Object.keys(saved).length;
+    const ratedCount = Object.values(saved).filter(x => x.rating).length;
     let html = `<div style="padding:.3rem .2rem .6rem;font-size:.76rem;color:var(--muted)">Progress: ${ratedCount} / 114 cases rated · Type in search above to jump to a specific case</div>`;
     html += SEC.map((d, n) => {
       const end = n + 1 < SEC.length ? SEC[n + 1] : S.length;

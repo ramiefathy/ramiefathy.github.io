@@ -13,11 +13,11 @@
       ] },
       { "id": "inflammatory", "type": "terminal", "prompt": "Inflammatory/drug/psoriasis/eczema erythroderma pathway" },
       { "id": "blood", "type": "action", "prompt": "Obtain CBC differential, flow cytometry, TCR studies, LDH, skin biopsies, and node assessment", "branches": [
-        { "label": "Clonal/blood burden", "nextStepId": "ss" },
-        { "label": "No blood burden", "nextStepId": "mf-erythro" }
+        { "label": "B2 and matching skin/blood clones", "nextStepId": "ss" },
+        { "label": "Criteria incomplete or uncertain", "nextStepId": "mf-erythro" }
       ] },
-      { "id": "ss", "type": "terminal", "prompt": "Sezary syndrome staging pathway" },
-      { "id": "mf-erythro", "type": "decision", "prompt": "Known MF with erythroderma or skin-limited clonal disease?", "branches": [
+      { "id": "ss", "type": "terminal", "prompt": "Specialist assessment for Sézary syndrome, then TNMB staging" },
+      { "id": "mf-erythro", "type": "decision", "prompt": "Known MF with erythroderma and no high blood burden?", "branches": [
         { "label": "Known MF", "nextStepId": "ery-mf" },
         { "label": "Unclear", "nextStepId": "repeat" }
       ] },
@@ -26,6 +26,8 @@
     ]
   },
   "citations": [
+    {"doi": "10.1002/hem3.70505", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13738200/", "quote": "EHA, EORTC, ISCL and EBMT international recommendations, Table 6. MF/SS stage groups and the separate diagnostic criteria for Sézary syndrome."},
+    {"pmid": "34758074", "doi": "10.1182/blood.2021012057", "quote": "Olsen et al., Blood, 2022. ISCL, USCLC and EORTC staging update including flow cytometric classification of blood involvement."},
     { "pmid": "17540844", "quote": "Olsen EA et al. ISCL/EORTC staging and classification proposal for MF/SS. Blood. 2007." },
     { "pmid": "37890355", "quote": "EORTC 2023 consensus update provides current treatment standards for mycosis fungoides and Sezary syndrome." }
   ]

@@ -69,3 +69,30 @@ test.describe('Dermpath Kodachromes Board Review app', () => {
     expect(await page.evaluate((key) => localStorage.getItem(key), editorKey)).toBe(editorEdits)
   })
 })
+
+test('a vignette keeps option IDs through reload and reveals source images separately', async ({page}) => {
+  await blockExternalRequests(page);
+  await page.goto('/apps/dermpath-kodachromes/');
+  const jump = () => page.evaluate(() => {
+    const data = Array.from(document.scripts).find(el=>el.textContent?.includes('const S=['))!.textContent!;
+    const slides = JSON.parse(data.split('const S=')[1].split('\n')[0].replace(/;$/, ''));
+    (window as any).DECK_API.goTo(slides.findIndex((s:any) => s.t==='mcq_q'));
+  });
+  await jump();
+  const answers = page.locator('[data-mcq-opt]');
+  const original = await answers.allTextContents();
+  expect(original).toHaveLength(5);
+  await expect(page.locator('.mcq-layout img')).toHaveCount(0);
+  await page.reload();
+  await jump();
+  expect(await answers.allTextContents()).toEqual(original);
+  const correct = original.find(s=>s.includes('Fibrofolliculoma'))!;
+  await answers.filter({hasText:'Fibrofolliculoma'}).click();
+  await expect(page.locator('.mcq-opt.correct')).toContainText(correct);
+  await expect(page.locator('.mcq-exp')).toContainText('Correct Answer: '+correct[0]);
+  await page.getByText('Compare source morphology',{exact:false}).click();
+  await expect(page.locator('.mcq-layout details')).toContainText('genital folliculosebaceous cystic hamartoma');
+  await page.locator('[data-retry-question]').click();
+  expect(await answers.allTextContents()).not.toEqual(original);
+  await expect(page.locator('.mcq-opt.selected')).toHaveCount(0);
+});

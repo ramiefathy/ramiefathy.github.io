@@ -2,7 +2,7 @@
 
 // --- Reusable Tooltip Objects ---
 const classic_mf_tooltip = { title: 'Mycosis Fungoides (Classic)', content: '<ul><li><strong>Epidemiology:</strong> Most common CTCL (50-70% of cases). Incidence: 6-9 per million/year. Male:female 1.6-2:1. Peak age 55-60. Higher incidence in Black populations.</li><li><strong>Manifestations:</strong> Indolent course. Progresses from <strong>patches</strong> to <strong>plaques</strong> to <strong>tumors</strong>. Pruritus in >80%. Large cell transformation (>25% large cells) = poor prognosis.</li><li><strong>Histopathology:</strong> Atypical cerebriform lymphocytes. <strong>Epidermotropism</strong> without spongiosis. Pautrier microabscesses (pathognomonic but only in 10-20%).</li><li><strong>Molecular:</strong> TP53 mutations (10-15%), CDKN2A deletions (30-40% in transformed), JAK/STAT pathway (60-70% advanced).</li><li><strong>Prognosis by Stage:</strong> IA: 5yr DSS >95%. IB: 5yr DSS 85-95%. IIA: 5yr DSS 80-85%. IIB: 5yr DSS 60-75%. III-IV: 5yr DSS 15-55%.</li></ul>' };
-const ss_tooltip = { title: 'Sézary Syndrome', content: '<ul><li><strong>Epidemiology:</strong> Rare CTCL (2-3% of cases). Incidence: 0.1-0.3 per million/year.</li><li><strong>Manifestations:</strong> Triad: <strong>erythroderma</strong> (>80% BSA), <strong>lymphadenopathy</strong>, <strong>Sézary cells</strong>. Severe pruritus >90%. Keratoderma, alopecia, ectropion common.</li><li><strong>B2 Criteria (need ONE):</strong> ≥1000/μL Sézary cells; CD4:CD8 ≥10 + clone; CD4+CD7- ≥40% or CD4+CD26- ≥30% + clone; Chromosomal abnormality. KIR3DL2/CD158k: 85% sensitive, 95% specific.</li><li><strong>Molecular:</strong> PLCG1 mutations ~10%, JAK/STAT pathway 60-70%, DNMT3A = poor prognosis.</li><li><strong>Prognosis:</strong> Median survival 2-4 years. 5-year DSS ~36%. First-line: ECP, mogamulizumab (FDA-approved first-line), retinoids±IFN.</li></ul>' };
+const ss_tooltip = { title: 'Sézary Syndrome', content: 'Consider erythroderma involving ≥80% of the skin, B2 blood involvement and a matching clone in skin and blood in the appropriate clinical context. High blood burden alone is insufficient. Mogamulizumab targets CCR4. Its US indication is for adults with relapsed or refractory MF or Sézary syndrome after at least one prior systemic therapy.' };
 const fmf_tooltip = { title: 'Folliculotropic MF (FMF)', content: '<ul><li><strong>Manifestations:</strong> A variant of MF characterized by infiltration of hair follicles. Presents as follicular-based patches, plaques, acneiform lesions, or tumors, often on the head and neck. Can cause alopecia, especially of the eyebrows.</li><li><strong>Histopathology:</strong> Characterized by perifollicular and follicular infiltrates of atypical T cells, often with associated follicular mucinosis (mucin deposition in the hair follicle). Epidermotropism is often sparse or absent.</li><li><strong>Prognosis:</strong> Traditionally considered more aggressive than classic MF due to deeper infiltration, making it less responsive to skin-directed therapies. However, recent studies suggest prognosis is stage-dependent, with early-stage FMF having a more favorable outcome than advanced-stage FMF.</li></ul>' };
 const pagetoid_tooltip = { title: 'Pagetoid Reticulosis (Woringer-Kolopp)', content: '<ul><li><strong>Manifestations:</strong> Rare variant of MF presenting as a solitary, slowly growing, well-demarcated, psoriasiform or hyperkeratotic patch or plaque, typically on a distal extremity (hand or foot).</li><li><strong>Histopathology:</strong> Marked pagetoid (intraepidermal) proliferation of large atypical T-cells, which occupy the entire thickness of the epidermis.</li><li><strong>Prognosis:</strong> Excellent and indolent. It is not associated with systemic spread, and local treatment (excision or radiotherapy) is often curative. 5-year disease-specific survival is 100%.</li></ul>' };
 const gss_tooltip = { title: 'Granulomatous Slack Skin', content: '<ul><li><strong>Manifestations:</strong> Extremely rare variant of MF. Characterized by the slow development of bulky, pendulous folds of lax, atrophic skin, classically in intertriginous areas like the axillae and groin.</li><li><strong>Histopathology:</strong> A granulomatous infiltrate with multinucleated giant cells that engulf elastic fibers (elastophagocytosis), leading to loss of skin elasticity.</li><li><strong>Prognosis:</strong> Very indolent clinical course. However, it is associated with an increased risk of developing a secondary lymphoid malignancy, most commonly Hodgkin lymphoma.</li></ul>' };
@@ -57,8 +57,8 @@ const mindMapData = {
                 id: 'q3', name: 'Systemic Involvement',
                 tooltip: { title: 'Question 3: Is it in the blood?', content: 'This is critical for diagnosing Sézary Syndrome and staging advanced disease. Assessment is done via peripheral blood.' },
                 children: [
-                    { id: 'flow', name: 'Flow Cytometry', tooltip: { title: 'Flow Cytometry (Peripheral Blood)', content: '<ul><li><strong>Purpose:</strong> The preferred method to identify and quantify an aberrant T-cell population in the blood.</li><li><strong>Key Criteria for B2 Blood / SS:</strong> An absolute Sézary cell count of <strong>≥1,000 cells/μL</strong> is the primary criterion.</li></ul>' } },
-                    { id: 'tcr_blood', name: 'TCR (Blood)', tooltip: { title: 'TCR Gene Rearrangement (Blood)', content: '<ul><li><strong>Purpose:</strong> To identify a dominant T-cell clone in the blood and compare it to the skin.</li><li><strong>Key Interpretation:</strong> Finding an <strong>identical T-cell clone</strong> in both the blood and a skin biopsy is a key criterion for B2 blood staging and the diagnosis of Sézary Syndrome.</li></ul>' } },
+                    { id: 'flow', name: 'Flow Cytometry', tooltip: { title: 'Flow Cytometry (Peripheral Blood)', content: 'Flow cytometry quantifies the aberrant blood T-cell population. Assess the clinical presentation and skin and blood clonality separately.' } },
+                    { id: 'tcr_blood', name: 'TCR (Blood)', tooltip: { title: 'TCR Gene Rearrangement (Blood)', content: 'Interpret matching clones in skin and blood alongside erythroderma and high blood involvement when evaluating Sézary syndrome.' } },
                     { id: 'smear', name: 'Peripheral Smear', tooltip: { title: 'Peripheral Blood Smear', content: '<ul><li><strong>Purpose:</strong> Manual microscopic examination of blood cells.</li><li><strong>Finding:</strong> Identification of "Sézary cells," which are atypical lymphocytes with characteristic cerebriform (convoluted, brain-like) nuclei.</li></ul>' } }
                 ]
             },
@@ -90,11 +90,11 @@ const mindMapData = {
             },
             {
                 id: 'flow_cytometry', name: 'Flow Cytometry (Blood)',
-                tooltip: { title: 'Flow Cytometry (Peripheral Blood)', content: 'The primary method for quantifying blood involvement (B stage) and diagnosing Sézary Syndrome.' },
+                tooltip: { title: 'Flow Cytometry (Peripheral Blood)', content: 'Flow cytometry quantifies the aberrant blood T-cell population. Assess the clinical presentation and skin and blood clonality separately.' },
                 children: [
-                    { id: 'cd4_cd8', name: 'CD4:CD8 Ratio', tooltip: { title: 'CD4:CD8 Ratio', content: '<ul><li><strong>Purpose:</strong> Measures the ratio of helper (CD4+) to cytotoxic (CD8+) T-cells.</li><li><strong>Relevance:</strong> In SS, a clonal expansion of CD4+ cells often leads to a markedly elevated ratio (>10).</li></ul>' } },
-                    { id: 'marker_loss', name: 'T-Cell Marker Loss', tooltip: { title: 'T-Cell Marker Loss', content: '<ul><li><strong>Purpose:</strong> Identifies an aberrant immunophenotype. Neoplastic T-cells often lose surface markers.</li><li><strong>Relevance:</strong> Loss of CD7 or CD26 on CD4+ T-cells is a key diagnostic feature of a malignant clone.</li></ul>' } },
-                    { id: 'abs_count', name: 'Absolute Sézary Count', tooltip: { title: 'Absolute Sézary Cell Count', content: '<ul><li><strong>Purpose:</strong> To directly quantify the number of malignant cells in circulation.</li><li><strong>Relevance:</strong> An absolute count of <strong>≥1,000 cells/μL</strong> with an abnormal phenotype and a documented clone is a major criterion for B2 blood involvement.</li></ul>' } }
+                    { id: 'cd4_cd8', name: 'CD4:CD8 Ratio', tooltip: { title: 'CD4:CD8 Ratio', content: 'An elevated CD4:CD8 ratio warrants further evaluation. Use an absolute count of aberrant T cells for blood staging.' } },
+                    { id: 'marker_loss', name: 'T-Cell Marker Loss', tooltip: { title: 'T-Cell Marker Loss', content: 'Loss of CD7 or CD26 can help identify an aberrant T-cell population. Interpret phenotype, absolute count and clonality together.' } },
+                    { id: 'abs_count', name: 'Absolute Sézary Count', tooltip: { title: 'Absolute Sézary Cell Count', content: 'An absolute count of at least 1,000 aberrant T cells/μL on flow cytometry meets the B2 threshold. Document clonality separately.' } }
                 ]
             },
             {
@@ -119,7 +119,7 @@ const mindMapData = {
     'staging': {
         id: 'root',
         name: 'TNMB Staging',
-        tooltip: { title: 'MF/SS Staging System', content: 'The TNMB system is the standard for staging Mycosis Fungoides (MF) and Sézary Syndrome (SS). The final clinical stage (IA through IVB) is determined by combining the individual T, N, M, and B scores.' },
+        tooltip: { title: 'MF/SS Staging System', content: 'Use the current stage groups linked above. Match all four documented categories in one row. If any category is unknown, defer grouping. Stage alone cannot diagnose Sézary syndrome.' },
         children: [
             {
                 id: 't_skin', name: 'T (Skin)',
@@ -127,7 +127,7 @@ const mindMapData = {
                 children: [
                     { id: 't1', name: 'T1', tooltip: { title: 'T1: Limited Patch/Plaque', content: 'Patches, papules, or plaques covering <10% of the skin surface.' } },
                     { id: 't2', name: 'T2', tooltip: { title: 'T2: Generalized Patch/Plaque', content: 'Patches, papules, or plaques covering ≥10% of the skin surface.' } },
-                    { id: 't3', name: 'T3', tooltip: { title: 'T3: Tumor(s)', content: 'One or more tumors that are ≥1 cm in diameter.' } },
+                    { id: 't3', name: 'T3', tooltip: { title: 'T3: Tumor(s)', content: 'One or more solid or nodular lesions ≥1 cm in diameter with evidence of depth or vertical growth.' } },
                     { id: 't4', name: 'T4', tooltip: { title: 'T4: Erythroderma', content: 'Confluence of erythema covering ≥80% of the skin surface.' } }
                 ]
             },
@@ -154,9 +154,9 @@ const mindMapData = {
                 id: 'b_blood', name: 'B (Blood)',
                 tooltip: { title: 'B - Blood Involvement', content: 'Quantifies the burden of circulating malignant T-cells, primarily by flow cytometry.' },
                 children: [
-                    { id: 'b0', name: 'B0', tooltip: { title: 'B0: No Significant Involvement', content: 'Absence of significant blood involvement; absolute Sézary count <250/μL.' } },
-                    { id: 'b1', name: 'B1', tooltip: { title: 'B1: Low Blood Tumor Burden', content: 'Does not meet the criteria for B0 or B2.' } },
-                    { id: 'b2', name: 'B2', tooltip: { title: 'B2: High Blood Tumor Burden', content: 'A key criterion for Sézary Syndrome. Defined by ≥1000/μL circulating Sézary cells.' } }
+                    { id: 'b0', name: 'B0', tooltip: { title: 'B0: No Significant Involvement', content: 'Fewer than 250 aberrant T cells/μL on flow cytometry.' } },
+                    { id: 'b1', name: 'B1', tooltip: { title: 'B1: Low Blood Tumor Burden', content: '250 to fewer than 1,000 aberrant T cells/μL on flow cytometry.' } },
+                    { id: 'b2', name: 'B2', tooltip: { title: 'B2: High Blood Tumor Burden', content: 'At least 1,000 aberrant T cells/μL on flow cytometry. B2 alone does not establish Sézary syndrome.' } }
                 ]
             }
         ]
@@ -355,8 +355,8 @@ const mindMapData = {
                         id: 'targeted_biologics', name: 'Targeted Biologics',
                         tooltip: { title: 'Targeted Biologics & Antibody-Drug Conjugates', content: 'Modern agents targeting specific molecules on malignant cells.' },
                         children: [
-                            { id: 'brentuximab', name: 'Brentuximab Vedotin', tooltip: { title: 'Brentuximab Vedotin', content: '<ul><li><strong>Use:</strong> A preferred agent for tumor-stage MF, large cell transformation, and CD30+ LPDs.</li><li><strong>Mechanism:</strong> Antibody-drug conjugate targeting CD30.</li></ul>' } },
-                            { id: 'mogamulizumab', name: 'Mogamulizumab', tooltip: { title: 'Mogamulizumab', content: '<ul><li><strong>Use:</strong> A preferred agent for high-burden Sézary Syndrome and relapsed/refractory MF/SS.</li><li><strong>Mechanism:</strong> Monoclonal antibody targeting CCR4.</li></ul>' } }
+                            { id: 'brentuximab', name: 'Brentuximab Vedotin', tooltip: { title: 'Brentuximab Vedotin', content: 'Brentuximab vedotin targets CD30. Its US indication for adult CD30-expressing MF requires prior systemic therapy.' } },
+                            { id: 'mogamulizumab', name: 'Mogamulizumab', tooltip: { title: 'Mogamulizumab', content: 'Mogamulizumab targets CCR4. Its US indication is for adults with relapsed or refractory MF or Sézary syndrome after at least one prior systemic therapy.' } }
                         ]
                     },
                     {
@@ -390,8 +390,8 @@ const mindMapData = {
                         ]
                     },
                     {
-                        id: 'stage_ib_iia', name: 'Stage IB/IIA (≥10% BSA)',
-                        tooltip: { title: 'Stage IB / IIA Management', content: 'Requires therapies that can cover larger skin surface areas. Systemic therapy may be added for refractory disease.' },
+                        id: 'stage_ib_iia', name: 'Stages IB and IIA',
+                        tooltip: { title: 'Stage IB / IIA Management', content: 'Consider extent and thickness when selecting skin-directed treatment. Systemic therapy may be added for refractory disease.' },
                         children: [
                             { id: 'ib_primary', name: 'Primary Therapies', tooltip: { title: 'Primary Therapies for Stage IB/IIA', content: '<ul><li><strong>Phototherapy (PUVA):</strong> Preferred for thicker, more extensive plaques.</li><li><strong>TSEBT (Total Skin Electron Beam):</strong> Low-dose (10-12 Gy) is effective for widespread plaques.</li></ul>' } },
                             { id: 'ib_adjunctive', name: 'Adjunctive Systemic Therapies', tooltip: { title: 'Adjunctive Systemic Therapies for Stage IB/IIA', content: 'Added to skin-directed therapies for symptomatic or progressive disease. Low-toxicity agents like oral bexarotene are preferred initially.' } }
@@ -403,20 +403,20 @@ const mindMapData = {
                 id: 'advanced_mf', name: 'Advanced-Stage MF (IIB-IV) & SS',
                 tooltip: { title: 'Advanced-Stage MF & Sézary Syndrome', content: 'Management requires systemic therapy to control skin, blood, lymph node, and/or visceral involvement. Skin-directed therapies are often used adjunctively.' },
                 children: [
-                    { id: 'stage_iib', name: 'Stage IIB (Tumors)', tooltip: { title: 'Stage IIB Management (Tumors)', content: '<ul><li><strong>Limited Tumors:</strong> Localized radiation is the primary treatment.</li><li><strong>Generalized Tumors:</strong> <strong>Brentuximab vedotin</strong> is a preferred systemic option.</li></ul>' } },
+                    { id: 'stage_iib', name: 'Stage IIB (Tumors)', tooltip: { title: 'Stage IIB Management (Tumors)', content: 'Assess localized radiation for limited tumors. Review systemic options according to tumor burden, phenotype and previous therapy.' } },
                     {
-                        id: 'stage_iii_ss', name: 'Stage III (Erythroderma) & Sézary Syndrome',
-                        tooltip: { title: 'Stage III & SS Management', content: 'Treatment must target both widespread skin disease and systemic/blood involvement.' },
+                        id: 'stage_iii_ss', name: 'Stage III (Erythrodermic MF)',
+                        tooltip: { title: 'Stage III Management', content: 'Assess blood involvement and distinguish erythrodermic MF from Sézary syndrome.' },
                         children: [
-                            { id: 'ss_first', name: 'First-Line Systemic', tooltip: { title: 'First-Line Systemic Therapies for SS/Stage III', content: '<ul><li><strong>ECP (Extracorporeal Photopheresis):</strong> A standard of care, especially for SS.</li><li><strong>Mogamulizumab:</strong> Highly effective for clearing blood.</li></ul>' } },
-                            { id: 'ss_second', name: 'Second-Line Systemic', tooltip: { title: 'Second-Line Therapies for SS/Stage III', content: 'For refractory disease. Options include Romidepsin, Alemtuzumab, or Pembrolizumab.' } }
+                            { id: 'ss_first', name: 'First-Line Systemic', tooltip: { title: 'First-Line Systemic Therapies for Stage III', content: 'Consider extracorporeal photopheresis, bexarotene or interferon with the treating team.' } },
+                            { id: 'ss_second', name: 'Second-Line Systemic', tooltip: { title: 'Second-Line Therapies for Stage III', content: 'Review disease compartments and previous treatments with a cutaneous lymphoma specialist.' } }
                         ]
                     },
                     {
-                        id: 'stage_iv', name: 'Stage IV (Extracutaneous)',
-                        tooltip: { title: 'Stage IV Management (Nodal/Visceral)', content: 'Indicates aggressive disease requiring potent systemic therapy.' },
+                        id: 'stage_iv', name: 'Stage IV (Blood, nodal or visceral involvement)',
+                        tooltip: { title: 'Stage IV Management', content: 'Review systemic treatment, symptoms, prior therapy and transplant eligibility with the specialist team. Evaluate erythroderma, blood involvement and clonality separately for Sézary syndrome.' },
                         children: [
-                            { id: 'iv_primary', name: 'Primary Options', tooltip: { title: 'Primary Options for Stage IV', content: 'Agents with proven efficacy in advanced disease: <strong>Brentuximab vedotin, Romidepsin, Pralatrexate</strong>.' } },
+                            { id: 'iv_primary', name: 'Primary Options', tooltip: { title: 'Primary Options for Stage IV', content: 'Consider extracorporeal photopheresis for Sézary syndrome. Mogamulizumab targets CCR4. Its US indication is for adults with relapsed or refractory MF or Sézary syndrome after at least one prior systemic therapy.' } },
                             { id: 'iv_aggressive', name: 'Aggressive/Refractory', tooltip: { title: 'Aggressive or Refractory Stage IV', content: '<ul><li><strong>Single-Agent Chemo:</strong> Gemcitabine or liposomal doxorubicin for rapid disease control.</li><li><strong>Allogeneic HSCT:</strong> The only curative option, considered for eligible high-risk patients.</li></ul>' } }
                         ]
                     }

@@ -37,6 +37,7 @@ export async function mount(context) {
   let selectedPages = new Set()
   let previewRenderVersion = 0
   let previewRenderChain = Promise.resolve()
+  let previewPage = null
   const deletedPages = new Set()
   const pageRotations = new Map()
 
@@ -135,7 +136,7 @@ export async function mount(context) {
     const remaining = pageOrder.filter((page) => !deletedPages.has(page)).length
     preflightText.textContent = `Pages: ${loadedDocument.pageCount}. Reordered: ${pageOrder.some((page, index) => page !== index + 1) ? 'yes' : 'no'}. Rotations: ${rotatedCount}. Removed: ${removedCount}. Final pages: ${remaining}.`
     exportButton.disabled = remaining === 0
-    extractSelectionButton.disabled = selectedPages.size === 0
+    extractSelectionButton.disabled = !Array.from(selectedPages).some(page => !deletedPages.has(page))
   }
 
   const refreshBoardState = () => {
@@ -150,6 +151,7 @@ export async function mount(context) {
     if (!loadedDocument || !pageNumber) return
     await renderPreviewPage(loadedDocument.pdfJsDoc, pageNumber, previewCanvas)
     if (renderToken !== previewRenderVersion) return
+    // PDF.js already accounts for the source rotation in its viewport.
     const rotation = pageRotations.get(pageNumber) || 0
     previewCanvas.style.transform = `rotate(${rotation}deg)`
     previewCanvas.style.transformOrigin = 'center center'
@@ -157,6 +159,7 @@ export async function mount(context) {
 
   const schedulePreviewForPage = (pageNumber) => {
     if (!pageNumber) return previewRenderChain
+    previewPage = pageNumber
     const renderToken = ++previewRenderVersion
     previewRenderChain = previewRenderChain
       .then(async () => {
@@ -205,6 +208,12 @@ export async function mount(context) {
     if (!selectedPages.size) return
     const targetPages = Array.from(selectedPages)
     const before = targetPages.map((page) => deletedPages.has(page))
+    const toDelete = before.filter(deleted => !deleted).length
+    if (targetPages.length > 1 && toDelete) {
+      const restored = targetPages.length - toDelete
+      const message = `Remove ${toDelete} page(s)${restored ? ` and restore ${restored} page(s)` : ''} in this document? You can undo this change.`
+      if (!window.confirm(message)) return
+    }
 
     await commandStack.execute({
       do: async () => {
@@ -250,6 +259,7 @@ export async function mount(context) {
       commandStack.clear()
       refreshBoardState()
     }
+    if (['undo', 'redo', 'reset'].includes(action)) await schedulePreviewForPage(previewPage)
   })
 
   fileInput.addEventListener('change', async () => {
@@ -328,7 +338,8 @@ export async function mount(context) {
       const sourcePageNumber = pagesToExport[index]
       const rotation = pageRotations.get(sourcePageNumber) || 0
       if (rotation) {
-        page.setRotation(degrees(rotation))
+        const inherited = sourcePdf.getPage(sourcePageNumber - 1).getRotation().angle
+        page.setRotation(degrees(((inherited + rotation) % 360 + 360) % 360))
       }
       outputPdf.addPage(page)
     })

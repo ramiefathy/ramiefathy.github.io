@@ -2,6 +2,7 @@
   "id": "atopic-dermatitis",
   "title": "Atopic Dermatitis Mind Map",
   "defaultTab": "overview",
+  "diagramOnly": true,
   "theme": "atlas",
   "tabs": [{ "id": "overview", "name": "Overview" }],
   "diagrams": [],

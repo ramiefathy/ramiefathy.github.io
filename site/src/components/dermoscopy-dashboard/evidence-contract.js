@@ -1,3 +1,5 @@
+import { binaryCounts, diagnosisCounts } from './metrics.js';
+
 /** Arms are small positive integers; only an integer or its exact canonical decimal string is accepted. */
 function parseArm(value) {
   if (typeof value === 'number') return Number.isSafeInteger(value) ? value : NaN;
@@ -63,6 +65,46 @@ export function validateEvidence(payload) {
     const sums = byArm.get(parseArm(row.arm));
     if (row.n_trials !== sums.trials || !closeTo(row.accuracy, sums.correct / sums.trials) ||
         (row.correct !== undefined && row.correct !== sums.correct)) throw new Error('Arm summary disagrees with per-model counts.');
+  }
+  // The raw matrix supplies exact matches and binary outcomes. Adjusted scores
+  // have a separate numerator but must describe the same trials in every view.
+  const hasStrict = payload.modelArmTradeoffs.some((row) => row.strict_correct !== undefined);
+  for (const model of payload.modelSummary) {
+    const summary = payload.modelDiagCounts.filter((row) => row.model === model.model);
+    const raw = payload.confusionByModel.filter((row) => row.model === model.model);
+    const diagnoses = diagnosisCounts(payload, [model.model]);
+    const matrix = payload.modelDiagMatrix.find((entry) => entry.model === model.model);
+    const armMatrix = payload.modelArmMatrix.find((entry) => entry.model === model.model);
+    if (summary.length !== diagnoses.length || diagnoses.reduce((n, row) => n + row.scored, 0) !== model.correct) {
+      throw new Error('Diagnosis scores disagree with model totals.');
+    }
+    for (const row of diagnoses) {
+      const scored = summary.find((entry) => entry.diagnosis === row.diagnosis);
+      const n = raw.filter((entry) => entry.gt_parent === row.diagnosis).reduce((sum, entry) => sum + entry.count, 0);
+      if (!scored || !n || n !== row.n || !Number.isInteger(row.scored) || row.scored < row.exact || row.scored > n ||
+          !closeTo(scored.accuracy, row.scored / n) || !closeTo(matrix?.[scored.key], row.scored / n)) {
+        throw new Error('Diagnosis counts disagree with the confusion matrix or heatmap.');
+      }
+    }
+    let exact = 0;
+    for (const row of payload.modelArmTradeoffs.filter((entry) => entry.model === model.model)) {
+      if (!closeTo(armMatrix?.['arm' + row.arm], row.accuracy)) throw new Error('Arm accuracy disagrees with heatmap.');
+      if (!hasStrict) continue;
+      if (!Number.isInteger(row.strict_correct) || row.strict_correct < 0 || row.strict_correct > row.correct) {
+        throw new Error('Invalid exact-match count.');
+      }
+      exact += row.strict_correct;
+    }
+    if (hasStrict && exact !== diagnoses.reduce((n, row) => n + row.exact, 0)) {
+      throw new Error('Exact matches disagree with the raw diagonal.');
+    }
+    const outcomes = binaryCounts(payload, [model.model]);
+    if (outcomes.tp !== model.mal_tp || outcomes.fn !== model.mal_fn || outcomes.falseAlarms !== model.mal_fp ||
+        outcomes.negative - outcomes.falseAlarms !== model.mal_tn || outcomes.other !== model.other_count ||
+        !closeTo(model.sensitivity, outcomes.tp / outcomes.positive) ||
+        !closeTo(model.specificity, model.mal_tn / outcomes.negative)) {
+      throw new Error('Binary counts disagree with model outcomes.');
+    }
   }
   return true;
 }

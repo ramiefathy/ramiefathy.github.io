@@ -114,3 +114,14 @@ describe('DiagramsView — N3: empty→nonempty dataset transition', () => {
     expect(buttons[0].textContent).toContain('Alpha');
   });
 });
+
+it('closes the old diagram detail when switching and switching back', () => {
+  const { container } = render(<DiagramsView dataset={makeDataset([DIAGRAM_A, DIAGRAM_B])} />);
+  fireEvent.click(container.querySelector('.class-node__label')!);
+  expect(screen.getByRole('complementary')).toBeInTheDocument();
+  const buttons = container.querySelectorAll('.diagrams-view__index button');
+  fireEvent.click(buttons[1]);
+  expect(screen.queryByRole('complementary')).toBeNull();
+  fireEvent.click(buttons[0]);
+  expect(screen.queryByRole('complementary')).toBeNull();
+});

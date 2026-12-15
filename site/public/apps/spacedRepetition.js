@@ -142,7 +142,7 @@ export class SpacedRepetitionSystem {
 
         for (const [cardId, card] of this.cards) {
             if (finding && card.finding !== finding) continue;
-            if (card.nextReviewDate <= now) {
+            if (card.status !== 'new' && card.nextReviewDate <= now) {
                 dueCards.push(card);
             }
         }
@@ -176,6 +176,20 @@ export class SpacedRepetitionSystem {
         return newCards;
     }
 
+    // A review session is a fixed queue. Renders, new due dates and ratings must
+    // not reorder it or introduce the next batch while the user is studying.
+    startSession(finding, diagnoses, newLimit = 5) {
+        const byName = new Map(diagnoses.map(dx => [dx.name, dx]));
+        for (const name of byName.keys()) this.createCard(finding, name);
+        const due = this.getDueCards(finding);
+        const fresh = this.getNewCards(finding, Infinity)
+            .filter(card => byName.has(card.diagnosis)).slice(0, newLimit);
+        const unique = new Map([...due, ...fresh].map(card => [card.id, card]));
+        return [...unique.values()]
+            .filter(card => byName.has(card.diagnosis))
+            .map(card => ({ ...byName.get(card.diagnosis), finding, srsData: card }));
+    }
+
     /**
      * Get statistics for a finding or overall
      */
@@ -202,7 +216,7 @@ export class SpacedRepetitionSystem {
                 case 'review': reviewCards++; break;
             }
 
-            if (card.nextReviewDate <= now) {
+            if (card.status !== 'new' && card.nextReviewDate <= now) {
                 dueCards++;
             }
 
@@ -259,7 +273,7 @@ export class SpacedRepetitionSystem {
             for (const [cardId, card] of this.cards) {
                 if (finding && card.finding !== finding) continue;
                 const reviewDate = new Date(card.nextReviewDate);
-                if (reviewDate.toDateString() === date.toDateString()) {
+                if (card.status !== 'new' && reviewDate.toDateString() === date.toDateString()) {
                     dueCount++;
                 }
             }

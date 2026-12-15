@@ -23,7 +23,7 @@
           <h1>Biologic Monitoring Dashboard</h1>
           <p class="cl-page-subtitle">
             Searchable, filterable monitoring guidance for dermatology biologics and systemic immunomodulators. Built from
-            prescribing information and reference literature. Original dataset: September 23, 2025; targeted safety corrections: September 4, 2026. This is not a complete current-label validation.
+            prescribing information and reference literature. Original dataset: September 23, 2025; targeted safety corrections: December 15, 2026. This is not a complete current-label validation.
           </p>
           <aside id="clinical-safety-notice" class="clinical-safety-notice" aria-label="Clinical reference limitations">
             <p><strong>Educational reference—not patient-specific prescribing or clearance to start/refill treatment.</strong>
@@ -101,7 +101,9 @@
           <span class="label">Actions</span>
           <div class="action-buttons">
             <button class="primary-btn" type="button" id="view-toggle">Switch to table view</button>
-            <button class="secondary-btn" type="button" id="reset-filters">Reset filters</button>
+            <button class="secondary-btn" type="button" id="reset-filters">Reset filters (keep marks)</button>
+            <button class="primary-btn" type="button" id="new-encounter">New encounter</button>
+            <span role="status" id="mark-count"></span>
             <button class="secondary-btn" type="button" id="clear-checklists">Clear temporary checklists</button>
             <button class="secondary-btn" type="button" id="export-csv">Export CSV</button>
           </div>

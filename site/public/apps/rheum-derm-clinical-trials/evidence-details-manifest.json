@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
-  "revisionDate": "2026-08-12",
+  "revisionDate": "2026-12-15",
+  "evidenceDetailRevision": "2026-08-12",
   "scope": "Rheum-Derm Clinical Trials Evidence Dashboard listing identity and regimen detail enhancement",
   "sourceArtifact": {
     "studyCount": 214,
@@ -29,7 +30,8 @@
       "dose-not-reported": 89,
       "source-mismatch": 1
     },
-    "sourceMismatchQuarantined": 1
+    "sourceMismatchQuarantined": 1,
+    "recordsEligibleForComparisonAndExport": 213
   },
   "identityDispositions": [
     {
@@ -54,11 +56,11 @@
     }
   ],
   "enhancedArtifact": {
-    "htmlBytes": 1237210,
-    "htmlSha256": "5648daf1a29433105d1a4ec7b83b1bcdf3fdab201b05dbf49ee36d37e076d5a7"
+    "htmlBytes": 1259352,
+    "htmlSha256": "ddd9263f25097a330b320c2198fc7fc81016cddcfa5761d30898ba87f79f1280"
   },
   "releaseBoundaries": {
-    "engineeringVerification": "Passed: 5 Node contract tests, 4 focused Chromium tests, 217 repository Vitest tests, exact artifact hash checks, and a production Astro build on 2026-08-12.",
+    "priorEngineeringVerification": "Passed: 5 Node contract tests, 4 focused Chromium tests, 217 repository Vitest tests, exact artifact hash checks, and a production Astro build on 2026-08-12.",
     "clinicalFacultyReview": "Not performed; required before treating the normalized regimen text as clinically approved content.",
     "deployment": "Not deployed by this revision."
   }

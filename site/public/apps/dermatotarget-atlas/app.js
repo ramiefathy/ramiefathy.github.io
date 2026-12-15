@@ -201,9 +201,11 @@ function dataTable(rows, columns, { onRowClick = null, initialSort = null } = {}
   function renderBody() {
     let data = rows.slice();
     if (sortKey) {
+      const compare = columns.find((column) => column.key === sortKey)?.compare;
       data.sort((a, b) => {
+        if (compare) return compare(a, b) * sortDir;
         const va = a[sortKey], vb = b[sortKey];
-        if (va == null) return 1; if (vb == null) return -1;
+        if (va == null) return vb == null ? 0 : 1; if (vb == null) return -1;
         return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir;
       });
     }
@@ -331,7 +333,7 @@ views.disease = (key) => {
   // top targets table
   v.append(el("div", { class: "section" },
     el("h2", { class: "title" }, "Ranked targets"),
-    dataTable(ts, targetColumns(), { onRowClick: (r) => go(`#/target/${encodeURIComponent(r.gene)}`), initialSort: { key: "composite", dir: -1 } })));
+    dataTable(ts, targetColumns(), { onRowClick: (r) => go(targetHref(r)), initialSort: { key: "composite", dir: -1 } })));
   return v;
 };
 
@@ -343,8 +345,14 @@ function targetColumns() {
     { key: "composite", label: "Composite", num: true, render: (r) => miniScore(r.composite) },
     { key: "opportunity", label: "Class", render: (r) => oppBadge(r.opportunity) },
     { key: "genetics_score", label: "Genetics", num: true, render: (r) => fmt(r.components.genetics_score, 2), sort: false },
-    { key: "_readiness", label: "Readiness", sort: false, render: (r) => tierBadge(r.readiness) },
+    { key: "readiness", label: "Readiness", compare: compareReadiness, render: (r) => tierBadge(r.readiness) },
   ];
+}
+
+const tierRank = { caution: 1, tentative: 2, supported: 3, robust: 4 };
+function compareReadiness(a, b) {
+  return (tierRank[a.readiness.tier] ?? 0) - (tierRank[b.readiness.tier] ?? 0)
+    || a.gene.localeCompare(b.gene) || a.disease_key.localeCompare(b.disease_key);
 }
 
 views.targets = () => {
@@ -380,8 +388,8 @@ views.targets = () => {
       { key: "rank", label: "Rank", num: true },
       { key: "composite", label: "Composite", num: true, render: (r) => miniScore(r.composite) },
       { key: "opportunity", label: "Class", render: (r) => oppBadge(r.opportunity) },
-      { key: "_t", label: "Readiness", render: (r) => tierBadge(r.readiness) },
-    ], { onRowClick: (r) => go(`#/target/${encodeURIComponent(r.gene)}?d=${r.disease_key}`), initialSort: { key: "composite", dir: -1 } }));
+      { key: "readiness", label: "Readiness", compare: compareReadiness, render: (r) => tierBadge(r.readiness) },
+    ], { onRowClick: (r) => go(targetHref(r)), initialSort: { key: "composite", dir: -1 } }));
   }
   search.addEventListener("input", () => { state.q = search.value; apply(); });
   diseaseSel.addEventListener("change", () => { state.disease = diseaseSel.value; apply(); });
@@ -400,28 +408,18 @@ views.target = (gene, query) => {
   if (!pairs.length) { v.append(el("div", { class: "callout" }, `No scored pairs for ${esc(gene)}.`)); return v; }
 
   const preferredDisease = query?.get("d");
-  let active = preferredDisease ? pairs.find((p) => p.disease_key === preferredDisease) : pairs[0];
-  if (!active) active = pairs[0];
-  const t0 = pairs[0];
+  const active = pairs.find((p) => p.disease_key === preferredDisease) ?? pairs[0];
 
   v.append(el("div", { class: "page-head" },
-    el("h1", {}, el("span", { class: "gene", style: "font-family:var(--mono)" }, gene), t0.is_anchor ? el("span", { class: "anchor-flag" }, " ✦ anchor") : ""),
-    el("p", {}, t0.target_name + (t0.biotype ? ` · ${t0.biotype.replace(/_/g, " ")}` : ""))));
+    el("h1", {}, el("span", { class: "gene", style: "font-family:var(--mono)" }, gene), active.is_anchor ? el("span", { class: "anchor-flag" }, " ✦ anchor") : ""),
+    el("p", {}, active.target_name + (active.biotype ? ` · ${active.biotype.replace(/_/g, " ")}` : ""))));
 
   // disease selector for this gene
   v.append(el("div", { class: "chips section" }, pairs.map((p) =>
-    el("button", { class: "chip btn" + (p === active ? " active" : ""), onclick: () => { active = p; rerender(); } },
+    el("a", { class: "chip btn" + (p === active ? " active" : ""), href: targetHref(p), "aria-current": p === active ? "page" : null },
       `${p.disease_name} · #${p.rank} · ${fmt(p.composite, 2)}`))));
 
-  const body = el("div");
-  v.append(body);
-  function rerender() {
-    body.innerHTML = "";
-    // refresh chip active state
-    v.querySelectorAll(".chips.section .chip").forEach((c, i) => c.classList.toggle("active", pairs[i] === active));
-    body.append(renderTargetDetail(active));
-  }
-  rerender();
+  v.append(el("div", {}, renderTargetDetail(active)));
   return v;
 };
 
@@ -466,7 +464,7 @@ function renderTargetDetail(t) {
         { key: "rank", label: "Rank", num: true },
         { key: "composite", label: "Composite", num: true, render: (x) => miniScore(x.composite) },
         { key: "opportunity", label: "Class", render: (x) => oppBadge(x.opportunity) },
-        { key: "_t", label: "Readiness", render: (x) => tierBadge(x.readiness) },
+        { key: "readiness", label: "Readiness", compare: compareReadiness, render: (x) => tierBadge(x.readiness) },
       ], { initialSort: { key: "composite", dir: -1 } })));
   }
 
