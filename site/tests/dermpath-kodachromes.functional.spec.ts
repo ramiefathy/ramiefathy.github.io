@@ -45,8 +45,8 @@ test.describe('Dermpath Kodachromes Board Review app', () => {
     await expect(page.locator('#pos')).toHaveText('2/529')
     await expect(page.locator('.caselbl')).toHaveText('Case 001')
 
-    const imgLoaded = await page.locator('.imgframe img').evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)
-    expect(imgLoaded).toBe(true)
+    const img = page.locator('.imgframe img')
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
 
     // Verify zero annotation boxes, ROI toggles, or labeled slides
     await expect(page.locator('svg.roisvg')).toHaveCount(0)

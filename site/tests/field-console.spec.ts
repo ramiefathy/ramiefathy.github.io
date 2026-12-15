@@ -154,7 +154,10 @@ test('Apps catalog filter buttons work on /apps', async ({ page }) => {
   await page.goto('/apps')
   const filterButtons = page.locator('.apps-toolbar button[data-filter]')
   await expect(filterButtons.first()).toBeVisible()
-  await expect(filterButtons).toHaveCount(6)
+  await expect(filterButtons).toHaveCount(7)
+  await filterButtons.filter({ hasText: /Games/i }).click()
+  await expect(page.locator('.app-plate.cat-games:visible')).toContainText('Diloti')
+  await expect(page.locator('.app-plate.cat-clinical:visible')).toHaveCount(0)
 
   // Click a category filter and verify at least one app card remains visible
   await filterButtons.filter({ hasText: /Learning/i }).click()
