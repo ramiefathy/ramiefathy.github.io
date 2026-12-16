@@ -249,28 +249,31 @@
     "reviewNote": "Snapshot 12 Aug 2026 · Later updates dated separately"
   },
   {
-    "name": "MARGIN//WAR — Reference V2 (DRAFT)",
-    "slug": "margin-war-reference-v2",
-    "description": "A browser-first, education-only surgical-process simulation for an explicitly synthetic right-ala Mohs case. Remote test deployment; not for patient care, competence assessment, or clinical decision-making.",
+    "name": "MARGIN//WAR — Right Nasal Ala (v3)",
+    "slug": "margin-war",
+    "description": "Interactive Mohs surgery simulation with tissue mechanics, specimen handling, dermatopathology, and reconstruction. Guided, Independent, and Assessment modes for self-study; simulated case only.",
     "status": "active",
     "stack": [
       "Vanilla JS",
       "WebGL",
-      "Synthetic Fixtures"
+      "Tissue mechanics"
     ],
-    "href": "https://margin-war-reference-v2.pages.dev/?case=ala&mode=reference-v2&seed=424242",
-    "preview": "https://margin-war-reference-v2.pages.dev/?case=ala&mode=reference-v2&seed=424242",
+    "href": "/apps/margin-war/",
+    "preview": "/apps/margin-war/",
     "accent": [
       "#0f766e",
       "#b45309"
     ],
     "category": "learning",
-    "access": "Draft · Simulated cases",
+    "access": "Educational prototype · simulated case · not for patient care or competence assessment",
     "keywords": [
       "Mohs",
       "surgery",
       "simulation",
-      "reconstruction"
+      "reconstruction",
+      "dermatopathology",
+      "nasal ala",
+      "pathology"
     ]
   },
   {

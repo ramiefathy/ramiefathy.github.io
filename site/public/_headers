@@ -56,3 +56,5 @@
 /apps/dermpath-before-after/*
   X-Robots-Tag: noindex, nofollow, noarchive
 
+/apps/margin-war/*
+  X-Robots-Tag: noindex, nofollow, noarchive

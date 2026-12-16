@@ -146,7 +146,7 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "redirectTo": "/apps/dermpath-kodachromes/"
     },
     {
-      "label": "Rheum\u2013Derm Immune Atlas (redirect to rheumderm.ramiefathy.com)",
+      "label": "Rheum–Derm Immune Atlas (redirect to rheumderm.ramiefathy.com)",
       "route": "/apps/rheum-derm-immune-atlas/",
       "file": "site/public/apps/rheum-derm-immune-atlas/index.html",
       "category": "clinical-reference",
@@ -203,6 +203,14 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "file": "site/public/apps/dermatology-scribe/test-ui-enhancements.html",
       "category": "scribe",
       "requiresDownloads": false
+    },
+    {
+      "label": "MARGIN//WAR — Right Nasal Ala (v3)",
+      "route": "/apps/margin-war/",
+      "file": "site/public/apps/margin-war/index.html",
+      "category": "surgical-simulation",
+      "requiresDownloads": true,
+      "requiresPageTools": false
     }
   ],
   "externalApps": [
@@ -227,14 +235,6 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
     {
       "slug": "skinoculars",
       "canonicalUrl": "https://skinoculars.ramiefathy.com/",
-      "surfacesToCheck": [
-        "site/src/data/apps.json",
-        "site/src/pages/apps/index.astro"
-      ]
-    },
-    {
-      "slug": "margin-war-reference-v2",
-      "canonicalUrl": "https://margin-war-reference-v2.pages.dev/",
       "surfacesToCheck": [
         "site/src/data/apps.json",
         "site/src/pages/apps/index.astro"
@@ -352,8 +352,7 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "file": "site/public/apps/dermpath-before-after/index.html",
       "category": "internal-unlisted",
       "requiresDownloads": false
-    }
-,
+    },
     {
       "label": "PsO-PsA therapy compendium (unlisted, password-protected; published by ramiefathy/psopsa-algo)",
       "route": "/tools/rx-88b7pf8328/",
