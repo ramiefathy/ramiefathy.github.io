@@ -20,7 +20,7 @@ The website uses two files under `site/public/apps/margin-war/`. Deploy both as 
 
 ## Release verification
 
-- `index.html` has SHA-256 `3048f5b929dd5382c7478464153b49f23fc14b5d815d80fc5dc247e944084ea4`.
+- `index.html` has SHA-256 `512006a7988cdc0df190c6e2b8e2f9044e0267410c1351cbdfcb97e28436984c`.
 - `tissue-a35ee70c0637.js` has SHA-256 `a35ee70c0637113c26b512986320b1a11066b68b117c739979598a2f5266ce00`.
 - Rebuild the v3.3 editable source with `npm ci` and `npm run build`. Run `npm test`, `npm run test:slides` and `python tests/alignment.py --extended` with Python Playwright and Chromium installed. The extended test exercises mounted margins, masks, marks and patient mapping. Set `ALA_URL` for end-to-end deployment checks.
 - The web build uses the site's embedded IBM Plex Sans font from `site/public/apps/shared/fonts/IBMPlexSans-Regular.woff2` under SIL OFL 1.1. Help and the atlas include asset credits and licensing.
