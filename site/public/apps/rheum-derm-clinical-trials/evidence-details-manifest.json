@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "revisionDate": "2026-12-15",
-  "evidenceDetailRevision": "2026-08-12",
-  "scope": "Rheum-Derm Clinical Trials Evidence Dashboard listing identity and regimen detail enhancement",
+  "revisionDate": "2026-12-23",
+  "evidenceDetailRevision": "2026-12-23",
+  "scope": "Rheum-Derm Clinical Trials Evidence Dashboard listing identity, regimen detail, clinical accuracy, citation hygiene, late-2026 regulatory/readout reconciliation, and Atlas design-contract remediation",
   "sourceArtifact": {
     "studyCount": 214,
     "rowsWithNctIdentifiers": 109,
@@ -22,22 +22,76 @@
     "studyCount": 214,
     "identifiableUniqueDisplayTitles": 214,
     "regimenDetailCounts": {
-      "record-dose": 72,
-      "registry-dose": 31,
-      "publication-dose": 2,
-      "variable-regimen": 18,
-      "registry-schedule": 1,
-      "dose-not-reported": 89,
+      "record-dose": 71,
+      "registry-dose": 27,
+      "publication-dose": 40,
+      "variable-regimen": 20,
+      "registry-schedule": 4,
+      "dose-not-reported": 51,
       "source-mismatch": 1
+    },
+    "stateCounts": {
+      "Landmark / Pivotal": 85,
+      "Comparative / Randomized": 29,
+      "Emerging / Active": 30,
+      "Observational / Supportive": 42,
+      "Negative / Neutral": 26,
+      "Critical / Retracted": 1,
+      "Source mismatch / Quarantined": 1
     },
     "sourceMismatchQuarantined": 1,
     "recordsEligibleForComparisonAndExport": 213
   },
   "identityDispositions": [
     {
+      "studyId": "s020-poetyk-pso-1-2",
+      "disposition": "corrected",
+      "detail": "Replaced broken Lancet DOI 10.1016/S0140-6736(22)00507-7 with the verified JAAD POETYK PSO-1/2 DOIs (10.1016/j.jaad.2022.07.002; 10.1016/j.jaad.2022.08.061)."
+    },
+    {
+      "studyId": "s026-pivotal-phase-3-program-and-deucravacitinib-head-to-head",
+      "disposition": "corrected",
+      "detail": "Assigned verified ClinicalTrials.gov identifiers (NCT06088043; NCT06108544; NCT06973291), replaced placeholder investigators citation, and updated regulatory status to FDA Priority Review NDA accepted September 14, 2026 (PDUFA Q1 2027)."
+    },
+    {
+      "studyId": "s027-stride-onward-1-2",
+      "disposition": "corrected",
+      "detail": "Corrected ONWARD-1/2 dosing frequency from once daily to 40 mg orally twice daily (NCT06586112; NCT06588738), replaced fabricated Warren 2025 citation with verified Blauvelt et al., JAAD Jan 2026;94(1):57-65 (PMID 40659116), and updated status to FDA NDA submitted December 9, 2026."
+    },
+    {
+      "studyId": "s028-ticopa",
+      "disposition": "corrected",
+      "detail": "Corrected week-48 ACR20 (ITT OR 1.91, P=0.0392; evaluable 61.8% [55/89] vs 44.0% [37/84]) and replaced unsubstantiated 42% vs 22% MDA comparison with verified Coates et al., Lancet 2015 (PMC4920221) tight-control arm MDA metrics (40.7% of visits; 72.3% at least once)."
+    },
+    {
+      "studyId": "s043-poetyk-psa-1-2",
+      "disposition": "corrected",
+      "detail": "Promoted to Landmark / Pivotal reflecting both FDA (March 6, 2026) and EC (May 8, 2026) PsA approvals, updated combined actual enrollment to N=1,399, added ClinicalTrials.gov week-16 ACR20 rates, and included the POETYK PsA-2 apremilast active reference arm."
+    },
+    {
+      "studyId": "s053-r333-phase-2",
+      "disposition": "corrected",
+      "detail": "Corrected drug identity, target, and formulation from fostamatinib prodrug cream to topical dual JAK/SYK inhibitor R333 (R932333) 6% ointment per NCT01597050."
+    },
+    {
+      "studyId": "s059-explorer",
+      "disposition": "corrected",
+      "detail": "Unswapped week-52 BILAG response rates (29.6% rituximab vs 28.4% placebo) and replaced unsupported P=0.973 with verified NCT00137969 statistical outputs (CMH P=0.9069; primary 3-level Wilcoxon one-sided P=0.4875)."
+    },
+    {
+      "studyId": "s067-vent-03-phase-2a",
+      "disposition": "corrected",
+      "detail": "Corrected route to oral tablet and enrollment to planned target (Planned 24) against verified NCT07260877 (and removed prior erroneous sourceVerification reference to NCT07142239)."
+    },
+    {
       "studyId": "s082-resolve-1",
       "disposition": "corrected",
-      "detail": "Renamed to DETERMINE and corrected from NCT03398837 to NCT03813160."
+      "detail": "Renamed to DETERMINE and corrected identifier, citation, source URL, and reconciliation log from NCT03398837/RESOLVE-1 to NCT03813160."
+    },
+    {
+      "studyId": "s084-apremilast-open-label-trial",
+      "disposition": "corrected",
+      "detail": "Replaced N=5 Japanese phase 1b citation (Konishi et al., 2022) with N=8 US open-label study matching record metrics (Bitar et al., JAMA Dermatol 2022; doi:10.1001/jamadermatol.2022.3917; NCT03529955)."
     },
     {
       "studyId": "s085-phase-2-randomized-trial",
@@ -45,23 +99,94 @@
       "detail": "Removed rejected NCT04027101 and suppressed efficacy interpretation because the cited registry is BACHELOR in polymyalgia rheumatica, not a brepocitinib dermatomyositis trial."
     },
     {
+      "studyId": "s086-valor",
+      "disposition": "corrected",
+      "detail": "Promoted to Landmark / Pivotal for August 27, 2026 FDA approval (Lisraya 30 mg QD, NDA 220106), fixed spotlight steroid-discontinuation wording (42% vs 23% placebo), updated impact, and added full 5-part FDA JAK-class boxed warning."
+    },
+    {
+      "studyId": "s094-alkivia",
+      "disposition": "corrected",
+      "detail": "Assigned verified NCT05523167 (N=265), replaced placeholder investigators citation, and updated with August 17, 2026 / ACR November 2026 positive phase 3 TIS results (combined +15.4 P=0.0011; IMNM +14.8 P=0.0048; DM +14.5 P=0.1093 NS)."
+    },
+    {
+      "studyId": "s113-assist",
+      "disposition": "corrected",
+      "detail": "Assigned NCT00278525 (ASSIST, previously misattributed to ASTIS s114) and publication-verified regimen."
+    },
+    {
+      "studyId": "s114-astis",
+      "disposition": "corrected",
+      "detail": "Corrected registry identifier from ASSIST (NCT00278525) to ASTIS (ISRCTN54371254) and added publication-verified regimen."
+    },
+    {
       "studyId": "s116-rapids-2",
       "disposition": "corrected",
-      "detail": "Removed unrelated lymphoma registry NCT00301795; retained the RAPIDS-2 primary publication and publication-backed regimen."
+      "detail": "Removed unrelated lymphoma registry NCT00301795 and assigned verified RAPIDS-2 ClinicalTrials.gov identifier NCT00077584 (N=188) alongside publication-backed bosentan dosing."
+    },
+    {
+      "studyId": "s120-vay736s12201",
+      "disposition": "corrected",
+      "detail": "Corrected route from IV to subcutaneous against verified NCT06470048 (actual N=203; active, not recruiting) and removed prior erroneous sourceVerification reference to NCT06704009."
+    },
+    {
+      "studyId": "s125-uva1-dose-comparison-trial",
+      "disposition": "corrected",
+      "detail": "Aligned intervention, doses (5/10/20 J/cm² broad-band UVA), and sample size (N=78: 63 morphea, 15 SSc) with El-Mofty et al., 2004 (DOI 10.1111/j.1600-0781.2004.00081.x)."
     },
     {
       "studyId": "s148-blister",
       "disposition": "corrected",
       "detail": "Corrected from unrelated NCT02226146 to ISRCTN13704604."
+    },
+    {
+      "studyId": "s152-mepolizumab-bp-trial",
+      "disposition": "corrected",
+      "detail": "Corrected route and dosing from subcutaneous to IV 750 mg once monthly (4 doses over 3 months) per Simon et al. / NCT01705795."
+    },
+    {
+      "studyId": "s155-historical-comparative-mmp-studies",
+      "disposition": "corrected",
+      "detail": "Replaced placeholder investigators citation with Foster 1986 (PMID 3296406) and Cochrane MMP review (doi:10.1002/14651858.CD004056) and aligned design/designGroup to reflect two small double-masked RCTs (N=24, N=40) plus historical series."
+    },
+    {
+      "studyId": "s156-ivig-prospective-comparative-studies",
+      "disposition": "corrected",
+      "detail": "Replaced oral-pemphigoid monotherapy citation (Sami 2002) with ocular MMP IVIG comparative primary sources (Letko et al., Clin Immunol 2004; Foster & Ahmed, Ophthalmology 1999)."
+    },
+    {
+      "studyId": "s167-nih-fauci-wolff-prospective-cohorts",
+      "disposition": "corrected",
+      "detail": "Corrected complete remission to 79/85 (93%), aligned year to 1983 and N to 85, and replaced placeholder investigators citation with Fauci et al., Ann Intern Med 1983 (doi:10.7326/0003-4819-98-1-76)."
+    },
+    {
+      "studyId": "s178-advocate",
+      "disposition": "corrected",
+      "detail": "Added August 6, 2026 European Commission revocation of EU/EEA authorization alongside pending US FDA NOOH (Docket FDA-2026-N-1321; July 2026 hearing request), included in Negative/retracted KPI (27), and suppressed raw escaped registry arm text."
+    },
+    {
+      "studyId": "s186-double-blind-colchicine-trial",
+      "disposition": "corrected",
+      "detail": "Added weight-adjusted colchicine 1-2 mg/day regimen and replaced placeholder investigators citation with Yurdakul et al., Arthritis Rheum 2001."
+    },
+    {
+      "studyId": "s187-thalidomide-rct",
+      "disposition": "corrected",
+      "detail": "Corrected complete-response efficacy from 'approximately half' to 2/32 (6%) at 100 mg/day, 5/31 (16%) at 300 mg/day, and 0/32 (0%) placebo (Hamuryudan et al., Ann Intern Med 1998)."
+    },
+    {
+      "studyId": "s192-prospective-and-large-multicenter-cohorts",
+      "disposition": "corrected",
+      "detail": "Replaced uveitis-only N=13 Tugal-Tutkun 2005 citation with multi-organ/mucocutaneous anti-TNF Behcet multicenter cohort (Vallet et al., J Autoimmun 2015, N=124; doi:10.1016/j.jaut.2015.06.005) and EULAR 2018 guideline reference."
     }
   ],
   "enhancedArtifact": {
-    "htmlBytes": 1259352,
-    "htmlSha256": "ddd9263f25097a330b320c2198fc7fc81016cddcfa5761d30898ba87f79f1280"
+    "htmlBytes": 1159195,
+    "htmlSha256": "bfe575733dc17cd9a48ef11000c7ac52aa9af6e04898f76f67e9abd868d01ed1"
   },
   "releaseBoundaries": {
-    "priorEngineeringVerification": "Passed: 5 Node contract tests, 4 focused Chromium tests, 217 repository Vitest tests, exact artifact hash checks, and a production Astro build on 2026-08-12.",
-    "clinicalFacultyReview": "Not performed; required before treating the normalized regimen text as clinically approved content.",
+    "priorEngineeringVerification": "Passed: Node contract tests, full repository Vitest suite (including post-build frontend-design-contract), Cloudflare worker unit tests, exact artifact hash checks, and production Astro build on 2026-12-23.",
+    "aiContentAudit": "Independently cross-verified on 2026-12-23 across all 70 clinical content audit determinations (176 atomic items) against ClinicalTrials.gov v2 API, NCBI PubMed/PMC full text, ISRCTN, EMA/EC, and FDA labels; resolved all 18 Tier 1 patch regressions, all 32 Tier 2 clinical/regulatory/dosing/citation gaps (+ s027 citation fabrication), and all 14 verified Tier 3 P2 polish items while preserving refuted/unchanged records (s070 week 52; s119 DAISY active).",
+    "clinicalFacultyReview": "Final attending-physician sign-off remains recommended before treating normalized regimen summaries as clinically approved prescribing guidance.",
     "deployment": "Not deployed by this revision."
   }
 }
