@@ -1,0 +1,8 @@
+---
+import MainLayout from '../../../../themes/clinic/layouts/MainLayout.astro';
+import Apps from '../../../../themes/clinic/components/Apps.jsx';
+import { apps } from '../../../../themes/clinic/lib/atlasCatalog.js';
+---
+<MainLayout path="/apps" title="Apps & Projects – Ramie Fathy, MD" description="Clinical software, teaching tools, references and games by Ramie Fathy, MD.">
+  <Apps client:load apps={apps} />
+</MainLayout>

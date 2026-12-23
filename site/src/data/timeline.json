@@ -2,63 +2,83 @@
   "milestones": [
     {
       "id": "princeton",
-      "year": 2013,
-      "endYear": null,
+      "year": 2012,
+      "endYear": 2016,
       "title": "Princeton University",
       "subtitle": "AB in Molecular Biology",
-      "description": "Graduated Summa Cum Laude with Phi Beta Kappa honors. Research focused on optogenetics and neural circuitry.",
+      "description": "Graduated Summa Cum Laude with Phi Beta Kappa and Sigma Xi honors. Senior thesis with Mala Murthy, PhD on neural circuitry governing persistent internal states (eLife, 2020).",
       "type": "education",
-      "highlights": ["Summa Cum Laude", "Phi Beta Kappa", "Molecular Biology"]
+      "highlights": ["Summa Cum Laude", "Phi Beta Kappa", "Sigma Xi"]
     },
     {
       "id": "penn-med",
       "year": 2017,
-      "endYear": null,
+      "endYear": 2022,
       "title": "Penn Medicine",
       "subtitle": "MD, Perelman School of Medicine",
-      "description": "Elected to Alpha Omega Alpha Honor Medical Society. Curriculum Representative for the Class of 2017.",
+      "description": "Elected to Alpha Omega Alpha; Twenty-First Century Gamble Endowed Scholar (full-tuition merit scholarship). Elected Curriculum Representative for the Class of 2021.",
       "type": "education",
-      "highlights": ["Alpha Omega Alpha", "Curriculum Representative"]
+      "highlights": ["Alpha Omega Alpha", "Gamble Endowed Scholar", "Class of 2021 Rep"]
     },
     {
       "id": "covid-response",
       "year": 2020,
-      "endYear": null,
+      "endYear": 2021,
       "title": "COVID-19 Response",
       "subtitle": "Founder & Director, POHPS",
-      "description": "Founded the Philadelphia Organization of Health Professions Students to coordinate volunteer response during the pandemic.",
+      "description": "Founded the Philadelphia Organization of Health Professions Students, coordinating over 2,000 students for pandemic PPE and community telehealth efforts.",
       "type": "leadership",
-      "highlights": ["Volunteer Coordination", "Community Health"]
+      "highlights": ["2,000+ Volunteers", "Community Health"]
+    },
+    {
+      "id": "mgh-fellow",
+      "year": 2021,
+      "endYear": 2022,
+      "title": "Massachusetts General Hospital",
+      "subtitle": "Research Fellow in Dermatology",
+      "description": "Investigated cutaneous COVID-19 vaccine reactions and subepidermal blistering eruptions using the AAD/ILDS international dermatology registry.",
+      "type": "research",
+      "highlights": ["Harvard Medical School", "AAD/ILDS Registry"]
     },
     {
       "id": "hopkins-residency",
-      "year": 2022,
+      "year": 2023,
       "endYear": 2026,
       "title": "Johns Hopkins",
       "subtitle": "Dermatology Residency",
-      "description": "Dermatology Resident Physician, completed 2026. Vice President of Resident Affairs, Johns Hopkins House Staff Council.",
+      "description": "Dermatology Resident Physician (following preliminary internal medicine internship at Pennsylvania Hospital, 2022–2023). Three-time Best Lecture Award recipient; ABD board-certified (2026).",
       "type": "training",
-      "highlights": ["Dermatology", "Resident Leadership", "Medical Dermatology"]
+      "highlights": ["ABD Board-Certified", "Best Lecture Award ×3", "Medical Dermatology"]
     },
     {
-      "id": "aad-council",
-      "year": 2025,
-      "endYear": 2027,
-      "title": "AAD Council",
-      "subtitle": "Council on Science and Research",
-      "description": "Member of the American Academy of Dermatology Council on Science and Research.",
+      "id": "glass-health",
+      "year": 2023,
+      "endYear": 2025,
+      "title": "Glass Health",
+      "subtitle": "AI Clinical Fellow & Project Lead",
+      "description": "Led development and clinical validation of LLM-based point-of-care decision support tools; also collaborates with industry-leading AI labs on clinical evaluation.",
       "type": "leadership",
-      "highlights": ["National Leadership", "Research Policy"]
+      "highlights": ["Clinical AI Validation", "Decision Support"]
+    },
+    {
+      "id": "aad-leadership",
+      "year": 2024,
+      "endYear": null,
+      "title": "American Academy of Dermatology",
+      "subtitle": "National Committees & Video Series",
+      "description": "Deputy Chair & Therapeutics Section Editor, Video Series Workgroup (2026–); Member, DataDerm Oversight Committee (2025–); Member, Council on Science & Research (2024–).",
+      "type": "leadership",
+      "highlights": ["Video Series Deputy Chair", "DataDerm Oversight", "Science & Research"]
     },
     {
       "id": "mgb-fellowship",
       "year": 2026,
       "endYear": null,
-      "title": "Mass General Brigham",
-      "subtitle": "Rheumatology-Dermatology Fellowship",
-      "description": "Rheumatology-dermatology fellow (PGY-5) studying generative AI in medicine with Dr. Adam Rodman's research lab.",
+      "title": "Mass General Brigham & BIDMC",
+      "subtitle": "Dermatology–Rheumatology Fellowship & Rodman Lab",
+      "description": "Dermatology–rheumatology fellow at Brigham & Women’s / MGH (Harvard Medical School) and visiting researcher in Dr. Adam Rodman’s Clinical Reasoning and AI Evaluation Lab at BIDMC.",
       "type": "fellowship",
-      "highlights": ["Rheumatology-Dermatology", "AI in Medicine", "Adam Rodman Lab"]
+      "highlights": ["Rheumatology–Dermatology", "Clinical AI Evaluation", "NEJM AI Reviewer"]
     }
   ],
   "typeConfig": {
@@ -74,7 +94,7 @@
     },
     "fellowship": {
       "color": "#8b5cf6",
-      "bgColor": "rgba(139, 92, 246, 0.1)",
+      "bgColor": "rgba(139, 130, 246, 0.1)",
       "icon": "🔬"
     },
     "leadership": {

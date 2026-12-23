@@ -1,0 +1,58 @@
+---
+import MainLayout from '../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../themes/stain/components/Header.jsx';
+import Opening from '../../../themes/stain/components/Opening.astro';
+import Icon from '../../../themes/stain/components/Icon.astro';
+import posts from '../../../data/blog.json';
+import { dayMonth, longDate } from '../../../themes/stain/lib/dates.js';
+
+const sorted = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+const [featured] = sorted;
+/* tags are [subject, outlet, kind] */
+const outlets = [...new Set(sorted.map((p) => p.tags[1]))].map((name) => ({ name, count: sorted.filter((p) => p.tags[1] === name).length }));
+const years = [...new Set(sorted.map((p) => p.date.slice(0, 4)))];
+---
+<MainLayout title="Writing – Ramie Fathy, MD" description="Essays and media features by Dr. Ramie Fathy.">
+  <Header client:load path="/blog" />
+  <main id="main-content" tabindex="-1">
+    <Opening title="Essays and media." lead="Periodic essays and media features." tissue={{ site: 'scalp', seed: 5, surface: 62, scale: 0.7 }} />
+
+    <section class="band wrap feature" aria-labelledby="featured-essay">
+      <h2 id="featured-essay"><a href={featured.href} target="_blank" rel="noreferrer">{featured.title}</a></h2>
+      <div>
+        <p class="feature__when">{featured.tags[1]}, {longDate(featured.date)}</p>
+        <p class="lead">{featured.summary}</p>
+        <a class="btn btn--main" href={featured.href} target="_blank" rel="noreferrer">Read on {featured.tags[1]}<Icon name="out" /></a>
+      </div>
+    </section>
+
+    <section class="band wrap" aria-labelledby="archive" data-essays>
+      <div class="topline">
+        <h2 id="archive">All essays and features</h2>
+        <div class="picks" role="group" aria-label="Filter by outlet">
+          <button type="button" class="pick" aria-pressed="true" data-outlet="">All <span>{sorted.length}</span></button>
+          {outlets.map((o) => <button type="button" class="pick" aria-pressed="false" data-outlet={o.name}>{o.name} <span>{o.count}</span></button>)}
+        </div>
+      </div>
+      <p class="sr-only" role="status" data-tally></p>
+      {years.map((year) => (
+        <div class="essays__year">
+          <h3>{year}</h3>
+          <ol>
+            {sorted.filter((p) => p.date.startsWith(year)).map((post) => (
+              <li class="essay" data-from={post.tags[1]}>
+                <h4><a href={post.href} target="_blank" rel="noreferrer">{post.title}</a></h4>
+                <p class="essay__from"><b>{post.tags[1]}</b><span>{dayMonth(post.date)}</span></p>
+                <p>{post.summary}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </section>
+  </main>
+  <script>
+    import { initEssays } from '../../../themes/stain/scripts/writing.js';
+    initEssays(document);
+  </script>
+</MainLayout>

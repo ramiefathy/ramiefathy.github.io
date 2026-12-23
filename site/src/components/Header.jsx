@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CommandPalette from './CommandPalette.jsx';
 import { lockScroll, unlockScroll } from '../lib/scrollLock.js';
 
@@ -13,8 +13,9 @@ const NAV_LINKS = [
 
 function isActiveLink(pathname, href) {
   if (!pathname || !href) return false;
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const clean = pathname.replace(/^\/v\/(console|clinic|stain)(?=\/|$)/, '') || '/';
+  if (href === '/') return clean === '/';
+  return clean === href || clean.startsWith(`${href}/`);
 }
 
 const CLOCK_FORMATTER = new Intl.DateTimeFormat('en-US', {
@@ -45,6 +46,8 @@ const Header = () => {
   const [activePath, setActivePath] = useState('');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const clock = useClock();
+  const drawer = useRef(null);
+  const menuButton = useRef(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -59,7 +62,7 @@ const Header = () => {
   useEffect(() => {
     const onKeyDown = (event) => {
       const key = event.key?.toLowerCase();
-      if (key !== 'k') return;
+      if (key !== 'k' || drawer.current?.open) return;
       const bareKeyIsSafe =
         !event.metaKey &&
         !event.ctrlKey &&
@@ -75,19 +78,20 @@ const Header = () => {
   }, []);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-
-    if (menuOpen) lockScroll();
-
+    if (!menuOpen) return;
+    const dialog = drawer.current;
+    const opener = menuButton.current;
+    const wide = window.matchMedia('(min-width: 901px)');
+    const onResize = () => { if (wide.matches) setMenuOpen(false); };
+    wide.addEventListener('change', onResize);
+    lockScroll();
+    dialog.showModal();
+    dialog.querySelector('a')?.focus();
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      if (menuOpen) unlockScroll();
+      wide.removeEventListener('change', onResize);
+      dialog.close();
+      unlockScroll();
+      opener?.focus({ preventScroll: true });
     };
   }, [menuOpen]);
 
@@ -117,7 +121,7 @@ const Header = () => {
         </span>
       </div>
       <div className="header-inner">
-        <a href="/" aria-label="Ramie Fathy home" className="header-logo">
+        <a href="/" aria-label="Ramie Fathy, MD — Home" className="header-logo">
           <img src="/favicon.ico" width="32" height="32" alt="Ramie Fathy logo" />
           <span>Ramie Fathy, MD</span>
         </a>
@@ -137,6 +141,7 @@ const Header = () => {
         <div className="header-actions">
           <button
             type="button"
+            ref={menuButton}
             className="header-menu"
             aria-label="Toggle navigation"
             aria-expanded={menuOpen}
@@ -152,7 +157,21 @@ const Header = () => {
           </button>
         </div>
       </div>
-      <div className={`header-drawer ${menuOpen ? 'is-open' : ''}`} id="mobile-navigation">
+      <dialog ref={drawer} className="header-drawer" id="mobile-navigation" aria-label="Mobile navigation"
+        onCancel={(event) => { event.preventDefault(); closeMenu(); }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) closeMenu();
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const stops = event.currentTarget.querySelectorAll('button, a[href]');
+          const first = stops[0], last = stops[stops.length - 1];
+          if (document.activeElement === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }}>
+        <button type="button" className="header-drawer__close" onClick={closeMenu}>Close navigation</button>
         <nav className="header-drawer__nav" aria-label="Mobile navigation">
           {NAV_LINKS.map((link) => (
             <a
@@ -167,8 +186,7 @@ const Header = () => {
             </a>
           ))}
         </nav>
-      </div>
-      {menuOpen && <button type="button" className="header-drawer__backdrop" aria-label="Close navigation" onClick={closeMenu}></button>}
+      </dialog>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </header>
   );

@@ -40,7 +40,7 @@
   <g transform="translate(80 74)">
     <circle cx="5" cy="5" r="5" fill="#ff6b4a"/>
     <text x="22" y="10" fill="#f2f4f6" font-family="Space Mono, monospace" font-size="13" letter-spacing="1.6">ramie fathy, md</text>
-    <text x="205" y="10" fill="#8a94a0" font-family="Space Mono, monospace" font-size="13" letter-spacing="1.6">· johns hopkins dermatology</text>
+    <text x="205" y="10" fill="#8a94a0" font-family="Space Mono, monospace" font-size="13" letter-spacing="1.6">· Mass General Brigham / HMS</text>
     <text x="1040" y="10" text-anchor="end" fill="#8a94a0" font-family="Space Mono, monospace" font-size="13" letter-spacing="1.6">ramiefathy.com</text>
   </g>
   <line x1="80" y1="98" x2="1120" y2="98" stroke="#1b222c" stroke-width="1"/>
@@ -63,5 +63,5 @@
   </text>
 
   <line x1="80" y1="568" x2="1120" y2="568" stroke="#1b222c" stroke-width="1"/>
-  <text x="80" y="596" fill="#8a94a0" font-family="Space Mono, monospace" font-size="12" letter-spacing="2">12 PAPERS · 12 BROWSER-BASED INSTRUMENTS · BALTIMORE</text>
+  <text x="80" y="596" fill="#8a94a0" font-family="Space Mono, monospace" font-size="12" letter-spacing="2">18 PAPERS · 15 BROWSER-BASED INSTRUMENTS · BOSTON</text>
 </svg>

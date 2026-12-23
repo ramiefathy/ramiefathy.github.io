@@ -1,9 +1,9 @@
 {
   "name": "Ramie Fathy, MD",
   "title": "Dermatologist, AI Researcher, Writer",
-  "summary": "Dermatologist and rheumatology–dermatology fellow at Mass General Brigham. I build clinical AI tools and study how they should, and should not, be used at the bedside.",
+  "summary": "Board-certified dermatologist and dermatology–rheumatology fellow at Brigham and Women’s Hospital / Massachusetts General Hospital (Harvard Medical School). I build clinical AI tools and study how they should, and should not, be used at the bedside.",
   "location": "Boston, Massachusetts",
-  "affiliation": "Mass General Brigham",
+  "affiliation": "Mass General Brigham · Harvard Medical School",
   "callToActions": [
     { "label": "Explore the apps", "href": "/apps" },
     { "label": "Read the research", "href": "/research" }
@@ -11,23 +11,157 @@
   "consoleIntro": "building clinical AI tools. testing whether they belong at the bedside.",
   "activity": [
     "evaluating vision-language models on dermoscopic images…",
+    "benchmarking clinical reasoning and calibration at BIDMC…",
     "drafting a clinic note from live audio…",
-    "scheduling spaced repetition across the dermpath curriculum…",
     "writing about what AI gets wrong at the bedside…"
   ],
   "facts": [
-    { "key": "now", "lead": "Rheumatology–dermatology fellowship", "rest": ", Mass General Brigham — Rodman Lab, PGY-5" },
-    { "key": "residency", "lead": "Johns Hopkins Dermatology", "rest": ", completed 2026" },
-    { "key": "service", "lead": "AAD Council on Science & Research", "rest": ", 2025–2027" },
-    { "key": "training", "lead": "Princeton AB, molecular biology", "rest": " · Penn MD" }
+    { "key": "now", "lead": "Dermatology–rheumatology fellowship", "rest": ", Brigham & Women’s / MGH (HMS) · Visiting Researcher, Rodman Lab (BIDMC)" },
+    { "key": "residency", "lead": "Johns Hopkins Dermatology", "rest": ", 2023–2026 · Board-certified (ABD, 2026)" },
+    { "key": "service", "lead": "AAD leadership & peer review", "rest": " — Video Series Deputy Chair · DataDerm · CSR · NEJM AI" },
+    { "key": "training", "lead": "Princeton AB, molecular biology", "rest": " (Summa Cum Laude) · Penn MD (AOA, Gamble Scholar)" }
   ],
   "about": {
-    "intro": "I am a dermatologist and rheumatology–dermatology fellow at Mass General Brigham, with clinical interests in inflammatory and complex medical dermatology, dermatopathology, and clinical AI evaluation.",
+    "intro": "I am a board-certified dermatologist and dermatology–rheumatology fellow at Brigham and Women’s Hospital and Massachusetts General Hospital (Harvard Medical School), and a visiting researcher in Dr. Adam Rodman’s Clinical Reasoning and AI Evaluation Lab at Beth Israel Deaconess Medical Center.",
+    "paragraphs": [
+      "My clinical and scholarly work spans complex autoimmune and inflammatory skin disease, dermatopathology, cutaneous oncology, and multimodal clinical AI evaluation. Beyond academic research, I previously led clinical AI validation at Glass Health and collaborate with industry-leading AI labs on medical evaluation and clinical reasoning.",
+      "Outside the clinic I build open teaching tools for trainees, write for clinicians and patients (Practical Dermatology, Medscape, ABC News), mentor medical students and residency applicants, and work on audio storytelling projects in Boston."
+    ],
     "highlights": [
-      "Rheumatology-dermatology fellow at Mass General Brigham, working in Dr. Adam Rodman's research lab; completed dermatology residency at Johns Hopkins in 2026.",
-      "Princeton AB in Molecular Biology (Summa Cum Laude, Phi Beta Kappa); MD from Penn (Alpha Omega Alpha).",
-      "AAD Council on Science and Research (2025-2027); Johns Hopkins House Staff Council."
-    ]
+      "Board-certified dermatologist (ABD, 2026); dermatology–rheumatology fellow at Brigham & Women’s / MGH (Harvard Medical School) and visiting researcher in Dr. Adam Rodman’s lab at BIDMC.",
+      "Completed dermatology residency at Johns Hopkins (2023–2026; Best Lecture Award 2024, 2025, 2026), preliminary internship at Pennsylvania Hospital (2022–2023), and dermatology research fellowship at MGH (2021–2022).",
+      "Princeton AB in Molecular Biology (Summa Cum Laude, Phi Beta Kappa, Sigma Xi); MD from Perelman School of Medicine at Penn (Alpha Omega Alpha, Twenty-First Century Gamble Endowed Scholar).",
+      "AAD Video Series Workgroup Deputy Chair, DataDerm Oversight Committee, Council on Science & Research, and NEJM AI peer reviewer."
+    ],
+    "clinicalTraining": [
+      {
+        "y": "2026—",
+        "start": 2026,
+        "end": null,
+        "what": "Brigham & Women’s / MGH · Harvard Medical School",
+        "role": "Dermatology–Rheumatology Fellow · Visiting Researcher, Rodman Lab (BIDMC)",
+        "detail": "Subspecialty care for complex autoimmune and inflammatory skin disease alongside clinical AI reasoning, calibration, and multimodal evaluation research.",
+        "tag": "Active"
+      },
+      {
+        "y": "2023—2026",
+        "start": 2023,
+        "end": 2026,
+        "what": "Johns Hopkins University School of Medicine",
+        "role": "Dermatology Resident Physician · ABD Board-Certified (2026)",
+        "detail": "Three-time recipient of the Department of Dermatology Best Lecture Award (2024, 2025, 2026); Resident Research Award Grant, Maryland Dermatologic Society.",
+        "tag": "Completed"
+      },
+      {
+        "y": "2022—2023",
+        "start": 2022,
+        "end": 2023,
+        "what": "Pennsylvania Hospital · Penn Medicine",
+        "role": "Internal Medicine Preliminary Intern",
+        "detail": "Preliminary internal medicine training year in Philadelphia.",
+        "tag": "Completed"
+      },
+      {
+        "y": "2021—2022",
+        "start": 2021,
+        "end": 2022,
+        "what": "Massachusetts General Hospital · HMS",
+        "role": "Research Fellow in Dermatology",
+        "detail": "Characterized cutaneous COVID-19 vaccine reactions and bullous pemphigoid correlates using the AAD/ILDS international registry.",
+        "tag": "Completed"
+      },
+      {
+        "y": "2017—2022",
+        "start": 2017,
+        "end": 2022,
+        "what": "Perelman School of Medicine · UPenn",
+        "role": "MD · Alpha Omega Alpha · Gamble Endowed Scholar",
+        "detail": "Full-tuition Twenty-First Century Gamble Endowed Scholar and Walter Lewis Croll Scholar.",
+        "tag": "Conferred"
+      },
+      {
+        "y": "2012—2016",
+        "start": 2012,
+        "end": 2016,
+        "what": "Princeton University",
+        "role": "AB Molecular Biology · Summa Cum Laude · Phi Beta Kappa · Sigma Xi",
+        "detail": "Senior thesis with Mala Murthy, PhD on neural circuitry governing persistent internal states (published in eLife, 2020).",
+        "tag": "Conferred"
+      }
+    ],
+    "leadership": [
+      {
+        "y": "2026—",
+        "start": 2026,
+        "end": null,
+        "what": "AAD Video Series Workgroup",
+        "role": "Deputy Chair & Therapeutics Section Editor",
+        "detail": "Helping lead a CME-certified educational video series for American Academy of Dermatology members and overseeing Therapeutics content.",
+        "tag": "Active"
+      },
+      {
+        "y": "2026—",
+        "start": 2026,
+        "end": null,
+        "what": "NEJM AI",
+        "role": "Peer Reviewer",
+        "detail": "Peer review on clinical AI evaluation and medical machine learning manuscripts.",
+        "tag": "Active"
+      },
+      {
+        "y": "2025—",
+        "start": 2025,
+        "end": null,
+        "what": "AAD DataDerm Oversight Committee",
+        "role": "Physician Member",
+        "detail": "Contributing to registry platform architecture, quality measure selection, data strategy, and member research data governance.",
+        "tag": "Active"
+      },
+      {
+        "y": "2024—",
+        "start": 2024,
+        "end": null,
+        "what": "AAD Council on Science & Research",
+        "role": "Member",
+        "detail": "Contributing to strategic research priorities and science policy positions for the American Academy of Dermatology.",
+        "tag": "Active"
+      },
+      {
+        "y": "2023—2025",
+        "start": 2023,
+        "end": 2025,
+        "what": "Glass Health",
+        "role": "AI Clinical Fellow & Project Lead",
+        "detail": "Led clinical validation of LLM-based point-of-care differential diagnosis and clinical plan generation tools; also collaborates with industry-leading AI labs on medical AI evaluation.",
+        "tag": "Completed"
+      },
+      {
+        "y": "2020—2021",
+        "start": 2020,
+        "end": 2021,
+        "what": "POHPS · Philadelphia",
+        "role": "Founder & Director · COVID-19 response",
+        "detail": "Coordinated over 2,000 health-professions students across Philadelphia institutions for PPE logistics and telehealth community education.",
+        "tag": "Founder"
+      },
+      {
+        "y": "2017—2021",
+        "start": 2017,
+        "end": 2021,
+        "what": "Perelman School of Medicine, Class of 2021",
+        "role": "Elected Curriculum Representative",
+        "detail": "Represented medical students on monthly curriculum committees and school-wide course feedback surveys.",
+        "tag": "Service"
+      }
+    ],
+    "honors": [
+      "Board-Certified in Dermatology — American Board of Dermatology (2026)",
+      "Best Lecture Award, Johns Hopkins Dept. of Dermatology (2024, 2025, 2026)",
+      "Resident Research Award Grant, Maryland Dermatologic Society (2023)",
+      "Alpha Omega Alpha & Twenty-First Century Gamble Endowed Scholar (UPenn)",
+      "Summa Cum Laude, Phi Beta Kappa & Sigma Xi (Princeton)"
+    ],
+    "languages": ["English (native)", "Spanish (advanced)", "Arabic (conversational)"]
   },
   "contact": {
     "email": "mailto:ramiefathy@gmail.com",

@@ -1,0 +1,9 @@
+---
+/** A strip of skin. `site` picks the anatomy; see SITES in lib/tissue.js. */
+const { site = 'trunk', seed = 7, surface = 36, scale = 0.86, aged = false } = Astro.props;
+---
+<div class="tissue tissue--strip" aria-hidden="true" data-tissue data-site={site} data-seed={seed} data-surface={surface} data-scale={scale} data-aged={aged ? '' : undefined}>
+  <canvas class="tissue__he"></canvas>
+  <canvas class="tissue__if"></canvas>
+  <span class="lens"></span>
+</div>

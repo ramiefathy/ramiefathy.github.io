@@ -14,6 +14,7 @@
     "category": "clinical",
     "access": "Demo · AI backend required",
     "keywords": [
+      "scribe",
       "consult",
       "note",
       "transcription",
@@ -188,7 +189,7 @@
       "pathways"
     ],
     "featuredOrder": 6,
-    "reviewNote": "Evidence through 13 Jul 2026 · Target update 8 Nov 2026"
+    "reviewNote": "Evidence through 13 Jul 2026"
   },
   {
     "name": "Rheum–Derm Clinical Trials Evidence Dashboard",

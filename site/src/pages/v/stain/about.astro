@@ -1,0 +1,163 @@
+---
+import MainLayout from '../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../themes/stain/components/Header.jsx';
+import Opening from '../../../themes/stain/components/Opening.astro';
+import Slide from '../../../themes/stain/components/Slide.astro';
+import profile from '../../../data/profile.json';
+import skills from '../../../data/skills.json';
+
+const clinicalTraining = profile.about.clinicalTraining || [];
+const leadership = profile.about.leadership || [];
+const paragraphs = profile.about.paragraphs || [];
+const honors = profile.about.honors || [];
+const languages = profile.about.languages || [];
+
+const groups = [
+  { id: 'training', title: 'Clinical training', rows: clinicalTraining },
+  { id: 'service', title: 'Leadership and service', rows: leadership }
+];
+
+/* Shared time axis across 2012–2027 so overlapping years align cleanly. */
+const AXIS = { from: 2012, to: 2027 };
+const ticks = [2012, 2016, 2020, 2024];
+const span = (row: { start?: number; end?: number | null; y: string }) => {
+  const a = row.start ?? Number(row.y.split('—')[0]);
+  const open = row.end === null || row.y.endsWith('—');
+  const b = open ? AXIS.to : (row.end ?? a + 0.6);
+  return { a, b, open };
+};
+
+const domains = [
+  { key: 'clinical', label: 'Clinical', dot: 'var(--accent)', items: skills.clinical.skills },
+  { key: 'technical', label: 'Technical', dot: 'var(--second)', items: skills.technical.skills },
+  { key: 'scholarly', label: 'Scholarly', dot: 'var(--third)', items: skills.research.skills }
+];
+---
+<MainLayout title="About – Ramie Fathy, MD" description="Biography, training, leadership, and interests for Dr. Ramie Fathy.">
+  <Header client:load path="/about" />
+  <main id="main-content" tabindex="-1">
+    <Opening title={'A clinician, a\u00a0writer, a\u00a0builder.'} lead="Training, service, and the three domains the work sits across." tissue={{ site: 'volar', seed: 11, surface: 30 }} />
+
+    <section class="band wrap bio" aria-label="Biography">
+      <div class="photo"><img src="/portrait.jpg" width="1000" height="1250" alt="Ramie Fathy, smiling, leaning on a railing at night with city lights behind him" decoding="async" /></div>
+      <div class="bio__text">
+        <p class="lead">{profile.about.intro}</p>
+        {paragraphs.map((text) => (
+          <p>{text}</p>
+        ))}
+        <dl class="facts">
+          {profile.facts.map((fact) => (
+            <div><dt>{fact.key[0].toUpperCase() + fact.key.slice(1)}</dt><dd><strong>{fact.lead}</strong>{fact.rest}</dd></div>
+          ))}
+        </dl>
+        <div class="bio__go">
+          <a class="btn btn--main" href="/contact">Get in touch</a>
+          <a class="btn" href="/apps">Browse the apps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band wrap cv" aria-labelledby="cv">
+      <h2 id="cv" class="sr-only">Training and service</h2>
+      {groups.map((group) => (
+        <div class={`cv__group cv__group--${group.id}`}>
+          <div class="cv__cols cv__head">
+            <h3>{group.title}</h3>
+            <div class="cv__axis" aria-hidden="true">
+              {ticks.map((t) => <span style={`left:${((t - AXIS.from) / (AXIS.to - AXIS.from)) * 100}%`}>{t}</span>)}
+            </div>
+          </div>
+          <ol>
+            {group.rows.map((row) => {
+              const s = span(row);
+              return (
+                <li>
+                  <div class="cv__cols cv__row">
+                    <span class="cv__years">{row.y.replace('—', '–')}</span>
+                    <p class="cv__what"><b>{row.what}</b><span>{row.role}</span>{row.detail && <small>{row.detail}</small>}</p>
+                    <span class="cv__state">{row.tag}</span>
+                    <div class="cv__track" aria-hidden="true"><i class:list={[s.open && 'open']} style={`--a:${s.a};--b:${s.b}`}></i></div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+
+      {(honors.length > 0 || languages.length > 0) && (
+        <div class="cv__group">
+          <div class="cv__cols cv__head">
+            <h3>Honors &amp; board certification</h3>
+          </div>
+          <ul class="honors-list">
+            {honors.map((item) => <li>{item}</li>)}
+          </ul>
+          {languages.length > 0 && (
+            <p class="lang-line"><b>Languages:</b> {languages.join(' · ')}</p>
+          )}
+        </div>
+      )}
+    </section>
+
+    <section class="band wrap" aria-labelledby="domains">
+      <div class="topline">
+        <h2 id="domains">Three overlapping domains</h2>
+        <p>The interesting projects sit in the intersections: RAMIE in clinical and technical work, the JAAD vision-model study in scholarly and clinical work, and the dermoscopy dashboard in technical and scholarly work.</p>
+      </div>
+      <div class="domains" data-domains>
+        <div>
+          <svg class="venn" viewBox="0 0 640 590" role="group" aria-label="Three overlapping circles: clinical, technical and scholarly. RAMIE sits between clinical and technical, the JAAD study between clinical and scholarly, and the dermoscopy dashboard between technical and scholarly.">
+            <circle class="v-clin" cx="215" cy="205" r="190" />
+            <circle class="v-tech" cx="425" cy="205" r="190" />
+            <circle class="v-schol" cx="320" cy="385" r="190" />
+            <text class="v-name" x="138" y="165">Clinical</text>
+            <text class="v-name" x="502" y="165">Technical</text>
+            <text class="v-name" x="320" y="500">Scholarly</text>
+            <a href="/apps/dermatology-scribe/index.html"><text class="v-both" x="320" y="135">RAMIE</text></a>
+            <a href="https://doi.org/10.1016/j.jaad.2025.08.032" target="_blank" rel="noreferrer"><text class="v-both" x="207" y="318"><tspan x="207">JAAD</tspan><tspan x="207" dy="1.15em">study</tspan></text></a>
+            <a href="/research/dermoscopy-llm-dashboard"><text class="v-both" x="428" y="318"><tspan x="428">Dermoscopy</tspan><tspan x="428" dy="1.15em">dashboard</tspan></text></a>
+          </svg>
+          <div class="venn-links" aria-label="Intersection projects">
+            <a href="/apps/dermatology-scribe/index.html">RAMIE (Clinical × Technical)</a>
+            <a href="https://doi.org/10.1016/j.jaad.2025.08.032" target="_blank" rel="noreferrer">JAAD study (Clinical × Scholarly)</a>
+            <a href="/research/dermoscopy-llm-dashboard">Dermoscopy dashboard (Technical × Scholarly)</a>
+          </div>
+        </div>
+        <div>
+          {domains.map((domain) => (
+            <div class="domain" data-domain={domain.key} style={`--dot:${domain.dot}`}>
+              <h3>{domain.label}</h3>
+              <ul>{domain.items.map((skill) => <li><b>{skill.name}</b><span>{skill.description}</span></li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="band wrap" aria-labelledby="postscript">
+      <h2 id="postscript">Outside the clinic, a few self-portraits in data.</h2>
+      <ul class="post">
+        <li class="restain">
+          <Slide slug="music" />
+          <h3><a href="/music/">All-time top 100</a></h3>
+          <p>A close reading of my Spotify all-time top 100 — Pareto distributions, era cartography, a genre map, and a weighted carousel of every album cover. Honest data about what I actually play.</p>
+        </li>
+        <li class="restain">
+          <Slide slug="listening" />
+          <h3><a href="/music/listening-history/">Revealed Preference</a></h3>
+          <p>Its companion reads the full streaming history with timestamps — what gets played, when, and the gap between the library I curate and the music I actually reach for.</p>
+        </li>
+        <li class="restain">
+          <Slide slug="games" />
+          <h3><a href="/games/">A ludic self-portrait</a></h3>
+          <p>The same analysis on my all-time favorite games — genre concentration, a two-axis era map of when each game was made versus when I played it, and the same honest look at what I keep returning to.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <script>
+    import { initDomains } from '../../../themes/stain/scripts/about.js';
+    initDomains(document);
+  </script>
+</MainLayout>

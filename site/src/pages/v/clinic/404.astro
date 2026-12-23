@@ -1,0 +1,7 @@
+---
+import MainLayout from '../../../themes/clinic/layouts/MainLayout.astro';
+import { Missing } from '../../../themes/clinic/components/Archive.jsx';
+---
+<MainLayout path="/404" title="404 – Page not found" description="The page you requested could not be found." canonical={null} noindex>
+  <Missing client:load />
+</MainLayout>

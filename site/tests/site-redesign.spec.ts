@@ -228,7 +228,7 @@ test.describe('Site redesign smoke (routing, contact, SEO, motion)', () => {
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
 
     await menuButton.click();
-    await expect(page.locator('.header-drawer.is-open')).toBeVisible();
+    await expect(page.locator('.header-drawer[open]')).toBeVisible();
 
     const mobileNav = page.getByRole('navigation', { name: 'Mobile navigation' });
     await mobileNav.getByRole('link', { name: 'Contact' }).click();

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import profile from '../data/profile.json';
+import ThemeSwitcher from '../themes/shared/ThemeSwitcher.jsx';
 const {
   title = 'Ramie Fathy, MD',
   description = 'Dermatology, clinical AI, research, writing, and software by Dr. Ramie Fathy.',
@@ -9,7 +10,11 @@ const {
 } = Astro.props;
 
 const siteUrl = (Astro.site instanceof URL ? Astro.site.toString() : Astro.site) || 'https://ramiefathy.com';
-const canonicalUrl = canonical === null ? new URL(Astro.url.pathname, siteUrl).toString() : canonical || new URL(Astro.url.pathname, siteUrl).toString();
+const cleanPath = Astro.url.pathname.replace(/^\/v\/[^/]+/, '') || '/';
+const normalizedPath = cleanPath.replace(/\/$/, '') || '/';
+const THEMED_PATHS = new Set(['/', '/about', '/apps', '/research', '/blog', '/contact', '/legacy', '/404']);
+const showThemeSwitcher = THEMED_PATHS.has(normalizedPath);
+const canonicalUrl = canonical === null ? new URL(cleanPath, siteUrl).toString() : canonical || new URL(cleanPath, siteUrl).toString();
 const shouldRenderCanonical = canonical !== null;
 const ogImageUrl = new URL('/og.svg', siteUrl).toString();
 
@@ -22,7 +27,7 @@ const footerLinks = [
   { label: 'Contact', href: '/contact' }
 ];
 ---
-<html lang="en">
+<html lang="en" data-site-theme="console">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -86,6 +91,7 @@ const footerLinks = [
         </div>
       </div>
     </footer>
+    {showThemeSwitcher && <ThemeSwitcher client:load current="console" />}
     <script>
       (function(){
         const elements = new Set(Array.from(document.querySelectorAll('[data-scroll-fade]')));

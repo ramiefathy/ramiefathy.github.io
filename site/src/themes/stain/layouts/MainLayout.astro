@@ -1,0 +1,113 @@
+---
+import '../styles/global.css';
+import fontUrl from '../assets/fonts/Commissioner-Flare-latin.woff2?url';
+import profile from '../../../data/profile.json';
+import ThemeSwitcher from '../../shared/ThemeSwitcher.jsx';
+
+const {
+  title = 'Ramie Fathy, MD',
+  description = 'Dermatology, clinical AI, research, writing, and software by Dr. Ramie Fathy.',
+  canonical,
+  noindex = false
+} = Astro.props;
+
+const siteUrl = (Astro.site instanceof URL ? Astro.site.toString() : Astro.site) || 'https://ramiefathy.com';
+const cleanPath = Astro.url.pathname.replace(/^\/v\/[^/]+/, '') || '/';
+const canonicalUrl = canonical || new URL(cleanPath, siteUrl).toString();
+const shouldRenderCanonical = canonical !== null;
+const ogImageUrl = new URL('/og-stain.png', siteUrl).toString();
+const external = { target: '_blank', rel: 'noreferrer' };
+---
+<!doctype html>
+<html lang="en" data-site-theme="stain">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f6fa" />
+    <script is:inline>
+      /* Set the stain and theme-color before first paint. A saved choice wins over the system setting. */
+      (function () {
+        var s;
+        try { s = localStorage.getItem('stain'); } catch (e) {}
+        if (s !== 'he' && s !== 'if') s = matchMedia('(prefers-color-scheme: dark)').matches ? 'if' : 'he';
+        document.documentElement.dataset.stain = s;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', s === 'if' ? '#080c1d' : '#f7f6fa');
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {shouldRenderCanonical && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:site_name" content="Ramie Fathy, MD" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" href="/favicon-stain.svg" type="image/svg+xml" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <slot />
+    <footer class="foot">
+      <div class="foot__fat" data-fat aria-hidden="true"><canvas></canvas></div>
+      <div class="wrap foot__in">
+        <div>
+          <p class="foot__name">{profile.name}</p>
+          <p class="quiet">{profile.title}<br />{profile.location}</p>
+        </div>
+        <nav aria-labelledby="foot-pages">
+          <h2 id="foot-pages">Pages</h2>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/apps">Apps</a></li>
+            <li><a href="/research">Research</a></li>
+            <li><a href="/blog">Writing</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="foot-profiles">
+          <h2 id="foot-profiles">Elsewhere</h2>
+          <ul>
+            <li><a href={profile.contact.email}>Email</a></li>
+            <li><a href={profile.contact.linkedin} {...external}>LinkedIn</a></li>
+            <li><a href={profile.contact.scholar} {...external}>Google Scholar</a></li>
+            <li><a href={profile.contact.researchgate} {...external}>ResearchGate</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h2>Colophon</h2>
+          <p class="quiet small">Set in Commissioner. The skin and slides are drawn in code, and none is a patient specimen.</p>
+          <ul style="margin-top:0.6rem">
+            <li><a href="https://github.com/ramiefathy/ramiefathy.github.io" {...external}>Source on GitHub</a></li>
+            <li><a href="/legacy">Legacy archive</a></li>
+          </ul>
+        </div>
+        <p class="foot__base"><span>© {new Date().getFullYear()} {profile.name}</span><span>Not medical advice.</span></p>
+      </div>
+    </footer>
+    <ThemeSwitcher client:load current="stain" />
+    <script>
+      import { mountTissue, mountFat, mountScope } from '../lib/tissueView.js';
+      document.querySelectorAll<HTMLElement>('[data-tissue]').forEach((el) => mountTissue(el));
+      document.querySelectorAll<HTMLElement>('[data-scope]').forEach((el) => mountScope(el));
+      document.querySelectorAll<HTMLElement>('[data-fat]').forEach((el) => mountFat(el));
+    </script>
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function (err) {
+            console.warn('Service worker registration failed', err);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

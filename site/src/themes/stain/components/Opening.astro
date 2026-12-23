@@ -1,0 +1,15 @@
+---
+/** Interior page opening: the title stands on a strip of skin. */
+import Tissue from './Tissue.astro';
+const { title, lead, tissue = {} } = Astro.props;
+---
+<header class="opening">
+  <div class="wrap opening__text">
+    <h1>{title}<slot name="title" /></h1>
+    <div>
+      <p class="lead">{lead}<slot name="lead" /></p>
+      <slot name="aside" />
+    </div>
+  </div>
+  <Tissue {...tissue} />
+</header>

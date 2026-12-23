@@ -1,0 +1,31 @@
+---
+import MainLayout from '../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../themes/stain/components/Header.jsx';
+import Opening from '../../../themes/stain/components/Opening.astro';
+import ScholarFeedEnhanced from '../../../themes/stain/components/ScholarFeedEnhanced.jsx';
+
+const marks = Array.from({ length: 24 }, (_, i) => ({ deg: i * 15, long: i % 6 === 0 }));
+---
+<MainLayout title="Publications – Ramie Fathy, MD" description="Publications, presentations, and scholarly projects.">
+  <Header client:load path="/research" />
+  <main id="main-content" tabindex="-1">
+    <Opening title="Selected scholarship." lead="Selected research spanning inflammatory dermatoses, autoimmune disease, dermatopathology, and clinical AI evaluation." tissue={{ site: 'shin', seed: 21, surface: 32 }} />
+
+    <section class="band wrap study" aria-labelledby="dashboard">
+      <div class="study__scope" aria-hidden="true" data-scope>
+        <canvas></canvas>
+        <svg viewBox="-100 -100 200 200">{marks.map((m) => <line x1="0" y1="-99" x2="0" y2={m.long ? -88 : -94} transform={`rotate(${m.deg})`} />)}</svg>
+      </div>
+      <div>
+        <h2 id="dashboard">Dermoscopy LLM Evaluation Dashboard</h2>
+        <p>Explore model performance across prompting strategies, diagnoses, and cost/latency tradeoffs in an interactive view of one of my studies.</p>
+        <a class="btn btn--main" href="/research/dermoscopy-llm-dashboard">Open the dashboard</a>
+      </div>
+    </section>
+
+    <section class="band wrap" aria-labelledby="papers">
+      <div class="topline"><h2 id="papers">Publications</h2></div>
+      <ScholarFeedEnhanced client:load />
+    </section>
+  </main>
+</MainLayout>

@@ -69,7 +69,7 @@ const emailAddress = profile.contact.email.replace(/^mailto:/, '');
           <p style="font-family:var(--font-mono);font-size:11px;color:var(--slate);letter-spacing:0.06em;text-align:right">This form composes an email in your default mail client.<br>No third-party form provider.</p>
         </div>
 
-        <form class="contact-form" data-mailto-form style="margin-top:24px">
+        <form class="contact-form" data-mailto-form action={profile.contact.email} method="post" enctype="text/plain" style="margin-top:24px">
           <div class="form-row">
             <label>Name<input type="text" name="name" autocomplete="name" /></label>
             <label>Email<input type="email" name="email" autocomplete="email" /></label>
@@ -123,6 +123,12 @@ const emailAddress = profile.contact.email.replace(/^mailto:/, '');
           const fromEmail = String(data.get('email') || '').trim();
           const subject = String(data.get('subject') || '').trim() || 'Website inquiry';
           const message = String(data.get('message') || '').trim();
+          if (!message) {
+            const field = mailtoForm.elements.namedItem('message');
+            if (field && typeof field.focus === 'function') field.focus();
+            announce('Please enter a message before composing an email.');
+            return;
+          }
           const body = [
             name ? `Name: ${name}` : null,
             fromEmail ? `Email: ${fromEmail}` : null,

@@ -1,0 +1,29 @@
+---
+import MainLayout from '../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../themes/stain/components/Header.jsx';
+---
+<MainLayout title="404 – Page not found" description="The page you requested does not exist." canonical={null} noindex>
+  <Header client:load path="/404" />
+  <main id="main-content" tabindex="-1">
+    <section class="wrap lost">
+      <div>
+        <h1>No such page.</h1>
+        <p class="lead">That URL does not resolve. It may be mistyped, or the page may have moved. The index pages below are complete.</p>
+        <div class="lost__go">
+          <a class="btn btn--main" href="/">Back to home</a>
+          <a class="btn" href="/apps">Browse the apps</a>
+          <a class="btn" href="/research">View research</a>
+          <a class="btn" href="/contact">Get in touch</a>
+        </div>
+      </div>
+      <div class="glass-slide" aria-hidden="true">
+        <div class="glass-slide__label"><span>404</span><span data-lost-path></span></div>
+        <div class="glass-slide__cover"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    import { initLost } from '../../../themes/stain/scripts/lost.js';
+    initLost(document);
+  </script>
+</MainLayout>

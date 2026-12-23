@@ -52,7 +52,7 @@ const featuredQuote = featured?.summary || '';
           </div>
           <div class="blog-feature-meta">
             <div class="stamp"><span><b>Featured</b> · {primaryKind(featured.tags)}</span><span>{new Date(featured.date).getFullYear()} · 8 min</span></div>
-            <h3>{featured.title}</h3>
+            <h2>{featured.title}</h2>
             <p class="lede" style="font-size:16px">{featured.summary}</p>
             <div style="display:flex;gap:24px;align-items:center">
               <a class="button button--primary" href={featured.href} target="_blank" rel="noreferrer">Read the essay →</a>
@@ -64,7 +64,7 @@ const featuredQuote = featured?.summary || '';
 
       <div class="blog-archive">
         <div class="head">
-          <h4>Archive · {archive.length} entries</h4>
+          <h2>Archive · {archive.length} entries</h2>
           <div class="filters">
             <span class="active">All</span>
           </div>

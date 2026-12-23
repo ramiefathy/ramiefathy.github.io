@@ -1,0 +1,11 @@
+---
+import MainLayout from '../../../themes/clinic/layouts/MainLayout.astro';
+import { featuredAppsFor } from '../../../utils/appCatalog.js';
+import Home from '../../../themes/clinic/components/Home.jsx';
+import { apps } from '../../../themes/clinic/lib/atlasCatalog.js';
+const featured = featuredAppsFor(apps).map(({ name, slug, href, description, category, access }) =>
+  ({ name, slug, href, description, category, access }));
+---
+<MainLayout path="/">
+  <Home client:load apps={featured} />
+</MainLayout>

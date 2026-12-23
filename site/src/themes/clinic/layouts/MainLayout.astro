@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.jsx';
+import ClinicFooter from '../components/ClinicFooter.astro';
+import ThemeSwitcher from '../../shared/ThemeSwitcher.jsx';
+import profile from '../../../data/profile.json';
+
+const {
+  title = profile.name,
+  description = profile.summary,
+  canonical,
+  noindex = false,
+  path = Astro.url.pathname.replace(/^\/v\/[^/]+/, '').replace(/\/$/, '') || '/',
+} = Astro.props;
+const root = Astro.site || new URL('https://ramiefathy.com');
+const cleanPath = canonical || (path === '/' ? path : `${path}/`);
+const url = new URL(cleanPath, root);
+const image = new URL('/portrait.jpg', root);
+const petals = Array.from({ length: 16 }, (_, i) =>
+  `<ellipse cx="25" cy="11" rx="4.5" ry="9.9" transform="rotate(${i * 22.5} 25 25)"/>`
+).join('');
+const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" rx="9" fill="#faf8f1"/><g fill="none" stroke="#17473e" stroke-width="1.5">${petals}</g></svg>`)}`;
+---
+<!doctype html>
+<html lang="en" data-site-theme="clinic">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf8f1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {canonical !== null && <link rel="canonical" href={url} />}
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url.href} />
+    <meta property="og:image" content={image.href} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image.href} />
+    <link rel="icon" href={favicon} />
+    <link rel="preload" href="/apps/shared/fonts/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/apps/shared/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body id="top">
+    <Header client:load path={path} />
+    <main id="main-content" tabindex="-1"><slot /></main>
+    <ClinicFooter />
+    <ThemeSwitcher client:load current="clinic" />
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
