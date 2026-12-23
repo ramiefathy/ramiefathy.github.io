@@ -8,11 +8,16 @@ export const SELF = 'Fathy RA';
 export const isSelf = (name) => /^Fathy RA?$/.test(name);
 export const surname = (name) => name.replace(/\s+[A-Z]+$/, '');
 
-/** @returns {{ names: string[], truncated: boolean }} */
+export const OMISSION_RE = /^(?:et al\.?|…|\.\.\.)$/i;
+
+/** @returns {{ names: string[], parts: string[], truncated: boolean, elidedBeforeSelf: boolean }} */
 export function parseAuthors(authors = '') {
   const parts = authors.split(/,\s*/).map((s) => s.trim()).filter(Boolean);
-  const truncated = parts.some((s) => /^et al\.?$/i.test(s));
-  return { names: parts.filter((s) => !/^et al\.?$/i.test(s)), truncated };
+  const truncated = parts.some((s) => OMISSION_RE.test(s));
+  const names = parts.filter((s) => !OMISSION_RE.test(s));
+  const selfPartIdx = parts.findIndex(isSelf);
+  const elidedBeforeSelf = selfPartIdx > 0 && parts.slice(0, selfPartIdx).some((s) => OMISSION_RE.test(s));
+  return { names, parts, truncated, elidedBeforeSelf };
 }
 
 export function parseVenue(entry) {
@@ -23,6 +28,7 @@ export function parseVenue(entry) {
   return {
     journal,
     preprint: entry.type === 'Preprint' || /\bpreprint\b/i.test(v),
+    earlierPreprint: /earlier preprint/i.test(v),
     arxiv: v.match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i)?.[1] || '',
     doi: entry.url?.match(/^https?:\/\/(?:dx\.)?doi\.org\/(.+)$/i)?.[1] || '',
     underReview: /under review/i.test(v),
@@ -51,18 +57,28 @@ export function citeKey(entry) {
   return `${first}${entry.year}${word}`.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
 }
 
-function recordNote(v, truncated) {
+function recordNote(v, truncated, elidedBeforeSelf = false) {
+  const preprintNote = v.preprint
+    ? (v.earlierPreprint
+      ? `Manuscript under review${v.arxiv ? ` (earlier preprint: arXiv:${v.arxiv})` : ''}.`
+      : `Preprint${v.underReview ? ' (under review)' : ''}${v.arxiv ? `, arXiv:${v.arxiv}` : ''}.`)
+    : '';
+  const authorNote = truncated
+    ? (elidedBeforeSelf
+      ? 'Author list abbreviated ("et al." / "…") in source record; intervening consortium authors omitted.'
+      : 'Author list abbreviated ("et al.") in source record.')
+    : '';
   return [
-    v.preprint ? `Preprint${v.underReview ? ' (under review)' : ''}${v.arxiv ? `, arXiv:${v.arxiv}` : ''}.` : '',
+    preprintNote,
     v.inPress ? 'In press.' : '',
-    truncated ? 'Author list abbreviated ("et al.") in source record.' : ''
+    authorNote
   ].filter(Boolean).join(' ');
 }
 
 export function toBibTeX(entry) {
-  const { names, truncated } = parseAuthors(entry.authors);
+  const { names, truncated, elidedBeforeSelf } = parseAuthors(entry.authors);
   const v = parseVenue(entry);
-  const note = recordNote(v, truncated);
+  const note = recordNote(v, truncated, elidedBeforeSelf);
   const rows = [
     ['title', `{${entry.title}}`],
     ['author', [...names.map(inverted), ...(truncated ? ['others'] : [])].join(' and ')],
@@ -81,9 +97,9 @@ export function toBibTeX(entry) {
 }
 
 export function toRIS(entry) {
-  const { names, truncated } = parseAuthors(entry.authors);
+  const { names, truncated, elidedBeforeSelf } = parseAuthors(entry.authors);
   const v = parseVenue(entry);
-  const note = recordNote(v, truncated);
+  const note = recordNote(v, truncated, elidedBeforeSelf);
   return [
     ['TY', v.preprint ? 'UNPB' : 'JOUR'],
     ['TI', entry.title],
@@ -104,9 +120,9 @@ export function toRIS(entry) {
 }
 
 export function toEndNote(entry) {
-  const { names, truncated } = parseAuthors(entry.authors);
+  const { names, truncated, elidedBeforeSelf } = parseAuthors(entry.authors);
   const v = parseVenue(entry);
-  const note = recordNote(v, truncated);
+  const note = recordNote(v, truncated, elidedBeforeSelf);
   return [
     ['%0', v.preprint ? 'Unpublished Work' : 'Journal Article'],
     ['%T', entry.title],

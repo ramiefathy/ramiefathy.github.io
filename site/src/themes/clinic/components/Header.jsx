@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import profile from '../../../data/profile.json';
-import { pages, pageUrl, Out, Round, Icon, Modal } from './Shared.jsx';
+import { pages, pageUrl, Round, Icon, Modal } from './Shared.jsx';
 import CommandPalette from './CommandPalette.jsx';
 
 function Brand() {
@@ -154,75 +153,5 @@ export default function Header({ path = '/' }) {
       )}
       {overlay === 'palette' && <CommandPalette close={close} />}
     </>
-  );
-}
-
-export function Footer({ year = 2026 }) {
-  return (
-    <footer>
-      <div className="wrap">
-        <div className="endpaper">
-          <div>
-            <Brand />
-            <p>{profile.title}</p>
-            <p className="pin">
-              <Icon name="pin" size={15} />
-              {profile.location}
-            </p>
-          </div>
-          <nav aria-label="Footer">
-            <h2 className="label">Pages</h2>
-            {pages.slice(0, 6).map(([href, name]) => (
-              <a key={href} href={pageUrl(href)}>
-                {name}
-              </a>
-            ))}
-          </nav>
-          <div>
-            <h2 className="label">Connect</h2>
-            <a href={profile.contact.email}>
-              Email <Icon name="mail" size={15} />
-            </a>
-            {[
-              ['LinkedIn', 'linkedin'],
-              ['Google Scholar', 'scholar'],
-              ['ResearchGate', 'researchgate'],
-            ].map(([name, key]) => (
-              <Out key={key} href={profile.contact[key]}>
-                {name}
-                <Icon name="external" size={13} />
-              </Out>
-            ))}
-          </div>
-          <div>
-            <h2 className="label">Colophon</h2>
-            <Out href="https://github.com/ramiefathy/ramiefathy.github.io">
-              Source on GitHub <Icon name="external" size={13} />
-            </Out>
-            <a href={pageUrl('/legacy')}>Legacy archive</a>
-            <p>
-              Set in Newsreader, IBM Plex Sans,{' '}
-              <br />
-              and Space Mono.
-            </p>
-          </div>
-        </div>
-        <div className="footline">
-          <span>
-            © {year} {profile.name}
-          </span>
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo(0, 0);
-              document.querySelector('header .brand')?.focus({ preventScroll: true });
-            }}
-          >
-            Back to top <Icon name="up" size={16} />
-          </a>
-        </div>
-      </div>
-    </footer>
   );
 }

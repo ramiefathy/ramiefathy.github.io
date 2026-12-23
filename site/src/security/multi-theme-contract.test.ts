@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildSearchIndex } from '../themes/stain/lib/buildSearchIndex.js';
-import { toBibTeX, toRIS, toEndNote } from '../themes/stain/lib/citations.js';
+import { toBibTeX, toRIS, toEndNote, parseAuthors } from '../themes/stain/lib/citations.js';
 import { serialize as clinicSerialize, citationKey as clinicKey } from '../themes/clinic/components/citations.js';
 import { THEMES as SWITCHER_THEMES } from '../themes/shared/ThemeSwitcher.jsx';
 import {
@@ -144,6 +144,99 @@ describe('Multi-theme architecture & security contracts', () => {
     const stainLayout = fs.readFileSync(path.join(SITE_ROOT, 'src/themes/stain/layouts/MainLayout.astro'), 'utf8');
     expect(stainLayout).toContain("meta[name=\"theme-color\"]");
     expect(stainLayout).toContain('#080c1d');
+
+    // Review regressions: Clinic skip link above masthead, Header mobile query match, no unused Footer export, key off plate button
+    const clinicGlobalCss = fs.readFileSync(path.join(SITE_ROOT, 'src/themes/clinic/styles/global.css'), 'utf8');
+    const skipZ = Number(clinicGlobalCss.match(/\.skip:focus\s*\{[^}]*z-index:\s*(\d+)/s)?.[1] || 0);
+    const mastZ = Number(clinicGlobalCss.match(/\.mast\s*\{[^}]*z-index:\s*(\d+)/s)?.[1] || 0);
+    expect(skipZ).toBeGreaterThan(mastZ);
+
+    const consoleHeader = fs.readFileSync(path.join(SITE_ROOT, 'src/components/Header.jsx'), 'utf8');
+    expect(consoleHeader).toContain("window.matchMedia('(max-width: 900px)')");
+
+    const clinicHeader = fs.readFileSync(path.join(SITE_ROOT, 'src/themes/clinic/components/Header.jsx'), 'utf8');
+    expect(clinicHeader).not.toMatch(/export\s+function\s+Footer\b/);
+
+    const clinicHome = fs.readFileSync(path.join(SITE_ROOT, 'src/themes/clinic/components/Home.jsx'), 'utf8');
+    expect(clinicHome).not.toMatch(/<button[^>]*\bkey=\{image\}/s);
+  });
+
+  it('guards rapid stain toggles so a stale ViewTransition callback never restores an earlier stain', async () => {
+    const prevDoc = globalThis.document;
+    const prevWin = globalThis.window;
+    const prevStorage = globalThis.localStorage;
+    const prevCustomEvent = globalThis.CustomEvent;
+    const prevInnerW = (globalThis as Record<string, unknown>).innerWidth;
+    const prevInnerH = (globalThis as Record<string, unknown>).innerHeight;
+
+    const store = new Map<string, string>();
+    const meta = { content: '#f7f6fa', setAttribute(k: string, v: string) { if (k === 'content') this.content = v; } };
+    const classes = new Set<string>();
+    let pendingUpdate: (() => void) | null = null;
+    let resolveReady!: () => void;
+    let resolveFinished!: () => void;
+    const docEl = {
+      dataset: { stain: 'he' },
+      classList: {
+        add: (c: string) => classes.add(c),
+        remove: (c: string) => classes.delete(c),
+      },
+      animate: () => {},
+    };
+    const fakeDoc = {
+      documentElement: docEl,
+      querySelector: () => meta,
+      startViewTransition: (cb: () => void) => {
+        pendingUpdate = cb;
+        return {
+          ready: new Promise<void>((r) => { resolveReady = r; }),
+          finished: new Promise<void>((r) => { resolveFinished = r; }),
+        };
+      },
+    };
+    const fakeWin = {
+      matchMedia: () => ({ matches: false }),
+      dispatchEvent: () => true,
+    };
+    const fakeStorage = {
+      setItem: (k: string, v: string) => store.set(k, v),
+      getItem: (k: string) => store.get(k) ?? null,
+    };
+
+    Object.assign(globalThis, {
+      document: fakeDoc,
+      window: fakeWin,
+      localStorage: fakeStorage,
+      CustomEvent: class { constructor(public type: string, public detail?: unknown) {} },
+      innerWidth: 1000,
+      innerHeight: 800,
+    });
+    try {
+      const { setStain, getStain } = await import('../themes/stain/lib/stain.js');
+      // Starting from he: request if (pending), request if again, request he, then stale callback runs
+      setStain('if');
+      setStain('if');
+      setStain('he');
+      expect(getStain()).toBe('he');
+      expect(store.get('stain')).toBe('he');
+      pendingUpdate?.();
+      resolveReady();
+      resolveFinished();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(getStain()).toBe('he');
+      expect(store.get('stain')).toBe('he');
+      expect(classes.has('is-restaining')).toBe(false);
+    } finally {
+      Object.assign(globalThis, {
+        document: prevDoc,
+        window: prevWin,
+        localStorage: prevStorage,
+        CustomEvent: prevCustomEvent,
+        innerWidth: prevInnerW,
+        innerHeight: prevInnerH,
+      });
+    }
   });
 
   it('includes et al. abbreviation notes in RIS, EndNote, and BibTeX exports for both themes', () => {
@@ -181,6 +274,20 @@ describe('Multi-theme architecture & security contracts', () => {
     const therapy = publications.find(p => p.venue.includes('e15580'))!;
     expect(therapy.url).toBe('https://doi.org/10.1111/dth.15580');
     expect(toRIS(therapy)).toContain('DO  - 10.1111/dth.15580');
+
+    // NOHARM preserves consortium ellipsis without falsely implying 4th authorship,
+    // and eLife 2020 preserves the published contiguous author prefix (Pereira 4th, Fathy 5th).
+    expect(paper.venue).toContain('Under review (earlier preprint: arXiv:2512.01241)');
+    const noharmParsed = parseAuthors(paper.authors);
+    expect(noharmParsed.truncated).toBe(true);
+    expect(noharmParsed.elidedBeforeSelf).toBe(true);
+    expect(noharmParsed.names).not.toContain('…');
+
+    const elife = publications.find(p => p.venue.includes('e59502'))!;
+    const elifeParsed = parseAuthors(elife.authors);
+    expect(elifeParsed.names).toEqual(['Deutsch D', 'Pacheco D', 'Encarnacion-Rivera L', 'Pereira T', 'Fathy RA']);
+    expect(elifeParsed.truncated).toBe(true);
+    expect(elifeParsed.elidedBeforeSelf).toBe(false);
   });
 
   it('verifies every theme has all 8 static pages wired under src/pages/v/<theme>/', () => {

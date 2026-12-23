@@ -180,8 +180,8 @@
     }
   ],
   "enhancedArtifact": {
-    "htmlBytes": 1159195,
-    "htmlSha256": "bfe575733dc17cd9a48ef11000c7ac52aa9af6e04898f76f67e9abd868d01ed1"
+    "htmlBytes": 1166087,
+    "htmlSha256": "51908991a9a2016ce470133fdf9a15bcae7ba979cbe4d04086c99aabe664ee81"
   },
   "releaseBoundaries": {
     "priorEngineeringVerification": "Passed: Node contract tests, full repository Vitest suite (including post-build frontend-design-contract), Cloudflare worker unit tests, exact artifact hash checks, and production Astro build on 2026-12-23.",

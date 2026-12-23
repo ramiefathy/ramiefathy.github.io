@@ -7,6 +7,8 @@
  */
 const KEY = 'stain';
 let inFlight = false;
+let requestToken = 0;
+let latestStain = null;
 
 export const getStain = () => (document.documentElement.dataset.stain === 'if' ? 'if' : 'he');
 
@@ -19,28 +21,39 @@ function apply(stain) {
 
 /** Switch stain. The new one opens as a circle from `origin` ({x, y, r}). */
 export function setStain(stain, origin) {
-  if (stain === getStain()) return;
+  const current = inFlight && latestStain ? latestStain : getStain();
+  if (stain === current) return;
+  const token = ++requestToken;
   const root = document.documentElement;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!document.startViewTransition || still || inFlight) {
+    if (inFlight) latestStain = stain;
     apply(stain);
     return;
   }
   inFlight = true;
+  latestStain = stain;
   const { x = innerWidth / 2, y = 0, r = 0 } = origin || {};
   const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   root.classList.add('is-restaining');
   let vt;
   try {
-    vt = document.startViewTransition(() => apply(stain));
+    vt = document.startViewTransition(() => {
+      if (token !== requestToken) return;
+      apply(stain);
+    });
   } catch {
-    inFlight = false;
-    root.classList.remove('is-restaining');
-    apply(stain);
+    if (token === requestToken) {
+      inFlight = false;
+      latestStain = null;
+      root.classList.remove('is-restaining');
+      apply(stain);
+    }
     return;
   }
   vt.ready
     .then(() => {
+      if (token !== requestToken) return;
       root.animate(
         { clipPath: [`circle(${r}px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
         { duration: 760, easing: 'cubic-bezier(.65,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
@@ -50,10 +63,14 @@ export function setStain(stain, origin) {
   vt.finished.finally(() => {
     inFlight = false;
     root.classList.remove('is-restaining');
+    if (latestStain && latestStain !== getStain()) {
+      apply(latestStain);
+    }
+    latestStain = null;
   });
 }
 
-export const otherStain = () => (getStain() === 'if' ? 'he' : 'if');
+export const otherStain = () => ((inFlight && latestStain ? latestStain : getStain()) === 'if' ? 'he' : 'if');
 
 /** Centre of an element, for use as an origin. */
 export function centreOf(el, r = 0) {

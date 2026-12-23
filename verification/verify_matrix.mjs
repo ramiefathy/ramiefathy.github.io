@@ -2,7 +2,6 @@
 // node verification/verify_matrix.mjs  (uses the same browser as verify_fixes)
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import fs from 'node:fs';
 import { startServer } from './local_worker_server.mjs';
 const require = createRequire(new URL('../site/package.json', import.meta.url));
 const axe = process.env.AXE_PATH || require.resolve('axe-core/axe.min.js');
@@ -17,7 +16,6 @@ const issues = [];
 let pages = 0, scans = 0;
 const widths = [[1440,900],[900,1000],[820,1000],[768,1024],[390,844],[320,600]];
 const routes = ['', 'about', 'apps', 'research', 'blog', 'contact', 'legacy', '404'];
-const absentLegacyCss = !fs.existsSync(new URL('../site/dist/style.css', import.meta.url));
 try {
   for (const surface of ['console', 'clinic', 'he', 'if']) {
     const edition = ['he', 'if'].includes(surface) ? 'stain' : surface;
@@ -72,7 +70,6 @@ try {
     }
     await page.close();
   }
-  if (absentLegacyCss && missing.delete('/style.css')) console.warn('Not supplied: legacy /style.css. No substitute CSS injected.');
   assert.deepEqual([...missing], []); assert.deepEqual(issues, []);
   console.log(`PASS: ${pages} layouts; ${scans} axe scans; no detected violations, uncaught exceptions or overflow`);
 } finally { await browser.close(); server.close(); }

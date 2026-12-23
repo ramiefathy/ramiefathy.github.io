@@ -19,9 +19,9 @@ export const publications = [
   },
   {
     title: 'First, do NOHARM: a medical safety benchmark and randomized study of physician and AI teaming on clinical consultations',
-    authors: 'Wu D, Nateghi Haredasht F, Kumar Maharaj S, Fathy RA, Rodman A, Chen JH, Goh E, et al.',
-    venue: 'arXiv preprint (under review). 2025; arXiv:2512.01241.',
-    year: 2025,
+    authors: 'Wu D, Nateghi Haredasht F, Kumar Maharaj S, …, Fathy RA, …, Rodman A, Chen JH, Goh E',
+    venue: 'Under review (earlier preprint: arXiv:2512.01241). 2026.',
+    year: 2026,
     type: 'Preprint',
     url: 'https://arxiv.org/abs/2512.01241',
     tags: ['AI', 'Clinical Safety'],
@@ -143,7 +143,7 @@ export const publications = [
   },
   {
     title: 'The neural basis for a persistent internal state in Drosophila females',
-    authors: 'Deutsch D, Pacheco D, Encarnacion-Rivera L, Fathy RA, Murthy M, et al.',
+    authors: 'Deutsch D, Pacheco D, Encarnacion-Rivera L, Pereira T, Fathy RA, et al.',
     venue: 'eLife. 2020;9:e59502.',
     year: 2020,
     url: 'https://doi.org/10.7554/eLife.59502',

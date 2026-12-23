@@ -1,5 +1,6 @@
 import json
 import os
+import selectors
 import subprocess
 import sys
 import time
@@ -38,18 +39,50 @@ def start_server():
         ["node", str(SERVER_SCRIPT)],
         env={**os.environ, "PORT": str(PORT)},
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
+        stderr=subprocess.STDOUT,
     )
-    deadline = time.time() + 15
-    while time.time() < deadline:
-        line = proc.stdout.readline()
-        if "LOCAL_WORKER_READY" in line:
-            return proc
-        if proc.poll() is not None:
-            raise RuntimeError(f"Server exited early: {proc.stderr.read()}")
+    sel = selectors.DefaultSelector()
+    sel.register(proc.stdout, selectors.EVENT_READ)
+    deadline = time.monotonic() + 15.0
+    buf = ""
+    output = []
+    timed_out = False
+    try:
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                timed_out = True
+                break
+            events = sel.select(timeout=min(remaining, 0.25))
+            if events:
+                chunk = os.read(proc.stdout.fileno(), 4096)
+                if not chunk:
+                    if buf:
+                        output.append(buf)
+                        if "LOCAL_WORKER_READY" in buf:
+                            return proc
+                    break
+                buf += chunk.decode("utf-8", errors="replace")
+                while "\n" in buf:
+                    line, buf = buf.split("\n", 1)
+                    output.append(line)
+                    if "LOCAL_WORKER_READY" in line:
+                        return proc
+            elif proc.poll() is not None:
+                break
+    finally:
+        sel.close()
+
+    log = "\n".join(output)
+    if not timed_out and proc.poll() is not None:
+        raise RuntimeError(f"Server exited early ({proc.returncode}): {log}")
     proc.terminate()
-    raise RuntimeError("Server startup timed out")
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+    raise RuntimeError(f"Server startup timed out. Output: {log}")
 
 
 def main():

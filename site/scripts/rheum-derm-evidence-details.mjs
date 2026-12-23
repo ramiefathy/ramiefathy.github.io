@@ -791,6 +791,16 @@ const PLACEBO_ITEM_PATTERN = /^(?:placebo|vehicle|matching placebo|saline)\b/i;
 const PLACEBO_DESC_ONLY_PATTERN = /^(?:(?:participants?|subjects?|patients?)\s+(?:will\s+)?(?:receiv(?:e|ed|ing)|applied|randomized to)\s+)?(?:(?:matching|identical|normal)\s+)?(?:placebo|vehicle|saline)\b/i;
 const REGISTRY_BOILERPLATE_PATTERN = /(?:at no cost to the patient|will of course be covered by the study|references provided in citation section|consent form)/i;
 const PLACEHOLDER_INVESTIGATORS_PATTERN = /^.+?\binvestigators\.\s+/i;
+const GENERIC_DOSE_WORDS = new Set([
+  'placebo', 'vehicle', 'saline', 'matching', 'matched', 'identical', 'normal',
+  'tablet', 'tablets', 'capsule', 'capsules', 'injection', 'injections', 'infusion', 'infusions',
+  'cream', 'ointment', 'foam', 'lotion', 'solution', 'suspension', 'shampoo', 'topical', 'emulsion',
+  'oral', 'orally', 'subcu', 'subcutaneous', 'subcutaneously', 'intravenous', 'intravenously',
+  'once', 'twice', 'daily', 'weekly', 'every', 'week', 'weeks', 'month', 'months', 'days', 'year', 'years',
+  'dose', 'doses', 'dosing', 'from', 'thru', 'through', 'until', 'then', 'with', 'without',
+  'during', 'period', 'phase', 'milligram', 'milligrams', 'gram', 'grams', 'units',
+  'given', 'administered', 'applied', 'receive', 'received', 'receiving', 'subjects', 'patients', 'participants',
+]);
 
 export const EVIDENCE_DETAIL_RELEASE_EXPECTATIONS = Object.freeze({
   studies: 214,
@@ -839,6 +849,68 @@ function truncateClause(text, maxLen = 240) {
   return `${(wordEnd > 40 ? slice.slice(0, wordEnd) : slice).trim()}…`;
 }
 
+function hasActiveDrugWord(clause) {
+  const words = clause.toLowerCase().match(/[a-z]{4,}/g) || [];
+  return words.some(word => !GENERIC_DOSE_WORDS.has(word));
+}
+
+function isPlaceboOnlyDescription(description) {
+  if (!PLACEBO_DESC_ONLY_PATTERN.test(description)) return false;
+  const clauses = description
+    .split(/(?:[.;]\s+|\s+(?:and|then|followed\s+by|switched?\s+to|cross(?:ed|ing)?\s+over\s+to)\s+)/i)
+    .flatMap(part => part.split(/(?<=\b(?:days?|weeks?|wks?|months?|years?|yrs?))\s+(?=[A-Z][a-z])/))
+    .map(clause => clause.trim())
+    .filter(Boolean);
+  return !clauses.some(clause => (
+    DOSE_PATTERN.test(clause)
+    && !PLACEBO_DESC_ONLY_PATTERN.test(clause)
+    && hasActiveDrugWord(clause)
+  ));
+}
+
+function extractDoseClauses(description, maxLen = 240) {
+  if (
+    !description
+    || !DOSE_PATTERN.test(description)
+    || isPlaceboOnlyDescription(description)
+    || REGISTRY_BOILERPLATE_PATTERN.test(description)
+  ) {
+    return [];
+  }
+  if (description.length <= maxLen) return [description];
+  const sentences = description
+    .split(/(?<=[.!?])\s+/)
+    .flatMap(sentence => {
+      if (sentence.length <= maxLen) return [sentence];
+      const bySemi = sentence.split(/;\s+/);
+      if (bySemi.length > 1) return bySemi;
+      const byPhase = sentence.split(
+        /(?<!\bPhase)\s+(?=(?:Days?\s+\d|Weeks?\s+\d|Months?\s+\d|Dose\s+reductions?|Extension\s+Phase|Treatment\s+Phase|Maintenance\s+Phase)\b)/i,
+      );
+      if (byPhase.length > 1) return byPhase;
+      return [sentence];
+    })
+    .map(sentence => sentence.trim())
+    .filter(sentence => (
+      Boolean(sentence)
+      && DOSE_PATTERN.test(sentence)
+      && !isPlaceboOnlyDescription(sentence)
+      && !REGISTRY_BOILERPLATE_PATTERN.test(sentence)
+    ))
+    .map(sentence => truncateClause(sentence, maxLen))
+    .filter(sentence => DOSE_PATTERN.test(sentence));
+  if (!sentences.length) return [];
+  const packed = [];
+  for (const sentence of sentences) {
+    if (packed.length && packed[packed.length - 1].length + 1 + sentence.length <= maxLen) {
+      packed[packed.length - 1] = `${packed[packed.length - 1]} ${sentence}`;
+    } else {
+      packed.push(sentence);
+    }
+  }
+  return packed;
+}
+
 function registryDoseDetails(record) {
   if (!record) return [];
   const arms = Array.isArray(record.arms) ? record.arms : [];
@@ -850,18 +922,16 @@ function registryDoseDetails(record) {
     if (PLACEBO_ITEM_PATTERN.test(label)) return false;
     return true;
   });
-  return unique(items
-    .flatMap(item => [item?.description, item?.name])
-    .map(cleanRegistryText)
-    .filter(description => (
-      Boolean(description)
-      && DOSE_PATTERN.test(description)
-      && !PLACEBO_DESC_ONLY_PATTERN.test(description)
-      && !REGISTRY_BOILERPLATE_PATTERN.test(description)
-    ))
-    .map(description => truncateClause(description, 240))
-    .filter(description => DOSE_PATTERN.test(description)))
-    .slice(0, 4);
+  const details = [];
+  for (const item of items) {
+    const descClauses = extractDoseClauses(cleanRegistryText(item?.description), 240);
+    if (descClauses.length) {
+      details.push(...descClauses);
+    } else {
+      details.push(...extractDoseClauses(cleanRegistryText(item?.name), 240));
+    }
+  }
+  return unique(details).slice(0, 5);
 }
 
 export function buildDisplayTitle(study) {
