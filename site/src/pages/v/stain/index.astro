@@ -1,0 +1,90 @@
+---
+import MainLayout from '../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../themes/stain/components/Header.jsx';
+import FieldHero from '../../../themes/stain/components/FieldHero.jsx';
+import Slide from '../../../themes/stain/components/Slide.astro';
+import Icon from '../../../themes/stain/components/Icon.astro';
+import AuthorStrip, { Byline } from '../../../themes/stain/components/AuthorStrip.jsx';
+import profile from '../../../data/profile.json';
+import apps from '../../../data/apps.json';
+import { publicApps, featuredAppsFor } from '../../../utils/appCatalog.js';
+import { publications } from '../../../data/publications.js';
+import { hostOf, isExternal } from '../../../themes/stain/lib/routes.js';
+
+const featuredApps = featuredAppsFor(apps);
+const featuredPublications = [...publications]
+  .filter((entry) => entry.featured)
+  .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+const activeAppCount = publicApps(apps).length;
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+<MainLayout title="Ramie Fathy, MD – Dermatology & Clinical AI" description={profile.summary}>
+  <Header client:load path="/" />
+  <main id="main-content" tabindex="-1">
+    <FieldHero client:load profile={profile} />
+
+    <section class="band wrap" aria-labelledby="software">
+      <div class="topline">
+        <h2 id="software">Software</h2>
+        <a class="more" href="/apps">All {activeAppCount} apps<Icon name="right" /></a>
+        <p>Tools for clinical work, teaching and play. Each listing explains how to access it.</p>
+      </div>
+      <ul class="tray" data-tray>
+        {featuredApps.map((app, i) => (
+          <li class:list={['tray__item', i === 0 && 'is-active']}>
+            <a class="tray__name" href={app.href} target={isExternal(app.href) ? '_blank' : undefined} rel={isExternal(app.href) ? 'noreferrer' : undefined}>{app.name}</a>
+            <div class="tray__view">
+              <Slide slug={app.slug} label={cap(app.category)} />
+              <p class="why">{app.description}</p>
+              <dl class="facts small">
+                <div><dt>Access</dt><dd>{app.access}</dd></div>
+                {app.reviewNote && <div><dt>Review</dt><dd>{app.reviewNote}</dd></div>}
+              </dl>
+              <a class="more" href={app.href} target={isExternal(app.href) ? '_blank' : undefined} rel={isExternal(app.href) ? 'noreferrer' : undefined}>{isExternal(app.href) ? `Open on ${hostOf(app.href)}` : 'Open the app'}<Icon name={isExternal(app.href) ? 'out' : 'right'} /></a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="band wrap" aria-labelledby="publications">
+      <div class="topline">
+        <h2 id="publications">Selected publications</h2>
+        <a class="more" href="/research">All {publications.length} publications<Icon name="right" /></a>
+      </div>
+      <ol class="papers-short">
+        {featuredPublications.map((entry) => (
+          <li>
+            <span class="papers-short__year">{entry.year}</span>
+            <div>
+              <h3><a href={entry.url} target="_blank" rel="noreferrer">{entry.title}</a></h3>
+              <Byline authors={entry.authors} />
+            </div>
+            <div>
+              <AuthorStrip authors={entry.authors} />
+              <p class="byline">{entry.venue}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="band wrap who" aria-labelledby="about">
+      <div class="photo"><img src="/portrait.jpg" width="1000" height="1250" alt="Ramie Fathy, smiling, leaning on a railing at night with city lights behind him" loading="lazy" decoding="async" /></div>
+      <div>
+        <h2 id="about">About</h2>
+        <p class="lead">{profile.about.intro}</p>
+        <dl class="facts">
+          {profile.facts.map((fact) => (
+            <div><dt>{cap(fact.key)}</dt><dd><strong>{fact.lead}</strong>{fact.rest}</dd></div>
+          ))}
+        </dl>
+        <p style="margin-top:1.75rem"><a class="more" href="/about">Full biography<Icon name="right" /></a></p>
+      </div>
+    </section>
+  </main>
+  <script>
+    import { initTray } from '../../../themes/stain/scripts/home.js';
+    initTray(document);
+  </script>
+</MainLayout>

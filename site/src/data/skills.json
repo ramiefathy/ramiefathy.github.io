@@ -2,31 +2,31 @@
   "clinical": {
     "title": "Clinical",
     "skills": [
-      { "name": "Medical Dermatology", "description": "Complex inflammatory and autoimmune skin disease" },
+      { "name": "Medical Dermatology", "description": "Complex inflammatory and autoimmune skin disease (ABD board-certified)" },
+      { "name": "Rheumatology–Dermatology", "description": "Adult and pediatric overlap syndromes, lupus, dermatomyositis, morphea" },
       { "name": "Dermatopathology", "description": "Histopathologic interpretation and clinicopathologic correlation" },
-      { "name": "Cutaneous Oncology", "description": "Skin cancer diagnosis and management" },
-      { "name": "Rheumatology-Dermatology", "description": "Overlap conditions and systemic manifestations" },
-      { "name": "Procedural Dermatology", "description": "Biopsies, excisions, cryotherapy" }
+      { "name": "Cutaneous Oncology", "description": "Skin cancer diagnosis, staging, and multidisciplinary management" },
+      { "name": "Procedural Dermatology", "description": "Biopsies, excisions, cryotherapy, and bedside diagnostics" }
     ]
   },
   "technical": {
     "title": "Technical",
     "skills": [
-      { "name": "Clinical AI / LLMs", "description": "Multimodal model evaluation, fine-tuning, prompt design" },
-      { "name": "Web Development", "description": "React, Astro, TypeScript, Node.js" },
-      { "name": "Data Visualization", "description": "D3.js, interactive dashboards, medical graphics" },
-      { "name": "Medical Informatics", "description": "EHR integration, FHIR, clinical decision support" },
-      { "name": "Python", "description": "Data analysis, API development, automation" }
+      { "name": "Clinical AI & Multimodal LLMs", "description": "Benchmark design, calibration, QLoRA fine-tuning, vision-language models, GraphRAG" },
+      { "name": "Web & Clinical Software", "description": "React, Astro, TypeScript, Node.js, Firebase, local-first browser tools" },
+      { "name": "Data Visualization", "description": "D3.js, interactive dashboards, 3D skin microanatomy, procedural medical graphics" },
+      { "name": "Knowledge Graphs & Retrieval", "description": "Python, PyTorch, FAISS, NetworkX, Neo4j, traceable PubMed grounding" },
+      { "name": "Medical Informatics & Evaluation", "description": "Synthetic EHR benchmarks, clinical decision support, local GPU inference, MCP" }
     ]
   },
   "research": {
     "title": "Research",
     "skills": [
-      { "name": "Clinical Research", "description": "Study design, IRB protocols, outcomes research" },
-      { "name": "Medical Writing", "description": "Peer-reviewed manuscripts and grant proposals" },
-      { "name": "Quality Improvement", "description": "Process optimization and metrics" },
-      { "name": "Medical Education", "description": "Curriculum development and assessment design" },
-      { "name": "Health Equity", "description": "Disparities, access, algorithmic fairness" }
+      { "name": "Clinical & Translational Research", "description": "Pre-registered benchmarks, cohort studies, registry and outcomes research" },
+      { "name": "Medical Writing & Peer Review", "description": "34 peer-reviewed publications, NEJM AI reviewer, Practical Dermatology & Medscape" },
+      { "name": "Medical Education", "description": "Adaptive board prep, interactive curricula, 3× Johns Hopkins Best Lecture Award" },
+      { "name": "Health Equity", "description": "Skin of color representation, access, and algorithmic fairness" },
+      { "name": "Science & Registry Policy", "description": "AAD Video Series Workgroup, DataDerm Oversight, Council on Science & Research" }
     ]
   }
 }

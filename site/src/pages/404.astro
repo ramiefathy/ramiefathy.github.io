@@ -2,7 +2,7 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import Header from '../components/Header.jsx';
 ---
-<MainLayout title="404 – Page not found" description="The page you requested does not exist.">
+<MainLayout canonical={null} noindex title="404 – Page not found" description="The page you requested does not exist.">
   <Header client:load />
   <main id="main-content">
     <section class="section">

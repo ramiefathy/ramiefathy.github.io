@@ -1,0 +1,9 @@
+---
+/** A glass slide holding an app's specimen drawing. Only the graphic is aria-hidden; label text remains readable. */
+import { specimen } from '../lib/specimens.js';
+const { slug, label, note } = Astro.props;
+---
+<div class="glass-slide">
+  {label && <div class="glass-slide__label"><span>{label}</span>{note && <span>{note}</span>}</div>}
+  <div class="glass-slide__cover" aria-hidden="true" set:html={specimen(slug, { id: `sp-${slug}-${label ? 'a' : 'b'}` })} />
+</div>

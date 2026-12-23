@@ -1,0 +1,34 @@
+---
+import MainLayout from '../../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../../themes/stain/components/Header.jsx';
+import Opening from '../../../../themes/stain/components/Opening.astro';
+import Icon from '../../../../themes/stain/components/Icon.astro';
+import legacy from '../../../../data/legacy.json';
+import { isExternal } from '../../../../themes/stain/lib/routes.js';
+---
+<MainLayout title="Legacy Work – Ramie Fathy, MD" description="Archived research reports and prototypes maintained for reference.">
+  <Header client:load path="/legacy" />
+  <main id="main-content" tabindex="-1">
+    <Opening title="The archive." tissue={{ site: 'shin', seed: 47, surface: 32, aged: true }}>
+      <Fragment slot="lead">Older research reports and archived applications. Active versions live under <a href="/apps">Apps</a>.</Fragment>
+      <p slot="aside" class="opening__aside">Reports and prototypes retained for historical reference. Read-only.</p>
+    </Opening>
+    <div class="band wrap">
+      {legacy.sections.map((section) => (
+        <section class="archive">
+          <h2>{section.title}</h2>
+          <ul>
+            {section.items.map((item) => (
+              <li>
+                <span>{item.year}</span>
+                <a href={item.href} target={isExternal(item.href) ? '_blank' : undefined} rel={isExternal(item.href) ? 'noreferrer' : undefined}>{item.name}</a>
+                <Icon name={isExternal(item.href) ? 'out' : 'right'} />
+                {item.note && <small>{item.note}</small>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </main>
+</MainLayout>

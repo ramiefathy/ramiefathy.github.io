@@ -79,7 +79,7 @@ const counts: Record<string, number> = {
               <span class="pn">{app.indexNumber}</span>
               <span class={`st ${app.featured ? 'featured' : ''}`}>{app.featured ? 'Featured' : (app.isExternal ? 'External' : 'Active')}</span>
             </div>
-            <h4>{app.name.replace(/^RAMIE - /, 'RAMIE — ')}</h4>
+            <h2>{app.name.replace(/^RAMIE - /, 'RAMIE — ')}</h2>
             <p>{app.description}</p>
             <div class="access">{app.access}{app.reviewNote && <div>{app.reviewNote}</div>}</div>
             <div class="stack">

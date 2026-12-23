@@ -1,0 +1,64 @@
+---
+import MainLayout from '../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../themes/stain/components/Header.jsx';
+import Opening from '../../../themes/stain/components/Opening.astro';
+import Icon from '../../../themes/stain/components/Icon.astro';
+import profile from '../../../data/profile.json';
+
+const emailAddress = profile.contact.email.replace(/^mailto:/, '');
+const topics = ['Clinical AI', 'Dermatology Education', 'Research', 'Speaking'];
+const profiles = [
+  { name: 'LinkedIn', note: '/ramie-fathy', href: profile.contact.linkedin },
+  { name: 'Google Scholar', note: 'Publications', href: profile.contact.scholar },
+  { name: 'ResearchGate', note: 'Profile', href: profile.contact.researchgate }
+];
+---
+<MainLayout title="Contact – Ramie Fathy, MD" description="Contact Dr. Ramie Fathy for collaborations, speaking invitations, and dermatology AI projects.">
+  <Header client:load path="/contact" />
+  <main id="main-content" tabindex="-1">
+    <Opening lead="For collaborations, speaking invitations, and research projects across dermatology and clinical AI." tissue={{ site: 'eyelid', seed: 31, surface: 44 }}>
+      <Fragment slot="title">Let's build <span class="keep">clinician-grade</span> tools.</Fragment>
+      <p slot="aside" class="opening__aside">Reply within ~1 week.</p>
+    </Opening>
+
+    <section class="band wrap reach" aria-label="Ways to get in touch" data-contact data-email={emailAddress}>
+      <div>
+        <div class="mailto">
+          <a href={profile.contact.email}>{emailAddress}</a>
+          <button type="button" class="btn" data-copy><Icon name="copy" /><span data-copy-label>Copy address</span></button>
+          <p class="sr-only" role="status" data-copy-status></p>
+        </div>
+        <ul class="profiles">
+          {profiles.map((p) => <li><a href={p.href} target="_blank" rel="noreferrer"><b>{p.name}</b><span>{p.note}</span><Icon name="out" /></a></li>)}
+        </ul>
+        <p class="notice">This site is not for medical advice. For patient questions, please contact your clinician or local emergency services.</p>
+      </div>
+
+      <form class="composer" data-compose action={profile.contact.email} method="post" enctype="text/plain">
+        <div>
+          <h2>Compose a message</h2>
+          <p class="quiet small" style="margin-top:0.5rem">This opens a draft in your own mail app. Nothing is sent to a form provider.</p>
+        </div>
+        <fieldset>
+          <legend>What is it about?</legend>
+          <div class="picks">{topics.map((t) => <button type="button" class="pick" aria-pressed="false" data-topic={t}>{t}</button>)}</div>
+        </fieldset>
+        <div class="composer__two">
+          <label class="field"><span>Name</span><input class="input" type="text" name="name" autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" /></label>
+        </div>
+        <label class="field"><span>Subject</span><input class="input" type="text" name="subject" autocomplete="off" placeholder="Website inquiry" /></label>
+        <label class="field"><span>Message</span><textarea class="input" name="message" rows="6" required aria-describedby="message-error"></textarea><span class="err" id="message-error" data-error hidden>Write a message first.</span></label>
+        <div class="composer__send">
+          <button class="btn btn--main" type="submit">Open draft in mail app</button>
+          <output data-compose-status></output>
+          <button type="button" class="textbtn" data-copy-draft hidden>No mail app? Copy the message</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script>
+    import { initContact } from '../../../themes/stain/scripts/contact.js';
+    initContact(document);
+  </script>
+</MainLayout>

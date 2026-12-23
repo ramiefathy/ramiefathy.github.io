@@ -1,0 +1,9 @@
+---
+import MainLayout from '../../../themes/clinic/layouts/MainLayout.astro';
+import Research from '../../../themes/clinic/components/Research.jsx';
+import { apps } from '../../../themes/clinic/lib/atlasCatalog.js';
+const dashboard = apps.find((app) => app.slug === 'dermoscopy-llm-dashboard');
+---
+<MainLayout path="/research" title="Research – Ramie Fathy, MD" description="Publications, collaborators and interactive research on clinical AI and dermatology.">
+  <Research client:load dashboard={dashboard && { name: dashboard.name, href: dashboard.href, description: dashboard.description }} />
+</MainLayout>

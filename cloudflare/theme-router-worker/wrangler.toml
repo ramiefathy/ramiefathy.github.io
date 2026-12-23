@@ -1,0 +1,19 @@
+name = "ramiefathy-theme-router"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Attach this Worker as a Route in front of your Cloudflare Pages custom domains
+# (do NOT use Worker Custom Domains — keep the custom domains on Cloudflare Pages
+# so `site/dist/_headers` is automatically applied to static responses):
+routes = [
+  { pattern = "ramiefathy.com/*", zone_name = "ramiefathy.com" },
+  { pattern = "www.ramiefathy.com/*", zone_name = "ramiefathy.com" },
+]
+
+[vars]
+# Deterministic edition served to search crawlers / social link scrapers.
+DEFAULT_THEME = "stain"
+
+# Leave ORIGIN_BASE unset when backing this route with Cloudflare Pages on ramiefathy.com.
+# Optional fallback mirror (GitHub Pages does NOT apply _headers):
+# ORIGIN_BASE = "https://ramiefathy.github.io"

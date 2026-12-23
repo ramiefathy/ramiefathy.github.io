@@ -1,0 +1,75 @@
+---
+import MainLayout from '../../../../themes/stain/layouts/MainLayout.astro';
+import Header from '../../../../themes/stain/components/Header.jsx';
+import Opening from '../../../../themes/stain/components/Opening.astro';
+import Slide from '../../../../themes/stain/components/Slide.astro';
+import Icon from '../../../../themes/stain/components/Icon.astro';
+import apps from '../../../../data/apps.json';
+import { publicApps, searchIndex } from '../../../../utils/appCatalog.js';
+import { hostOf, isExternal } from '../../../../themes/stain/lib/routes.js';
+
+const catalog = publicApps(apps);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const filters = ['all', 'featured', 'clinical', 'learning', 'reference', 'productivity', 'games'].map((id) => ({
+  id,
+  label: cap(id),
+  count: id === 'all' ? catalog.length : catalog.filter((app) => (id === 'featured' ? app.featured : app.category === id)).length
+}));
+---
+<MainLayout title="Applications – Ramie Fathy, MD" description="Interactive dermatology tools and prototypes developed by Dr. Ramie Fathy.">
+  <Header client:load path="/apps" />
+  <main id="main-content" tabindex="-1">
+    <Opening title="Browser-first clinical tools." lead="Applications for resident clinics, dermatology education, and research workflows." tissue={{ site: 'trunk', seed: 23, surface: 32, scale: 0.72 }}>
+      <p slot="aside" class="opening__aside">Privacy and account requirements vary by tool.</p>
+    </Opening>
+
+    <div data-catalog>
+      <div class="toolbar">
+        <div class="wrap toolbar__in">
+          <div class="picks" role="group" aria-label="Filter by category">
+            {filters.map((f) => <button type="button" class="pick" aria-pressed={f.id === 'all' ? 'true' : 'false'} data-filter={f.id}>{f.label} <span>{f.count}</span></button>)}
+          </div>
+          <label class="search">
+            <span class="sr-only">Search applications</span>
+            <Icon name="search" />
+            <input class="input" type="search" placeholder="Search by name or task" data-search-input />
+          </label>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="tally">
+          <span role="status" data-tally>{catalog.length} applications</span>
+          <button type="button" class="textbtn" data-clear hidden>Clear filters</button>
+        </div>
+        <ul class="catalog">
+          {catalog.map((app) => (
+            <li data-app={app.slug} data-search={searchIndex(app)} data-category={app.category} data-featured={app.featured ? 'true' : 'false'}>
+              <article class="app restain">
+                <Slide slug={app.slug} label={cap(app.category)} note={app.featured ? 'Featured' : undefined} />
+                <div>
+                  <h2><a href={app.href} target={isExternal(app.href) ? '_blank' : undefined} rel={isExternal(app.href) ? 'noreferrer' : undefined}>{app.name}</a></h2>
+                  <p>{app.description}</p>
+                  <ul class="tags" aria-label="Built with">{app.stack.map((tag) => <li>{tag}</li>)}</ul>
+                </div>
+                <dl class="meta">
+                  <div><dt>Access</dt><dd>{app.access}</dd></div>
+                  {app.reviewNote && <div><dt>Review</dt><dd>{app.reviewNote}</dd></div>}
+                  <div><dt>Opens</dt><dd>{isExternal(app.href) ? <span class="out">{hostOf(app.href)}<Icon name="out" /></span> : 'On this site'}</dd></div>
+                </dl>
+              </article>
+            </li>
+          ))}
+        </ul>
+        <div class="blank" data-empty hidden>
+          <h2>No matching applications.</h2>
+          <p>Try another search, or clear the filters to see all {catalog.length}.</p>
+          <button type="button" class="btn" data-clear>Clear filters</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    import { initCatalog } from '../../../../themes/stain/scripts/apps.js';
+    initCatalog(document);
+  </script>
+</MainLayout>

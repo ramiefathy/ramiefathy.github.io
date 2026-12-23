@@ -1,46 +1,12 @@
 import { useMemo, useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { publications } from '../data/publications.js';
-import { isEnabled } from '../lib/featureFlags.js';
-
-// Citation format generators
-const generateBibTeX = (entry) => {
-  const key = entry.title.split(' ').slice(0, 2).join('').replace(/[^a-zA-Z]/g, '') + entry.year;
-  const authors = entry.authors?.replace(/, /g, ' and ') || 'Unknown';
-  return `@article{${key},
-  title = {${entry.title}},
-  author = {${authors}},
-  journal = {${entry.venue?.split('.')[0] || 'Unknown'}},
-  year = {${entry.year}},
-  url = {${entry.url || ''}}
-}`;
-};
-
-const generateRIS = (entry) => {
-  const authors = entry.authors?.split(', ').map(a => `AU  - ${a}`).join('\n') || '';
-  return `TY  - JOUR
-TI  - ${entry.title}
-${authors}
-JO  - ${entry.venue?.split('.')[0] || ''}
-PY  - ${entry.year}
-UR  - ${entry.url || ''}
-ER  -`;
-};
-
-const generateEndNote = (entry) => {
-  const authors = entry.authors?.split(', ').map(a => `%A ${a}`).join('\n') || '';
-  return `%0 Journal Article
-%T ${entry.title}
-${authors}
-%J ${entry.venue?.split('.')[0] || ''}
-%D ${entry.year}
-%U ${entry.url || ''}`;
-};
+import { flags, isEnabled } from '../lib/featureFlags.js';
+import { FORMATS, citeKey, isSelf, parseAuthors, surname } from '../utils/citations.js';
 
 // Infer publication type from venue/tags
 const inferType = (entry) => {
   const venue = (entry.venue || '').toLowerCase();
-  const tags = entry.tags || [];
 
   if (venue.includes('journal') || venue.includes('jaad') || venue.includes('jama')) {
     return 'Journal Article';
@@ -58,15 +24,6 @@ const inferType = (entry) => {
     return 'Report';
   }
   return 'Journal Article'; // Default
-};
-
-// Parse authors for network
-const parseAuthors = (authorsString) => {
-  if (!authorsString) return [];
-  return authorsString
-    .split(/,\s*(?=[A-Z])/)
-    .map(name => name.trim().replace(/,?\s*et al\.?/i, ''))
-    .filter(name => name && !name.match(/^et\s*al\.?$/i));
 };
 
 // Sort publications by year
@@ -92,7 +49,7 @@ const buildCoauthorNetwork = (pubs) => {
   const linkMap = {};
 
   pubs.forEach(pub => {
-    const authors = parseAuthors(pub.authors);
+    const authors = parseAuthors(pub.authors).names;
     authors.forEach(author => {
       authorCounts[author] = (authorCounts[author] || 0) + 1;
     });
@@ -117,6 +74,40 @@ const buildCoauthorNetwork = (pubs) => {
   return { nodes, links };
 };
 
+// Reserve a text column on either side of the links instead of overlaying
+// names on a dense circle. A complete, readable list is available at any size.
+function AuthorGraph({ network }) {
+  const nodes = network.nodes.slice(0, 30);
+  const height = Math.max(100, Math.ceil(nodes.length / 2) * 34 + 26);
+  const positions = new Map(nodes.map(({ id }, i) => [id, {
+    x: i % 2 ? 510 : 210, y: 30 + Math.floor(i / 2) * 34,
+  }]));
+  return (
+    <div className="network-graph" aria-hidden="true">
+      <svg viewBox={`0 0 720 ${height}`}>
+        {network.links.map(({ source, target, weight }) => {
+          const a = positions.get(source), b = positions.get(target);
+          if (!a || !b) return null;
+          return <path key={`${source}|${target}`} d={`M${a.x} ${a.y} Q360 ${(a.y + b.y) / 2} ${b.x} ${b.y}`}
+            fill="none" stroke="var(--slate)" strokeWidth={Math.min(weight, 4)} />;
+        })}
+        {nodes.map(({ id, count }, i) => {
+          const { x, y } = positions.get(id);
+          return (
+            <g key={id} transform={`translate(${x} ${y})`}>
+              <title>{id}: {count}</title>
+              <circle r={Math.min(5 + count * 2, 13)} fill={isSelf(id) ? 'var(--terracotta)' : 'var(--slate)'} />
+              <text x={i % 2 ? 21 : -21} y="5" textAnchor={i % 2 ? 'start' : 'end'} fontSize="15" fill="currentColor">
+                {surname(id)} · {count}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 const ScholarFeedEnhanced = () => {
   const [query, setQuery] = useState('');
   const [yearFilter, setYearFilter] = useState('');
@@ -124,13 +115,19 @@ const ScholarFeedEnhanced = () => {
   const [showExport, setShowExport] = useState(null);
   const [showNetwork, setShowNetwork] = useState(false);
   const [visibleCount, setVisibleCount] = useState(15);
-  const networkRef = useRef(null);
   const loadMoreRef = useRef(null);
 
-  // Feature flags
-  const exportEnabled = isEnabled('citationExport');
-  const typeFilterEnabled = isEnabled('publicationTypeFilter');
-  const networkEnabled = isEnabled('coauthorNetwork');
+  // Use build defaults on both first renders. Read local overrides after hydration.
+  const [features, setFeatures] = useState(flags);
+  useEffect(() => {
+    setFeatures({
+      citationExport: isEnabled('citationExport'),
+      publicationTypeFilter: isEnabled('publicationTypeFilter'),
+      coauthorNetwork: isEnabled('coauthorNetwork'),
+    });
+  }, []);
+  const { citationExport: exportEnabled, publicationTypeFilter: typeFilterEnabled,
+    coauthorNetwork: networkEnabled } = features;
 
   const filtered = useMemo(() => {
     return allPublications.filter((entry) => {
@@ -169,136 +166,20 @@ const ScholarFeedEnhanced = () => {
   const network = useMemo(() => buildCoauthorNetwork(filtered), [filtered]);
 
   // Export handlers
-  const handleExport = useCallback((entry, format) => {
-    let content = '';
-    let filename = '';
-    let mimeType = 'text/plain';
-
-    switch (format) {
-      case 'bibtex':
-        content = generateBibTeX(entry);
-        filename = `${entry.title.slice(0, 30).replace(/[^a-zA-Z0-9]/g, '_')}.bib`;
-        break;
-      case 'ris':
-        content = generateRIS(entry);
-        filename = `${entry.title.slice(0, 30).replace(/[^a-zA-Z0-9]/g, '_')}.ris`;
-        break;
-      case 'endnote':
-        content = generateEndNote(entry);
-        filename = `${entry.title.slice(0, 30).replace(/[^a-zA-Z0-9]/g, '_')}.enw`;
-        break;
-      default:
-        return;
-    }
-
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
+  const download = useCallback((entries, id, name) => {
+    const format = FORMATS.find((item) => item.id === id);
+    if (!format) return;
+    const text = entries.map(format.make).join('\n\n');
+    const url = URL.createObjectURL(new Blob([`${text}\n`], { type: 'text/plain;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = `${name}.${format.ext}`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     setShowExport(null);
   }, []);
-
-  // Export all filtered
-  const handleExportAll = useCallback((format) => {
-    const contents = filtered.map(entry => {
-      switch (format) {
-        case 'bibtex': return generateBibTeX(entry);
-        case 'ris': return generateRIS(entry);
-        case 'endnote': return generateEndNote(entry);
-        default: return '';
-      }
-    }).join('\n\n');
-
-    const extensions = { bibtex: 'bib', ris: 'ris', endnote: 'enw' };
-    const blob = new Blob([contents], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `publications_export.${extensions[format]}`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [filtered]);
-
-  // Simple network visualization (D3 would be more sophisticated)
-  useEffect(() => {
-    if (!showNetwork || !networkRef.current || !networkEnabled) return;
-
-    const container = networkRef.current;
-    const width = container.clientWidth;
-    const height = 400;
-
-    // Clear previous content
-    container.innerHTML = '';
-
-    // Create SVG
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', width);
-    svg.setAttribute('height', height);
-    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    container.appendChild(svg);
-
-    // Simple force simulation (without full D3)
-    const nodes = network.nodes.slice(0, 30); // Limit for performance
-    const links = network.links.filter(l =>
-      nodes.some(n => n.id === l.source) && nodes.some(n => n.id === l.target)
-    );
-
-    // Position nodes in a circle initially
-    nodes.forEach((node, i) => {
-      const angle = (i / nodes.length) * 2 * Math.PI;
-      const radius = Math.min(width, height) * 0.35;
-      node.x = width / 2 + radius * Math.cos(angle);
-      node.y = height / 2 + radius * Math.sin(angle);
-    });
-
-    // Draw links
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    links.forEach(link => {
-      const source = nodes.find(n => n.id === link.source);
-      const target = nodes.find(n => n.id === link.target);
-      if (!source || !target) return;
-
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', source.x);
-      line.setAttribute('y1', source.y);
-      line.setAttribute('x2', target.x);
-      line.setAttribute('y2', target.y);
-      line.setAttribute('stroke', 'rgba(59, 130, 246, 0.3)');
-      line.setAttribute('stroke-width', Math.min(link.weight * 2, 5));
-      g.appendChild(line);
-    });
-    svg.appendChild(g);
-
-    // Draw nodes
-    nodes.forEach(node => {
-      const gNode = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-
-      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      const radius = Math.min(5 + node.count * 3, 20);
-      circle.setAttribute('cx', node.x);
-      circle.setAttribute('cy', node.y);
-      circle.setAttribute('r', radius);
-      circle.setAttribute('fill', node.id.includes('Fathy') ? '#10b981' : '#3b82f6');
-      circle.setAttribute('stroke', 'white');
-      circle.setAttribute('stroke-width', '2');
-      gNode.appendChild(circle);
-
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', node.x);
-      text.setAttribute('y', node.y + radius + 12);
-      text.setAttribute('text-anchor', 'middle');
-      text.setAttribute('font-size', '10');
-      text.setAttribute('fill', 'currentColor');
-      text.textContent = node.id.split(' ').pop(); // Last name only
-      gNode.appendChild(text);
-
-      svg.appendChild(gNode);
-    });
-
-  }, [showNetwork, network, networkEnabled]);
+  const handleExport = (entry, id) => download([entry], id, citeKey(entry));
+  const handleExportAll = (id) => download(filtered, id, 'publications_export');
 
   return (
     <section className="scholar-feed-enhanced" data-scroll-fade>
@@ -385,15 +266,21 @@ const ScholarFeedEnhanced = () => {
             exit={{ height: 0, opacity: 0 }}
           >
             <div className="network-header">
-              <h4>Co-author Network</h4>
-              <p>Showing top {Math.min(network.nodes.length, 30)} collaborators based on filtered publications</p>
+              <h2>Co-author Network</h2>
+              <p>{network.nodes.length} named authors in the filtered publications. Counts exclude unnamed authors.</p>
             </div>
-            <div ref={networkRef} className="network-graph" />
-            <div className="network-legend">
-              <span className="legend-item"><span className="legend-dot legend-dot--primary" /> Primary Author</span>
-              <span className="legend-item"><span className="legend-dot legend-dot--secondary" /> Co-author</span>
-              <span className="legend-text">Node size = publication count</span>
-            </div>
+            {network.nodes.length > 0 && <>
+              <AuthorGraph network={network} />
+              <div className="network-legend">
+                <span className="legend-item"><span className="legend-dot legend-dot--primary" /> Ramie Fathy</span>
+                <span className="legend-item"><span className="legend-dot legend-dot--secondary" /> Co-author</span>
+                <span>Map: top {Math.min(30, network.nodes.length)} by publication count</span>
+              </div>
+              <details className="network-names" open>
+                <summary>All named authors ({network.nodes.length})</summary>
+                <ul>{network.nodes.map(({ id, count }) => <li key={id}>{id} · {count}</li>)}</ul>
+              </details>
+            </>}
           </motion.div>
         )}
       </AnimatePresence>
@@ -576,7 +463,7 @@ const ScholarFeedEnhanced = () => {
           overflow: hidden;
         }
         .network-header { margin-bottom: 12px; }
-        .network-header h4 {
+        .network-header h2 {
           font-family: var(--font-display);
           font-weight: 500;
           font-size: 18px;
@@ -593,12 +480,22 @@ const ScholarFeedEnhanced = () => {
         }
         .network-graph {
           width: 100%;
-          min-height: 380px;
+          max-width: 860px;
+          margin-inline: auto;
           background: var(--bone);
           border: 1px solid var(--rule-soft);
         }
+        .network-graph svg { display: block; width: 100%; }
+        .network-names { margin-top: 1rem; }
+        .network-names summary { cursor: pointer; padding-block: 0.5rem; }
+        .network-names ul { list-style: none; padding: 0; columns: 14rem; }
+        .network-names li { padding-block: 0.3rem; break-inside: avoid; }
+        @media (max-width: 800px) {
+          .network-container .network-legend, .network-graph { display: none; }
+        }
         .network-legend {
           display: flex;
+          flex-wrap: wrap;
           gap: 18px;
           margin-top: 12px;
           font-family: var(--font-mono);
@@ -610,7 +507,7 @@ const ScholarFeedEnhanced = () => {
         .legend-dot { width: 10px; height: 10px; }
         .legend-dot--primary { background: var(--terracotta); }
         .legend-dot--secondary { background: var(--slate); }
-        .legend-text { font-family: var(--font-mono); font-size: 10px; color: var(--slate); }
+
 
         .scholar-count {
           font-family: var(--font-mono);

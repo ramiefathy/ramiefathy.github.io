@@ -1,3 +1,4 @@
+import { portfolioLink } from '../themes/shared/routes.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { lockScroll, unlockScroll } from '../lib/scrollLock.js';
 
@@ -66,7 +67,7 @@ const CommandPalette = ({ open, onClose }) => {
 
   const go = useCallback((item) => {
     if (!item) return;
-    window.location.assign(item.href);
+    window.location.assign(portfolioLink(item.href));
   }, []);
 
   const handleKeyDown = useCallback(

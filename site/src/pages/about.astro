@@ -4,19 +4,11 @@ import Header from '../components/Header.jsx';
 import profile from '../data/profile.json';
 import skills from '../data/skills.json';
 
-const clinicalTraining = [
-  { y: '2026—', what: 'Mass General Brigham', role: 'Rheumatology-Dermatology Fellow, PGY-5', tag: 'Active' },
-  { y: '2022—2026', what: 'Johns Hopkins University', role: 'Dermatology Resident Physician', tag: 'Completed' },
-  { y: '2017—2021', what: 'Perelman School of Medicine', role: 'MD, Alpha Omega Alpha', tag: 'Conferred' },
-  { y: '2013—2017', what: 'Princeton University', role: 'AB Molecular Biology · Summa Cum Laude · Phi Beta Kappa', tag: 'Conferred' }
-];
-
-const leadership = [
-  { y: '2025—2027', what: 'AAD Council on Science & Research', role: 'Elected member', tag: 'Elected' },
-  { y: '2024—2026', what: 'Johns Hopkins House Staff Council', role: 'Vice President, Resident Affairs', tag: 'Completed' },
-  { y: '2020—2021', what: 'POHPS · Penn Medicine', role: 'Founder & Director · COVID-19 response', tag: 'Founder' },
-  { y: '2017', what: 'Penn Medicine, Class of 2017', role: 'Curriculum Representative', tag: 'Service' }
-];
+const clinicalTraining = profile.about.clinicalTraining || [];
+const leadership = profile.about.leadership || [];
+const paragraphs = profile.about.paragraphs || [];
+const honors = profile.about.honors || [];
+const languages = profile.about.languages || [];
 
 const domains = [
   { key: 'clinical', label: 'Clinical', cls: 'clinical', items: skills.clinical?.skills ?? [] },
@@ -46,8 +38,9 @@ const domains = [
         <div class="portrait" role="img" aria-label="Portrait of Ramie Fathy"></div>
         <div class="text">
           <p class="lede" style="font-size:22px">{profile.about.intro}</p>
-          <p class="body-copy">My work spans inflammatory dermatoses, cutaneous oncology, teledermatology, and clinical AI. I build decision-support tools, study technology in clinical settings, and write for trainees, clinicians, and patients.</p>
-          <p class="body-copy">Outside the clinic I mentor medical students, work on audio storytelling projects, and explore Boston.</p>
+          {paragraphs.map((text) => (
+            <p class="body-copy">{text}</p>
+          ))}
           <div style="display:flex;gap:24px;align-items:center;margin-top:auto">
             <a class="button button--primary" href="/contact">Get in touch →</a>
             <a class="button button--secondary" href="/apps">Browse the apps →</a>
@@ -60,8 +53,8 @@ const domains = [
         <div class="cv-section">
           <div class="cv-section-label">
             <span class="kicker">Section A</span>
-            <h4>Clinical <em>Training</em></h4>
-            <p>Active and incoming positions, in reverse chronological.</p>
+            <h2>Clinical <em>Training</em></h2>
+            <p>Active and completed positions, in reverse chronological order.</p>
           </div>
           <div class="cv-rows">
             {clinicalTraining.map((row) => (
@@ -76,8 +69,8 @@ const domains = [
         <div class="cv-section">
           <div class="cv-section-label">
             <span class="kicker">Section B</span>
-            <h4>Leadership <em>& Service</em></h4>
-            <p>Elected and appointed roles spanning institutional and national bodies.</p>
+            <h2>Leadership <em>&amp; Service</em></h2>
+            <p>Elected, appointed, and fellowship roles spanning institutional, national, and clinical AI bodies.</p>
           </div>
           <div class="cv-rows">
             {leadership.map((row) => (
@@ -89,22 +82,47 @@ const domains = [
             ))}
           </div>
         </div>
+        {honors.length > 0 && (
+          <div class="cv-section">
+            <div class="cv-section-label">
+              <span class="kicker">Section C</span>
+              <h2>Honors <em>&amp; Boards</em></h2>
+              <p>Board certification, teaching awards, and languages.</p>
+            </div>
+            <div class="cv-rows">
+              {honors.map((item) => (
+                <div class="r">
+                  <span class="y">·</span>
+                  <span><b>{item}</b></span>
+                  <span class="tag">Honor</span>
+                </div>
+              ))}
+              {languages.length > 0 && (
+                <div class="r">
+                  <span class="y">Lang</span>
+                  <span><b>{languages.join(' · ')}</b></span>
+                  <span class="tag">Spoken</span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
-      <!-- Domain plates (replaces fake skill-bar percentages) -->
+      <!-- Domain plates -->
       <div class="section-head" style="margin-top:64px">
         <div>
           <span class="kicker">Domains</span>
           <h2 class="display2" style="margin-top:8px">Three <em>overlapping</em> domains.</h2>
         </div>
       </div>
-      <p class="lede">The interesting projects sit in the intersections: RAMIE in clinical and technical work, the JAAD essay in scholarly and clinical work, and the dermoscopy dashboard in technical and scholarly work.</p>
+      <p class="lede">The interesting projects sit in the intersections: RAMIE in clinical and technical work, the JAAD vision-model study in scholarly and clinical work, and the dermoscopy dashboard in technical and scholarly work.</p>
 
       <div class="domains-plates" style="margin-top:32px">
         {domains.map((domain, idx) => (
           <div class={`domain-plate ${domain.cls}`}>
             <div class="head">
-              <h4>{domain.label}</h4>
+              <h3>{domain.label}</h3>
               <span class="ct">{['A', 'B', 'C'][idx]}</span>
             </div>
             <ul>

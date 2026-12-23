@@ -67,10 +67,14 @@ export function isEnabled(flagName) {
     return flags[flagName] ?? false;
   }
 
-  // Check for localStorage override
-  const override = localStorage.getItem(`ff_${flagName}`);
-  if (override !== null) {
-    return override === 'true';
+  // Check for localStorage override safely (storage may throw in sandboxed/private frames)
+  try {
+    const override = localStorage.getItem(`ff_${flagName}`);
+    if (override !== null) {
+      return override === 'true';
+    }
+  } catch {
+    /* fall back to default */
   }
 
   // Fall back to default value
@@ -83,7 +87,7 @@ export function isEnabled(flagName) {
  */
 export function enableFlag(flagName) {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(`ff_${flagName}`, 'true');
+    try { localStorage.setItem(`ff_${flagName}`, 'true'); } catch {}
   }
 }
 
@@ -93,7 +97,7 @@ export function enableFlag(flagName) {
  */
 export function disableFlag(flagName) {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(`ff_${flagName}`, 'false');
+    try { localStorage.setItem(`ff_${flagName}`, 'false'); } catch {}
   }
 }
 
@@ -103,7 +107,7 @@ export function disableFlag(flagName) {
  */
 export function resetFlag(flagName) {
   if (typeof window !== 'undefined') {
-    localStorage.removeItem(`ff_${flagName}`);
+    try { localStorage.removeItem(`ff_${flagName}`); } catch {}
   }
 }
 
@@ -113,7 +117,7 @@ export function resetFlag(flagName) {
 export function resetAllFlags() {
   if (typeof window !== 'undefined') {
     Object.keys(flags).forEach(flagName => {
-      localStorage.removeItem(`ff_${flagName}`);
+      try { localStorage.removeItem(`ff_${flagName}`); } catch {}
     });
   }
 }

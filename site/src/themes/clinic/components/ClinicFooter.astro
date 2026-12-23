@@ -1,0 +1,95 @@
+---
+import profile from '../../../data/profile.json';
+
+const year = new Date().getFullYear();
+const footerPages = [
+  ['/', 'Home'],
+  ['/about', 'About'],
+  ['/apps', 'Apps'],
+  ['/research', 'Research'],
+  ['/blog', 'Writing'],
+  ['/contact', 'Contact'],
+];
+const petals = Array.from({ length: 16 }, (_, i) => i * 22.5);
+---
+<footer>
+  <div class="wrap">
+    <div class="endpaper">
+      <div>
+        <a class="brand" href="/" aria-label="Ramie Fathy, MD — Home">
+          <svg viewBox="0 0 50 50" width="42" height="42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.38">
+            {petals.map((deg) => (
+              <ellipse cx="25" cy="11" rx="4.5" ry="9.9" transform={`rotate(${deg} 25 25)`} />
+            ))}
+            <circle cx="25" cy="25" r="2.3" fill="currentColor" stroke="none" />
+          </svg>
+          <span>Ramie Fathy, <i>MD</i></span>
+        </a>
+        <p>{profile.title}</p>
+        <p class="pin">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0m-5 0a3 3 0 1 0-6 0 3 3 0 1 0 6 0" />
+          </svg>
+          {profile.location}
+        </p>
+      </div>
+      <nav aria-label="Footer">
+        <h2 class="label">Pages</h2>
+        {footerPages.map(([href, name]) => (
+          <a href={href}>{name}</a>
+        ))}
+      </nav>
+      <div>
+        <h2 class="label">Connect</h2>
+        <a href={profile.contact.email}>
+          Email
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 5h20v14H2zM2 6l10 8L22 6" />
+          </svg>
+        </a>
+        {[
+          ['LinkedIn', profile.contact.linkedin],
+          ['Google Scholar', profile.contact.scholar],
+          ['ResearchGate', profile.contact.researchgate],
+        ].map(([name, href]) => (
+          <a href={href} rel="noopener noreferrer" target="_blank">
+            {name}
+            <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 19 19 5M6 5h13v13" />
+            </svg>
+          </a>
+        ))}
+      </div>
+      <div>
+        <h2 class="label">Colophon</h2>
+        <a href="https://github.com/ramiefathy/ramiefathy.github.io" rel="noopener noreferrer" target="_blank">
+          Source on GitHub
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19 19 5M6 5h13v13" />
+          </svg>
+        </a>
+        <a href="/legacy">Legacy archive</a>
+        <p>
+          Set in Newsreader, IBM Plex Sans, <br />
+          and Space Mono.
+        </p>
+      </div>
+    </div>
+    <div class="footline">
+      <span>© {year} {profile.name}</span>
+      <a href="#top" data-clinic-top>
+        Back to top
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V3m-7 7 7-7 7 7" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</footer>
+<script is:inline>
+  document.querySelector('[data-clinic-top]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.querySelector('header .brand')?.focus({ preventScroll: true });
+  });
+</script>
