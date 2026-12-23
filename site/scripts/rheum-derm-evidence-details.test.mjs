@@ -282,6 +282,12 @@ test('production payload keeps audit notices separate from query evidence, compa
   assert.ok(byStudyId.get('s022-dermis-1-2').regimenDetails.some(d => /roflumilast cream 0\.3%/i.test(d)));
   assert.ok(byStudyId.get('s212-true-v1-true-v2').regimenDetails.some(d => /ruxolitinib 1\.5% cream/i.test(d)));
   assert.ok(byStudyId.get('s077-proderm').regimenDetails.some(d => /Octagam 10%/i.test(d)));
+  // Regimen extraction regressions: preserve active-drug doses alongside placebo (OPAL Broaden 40 mg)
+  // and preserve post-240-char dose-step / dose-reduction sentences (s077/s078 1.0 g/kg, s189 20 mg BID).
+  assert.ok(byStudyId.get('s039-opal-broaden-beyond').regimenDetails.some(d => /Adalimumab 40 mg/i.test(d)));
+  assert.ok(byStudyId.get('s077-proderm').regimenDetails.some(d => /1\.0 g\/kg Octagam 10%/i.test(d)));
+  assert.ok(byStudyId.get('s078-proderm-cutaneous-post-hoc').regimenDetails.some(d => /1\.0 g\/kg Octagam 10%/i.test(d)));
+  assert.ok(byStudyId.get('s189-phase-2-apremilast-trial').regimenDetails.some(d => /20 mg BID/i.test(d)));
   for (const curatedId of ['s013-voyage-1-2', 's062-lilac-part-b', 's115-scot', 's118-belimumab-pilot', 's178-advocate', 's179-ritazarem', 's214-liberty-csu-cupid-a-b-c']) {
     assert.deepEqual(byStudyId.get(curatedId).regimenDetails, [], `${curatedId} should not dump raw regimenDetails`);
   }
@@ -435,4 +441,41 @@ test('DOSE_PATTERN rejects bare efficacy percentages and matches topical %, comm
     ).studies[0].regimenDetailStatus,
     'variable-regimen',
   );
+});
+
+test('registryDoseDetails preserves active doses alongside placebo and excludes placebo-only descriptions', () => {
+  const app = {
+    evidenceColors: {},
+    stateCounts: { 'Emerging / Active': 1 },
+    studies: [{ ...baseStudy, id: 'placebo-mix-test', administration: 'Subcutaneous injection.', nct: 'NCT00000099' }],
+  };
+  const registry = {
+    records: {
+      NCT00000099: {
+        briefTitle: 'Double-dummy comparator trial',
+        lastUpdatePostDate: '2026-08-01',
+        interventions: [
+          {
+            type: 'DRUG',
+            name: 'Adalimumab',
+            description: 'Placebo po 2 tablets BIDx 12 months Adalimumab 40 mg subcu injections every 2 weeks x 12 months',
+          },
+          {
+            type: 'DRUG',
+            name: 'Dummy arm',
+            description: 'Participants receive matching placebo 10 mg oral tablet once daily.',
+          },
+          {
+            type: 'DRUG',
+            name: 'Saline arm',
+            description: 'Normal saline 100 mL IV infusion every 4 weeks.',
+          },
+        ],
+      },
+    },
+  };
+  const enhanced = applyEvidenceDetailCorrections(app, registry);
+  const details = enhanced.studies[0].regimenDetails;
+  assert.equal(details.length, 1);
+  assert.match(details[0], /Adalimumab 40 mg/i);
 });

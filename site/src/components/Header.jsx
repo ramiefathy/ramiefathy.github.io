@@ -81,14 +81,18 @@ const Header = () => {
     if (!menuOpen) return;
     const dialog = drawer.current;
     const opener = menuButton.current;
-    const wide = window.matchMedia('(min-width: 901px)');
-    const onResize = () => { if (wide.matches) setMenuOpen(false); };
-    wide.addEventListener('change', onResize);
+    const mobile = window.matchMedia('(max-width: 900px)');
+    if (!mobile.matches) {
+      setMenuOpen(false);
+      return;
+    }
+    const onResize = () => { if (!mobile.matches) setMenuOpen(false); };
+    mobile.addEventListener('change', onResize);
     lockScroll();
     dialog.showModal();
     dialog.querySelector('a')?.focus();
     return () => {
-      wide.removeEventListener('change', onResize);
+      mobile.removeEventListener('change', onResize);
       dialog.close();
       unlockScroll();
       opener?.focus({ preventScroll: true });

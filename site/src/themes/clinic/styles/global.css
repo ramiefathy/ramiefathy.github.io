@@ -220,7 +220,7 @@ a:focus-visible {
   padding: 12px 18px;
   background: var(--ink);
   color: white;
-  z-index: 15;
+  z-index: 60;
 }
 .wrap {
   width: min(1240px, 100% - 2 * var(--gutter));

@@ -90,14 +90,13 @@ function Atlas() {
       >
         <button
           type="button"
-          key={image}
           className={'plate ' + image}
           aria-label={'Enlarge illustration: ' + title}
           aria-describedby={index === 0 ? 'skin-labels' : undefined}
           onPointerMove={move}
           onClick={() => expand(true)}
         >
-          <img src={art[image]} alt={alt} fetchpriority="high" draggable="false" />
+          <img key={image} src={art[image]} alt={alt} fetchpriority="high" draggable="false" />
           <span className="enlarge" aria-hidden="true">
             <Icon name="zoom" size={18} />
           </span>

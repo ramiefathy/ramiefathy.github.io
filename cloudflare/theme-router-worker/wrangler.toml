@@ -15,5 +15,8 @@ routes = [
 DEFAULT_THEME = "stain"
 
 # Leave ORIGIN_BASE unset when backing this route with Cloudflare Pages on ramiefathy.com.
-# Optional fallback mirror (GitHub Pages does NOT apply _headers):
+# Optional fallback mirror (GitHub Pages does NOT apply _headers).
+# PREREQUISITE: any configured alternate origin must serve files directly without
+# redirecting to ramiefathy.com (otherwise the Worker's cross-origin redirect guard
+# intentionally rejects the redirect with 502). Detach custom-domain redirects first.
 # ORIGIN_BASE = "https://ramiefathy.github.io"

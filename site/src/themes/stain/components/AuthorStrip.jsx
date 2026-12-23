@@ -1,16 +1,23 @@
-import { isSelf, parseAuthors } from '../lib/citations.js';
+import { isSelf, OMISSION_RE, parseAuthors } from '../lib/citations.js';
 
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
 
 /** Where Ramie sits in the author list, one nucleus per listed author. */
 const AuthorStrip = ({ authors }) => {
-  const { names, truncated } = parseAuthors(authors);
+  const { names, parts, truncated, elidedBeforeSelf } = parseAuthors(authors);
   const at = names.findIndex(isSelf);
-  const label = `${ORDINAL[at] || `Number ${at + 1}`} of ${names.length}${truncated ? ' or more' : ''} authors`;
+  const label = at === -1
+    ? `${names.length}${truncated ? ' or more' : ''} authors`
+    : elidedBeforeSelf
+      ? `Contributing author among ${names.length} or more authors (abbreviated list)`
+      : `${ORDINAL[at] || `Number ${at + 1}`} of ${names.length}${truncated ? ' or more' : ''} authors`;
   return (
     <span className="authors" role="img" aria-label={label[0].toUpperCase() + label.slice(1)} title={label[0].toUpperCase() + label.slice(1)}>
-      {names.map((name, i) => <i key={name} className={i === at ? 'me' : undefined} />)}
-      {truncated ? <i className="etal" /> : null}
+      {parts.map((part, i) => (
+        OMISSION_RE.test(part)
+          ? <i key={`omission-${i}`} className="etal" />
+          : <i key={`${part}-${i}`} className={isSelf(part) ? 'me' : undefined} />
+      ))}
     </span>
   );
 };
@@ -21,7 +28,7 @@ export const Byline = ({ authors, mark }) => {
   return (
     <p className="byline">
       {parts.map((name, i) => (
-        <span key={name}>
+        <span key={`${name}-${i}`}>
           {isSelf(name) ? <b>{name}</b> : name === mark ? <b className="on">{name}</b> : name}
           {i < parts.length - 1 ? ', ' : ''}
         </span>
