@@ -67,7 +67,7 @@ const CoauthorDial = ({ publications, visible, mode, onMode, picked, onPick, onP
   const listedNodes = showAll ? sortedNodes : sortedNodes.filter((n, i) => i < 8 || n.id === picked);
 
   return (
-    <aside className="dial" data-view={listView ? 'list' : 'map'} data-mode={mode} aria-label="Map of papers and co-authors">
+    <section className="dial" data-view={listView ? 'list' : 'map'} data-mode={mode} aria-label="Map of papers and co-authors">
       <div className="dial__top">
         <h3>Co-authors and topics</h3>
         <div className="switch dial__views" role="group" aria-label="Visualization">
@@ -174,7 +174,7 @@ const CoauthorDial = ({ publications, visible, mode, onMode, picked, onPick, onP
             : mode === 'topics' ? `${dial.nodes.length} topics; ${repeat} recur across papers.`
               : `${dial.nodes.length} named co-authors; ${repeat} appear on more than one paper. Lists ending “et al.” are cut short at the source.`}
       </p>
-    </aside>
+    </section>
   );
 };
 

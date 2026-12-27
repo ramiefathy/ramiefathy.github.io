@@ -279,6 +279,9 @@ test('production payload keeps audit notices separate from query evidence, compa
   // 5. DOSE_PATTERN, VARIABLE_REGIMEN_PATTERN ordering, and modal regimenDetails hygiene
   assert.equal(byStudyId.get('s096-rituximab-iim-systematic-review-and-meta-analysis').regimenDetailStatus, 'variable-regimen');
   assert.ok(byStudyId.get('s021-psoaring-1-2').regimenDetails.some(d => /Tapinarof cream, 1%/i.test(d)));
+  const original = JSON.parse(read('registry-regimens.json')).records.NCT00784589;
+  assert.deepEqual(byStudyId.get('s139-ritux-3').regimenDetails,
+    original.interventions.map(item => item.description));
   assert.ok(byStudyId.get('s022-dermis-1-2').regimenDetails.some(d => /roflumilast cream 0\.3%/i.test(d)));
   assert.ok(byStudyId.get('s212-true-v1-true-v2').regimenDetails.some(d => /ruxolitinib 1\.5% cream/i.test(d)));
   assert.ok(byStudyId.get('s077-proderm').regimenDetails.some(d => /Octagam 10%/i.test(d)));
@@ -293,7 +296,7 @@ test('production payload keeps audit notices separate from query evidence, compa
   }
   for (const s of app.studies) {
     for (const det of s.regimenDetails || []) {
-      assert.ok(det.length <= 240, `${s.id} regimenDetails bullet exceeds 240 chars (${det.length})`);
+      assert.ok(det.trim().length > 0, 'empty regimen detail');
       assert.doesNotMatch(det, /\\[\^&\-<>[\]]|at no cost to the patient/i, `${s.id} regimenDetails contains raw escape or boilerplate`);
     }
   }
@@ -478,4 +481,89 @@ test('registryDoseDetails preserves active doses alongside placebo and excludes 
   const details = enhanced.studies[0].regimenDetails;
   assert.equal(details.length, 1);
   assert.match(details[0], /Adalimumab 40 mg/i);
+});
+
+test('complete detail preserves qualifiers and all items independently of compact summary', () => {
+  const arms = Array.from({ length: 7 }, (_, i) => ({
+    label: 'Examplemab', type: 'EXPERIMENTAL',
+    description: `Examplemab ${i + 1} mg. ${'Additional context. '.repeat(14)}Retain qualifier.`,
+  }));
+  const app = { evidenceColors: {}, stateCounts: {}, studies: [{ ...baseStudy }] };
+  const registry = { records: { NCT00000001: { arms } } };
+  const [study] = applyEvidenceDetailCorrections(app, registry).studies;
+  assert.deepEqual(study.regimenDetails, arms.map(item => item.description));
+  assert.ok(study.regimenSummary.length <= 290);
+});
+
+test('decide eligibility before excerpting, even when the only dose is late in one sentence', () => {
+  const prefix = 'Additional context '.repeat(20);
+  const description = prefix + 'Examplemab 600 mg once per week.';
+  for (const name of ['Examplemab', 'Examplemab 10 mg']) {
+    const interventions = [
+      { name, description },
+      { name: 'Control', description: 'Placebo ' + prefix + '10 mg.' },
+      { name: 'Other', description: prefix + '20 mg at no cost to the patient.' },
+    ];
+    const app = { evidenceColors: {}, stateCounts: {}, studies: [{ ...baseStudy }] };
+    const registry = { records: { NCT00000001: { interventions } } };
+    const [study] = applyEvidenceDetailCorrections(app, registry).studies;
+    assert.deepEqual(study.regimenDetails, [description]);
+    assert.equal(study.regimenDetailStatus, 'registry-dose');
+    assert.match(study.regimenSummary, /full regimen detail/i);
+    assert.doesNotMatch(study.regimenSummary, /\d/);
+    assert.ok(study.regimenSummary.length <= 290);
+  }
+});
+
+test('unsafe excerpts direct readers to full details without borrowing a placebo or clipping numbers', () => {
+  const details = description => {
+    const app = { evidenceColors: {}, stateCounts: {}, studies: [{ ...baseStudy }] };
+    const registry = { records: { NCT00000001: { interventions: [{ name: 'Examplemab', description }] } } };
+    const [study] = applyEvidenceDetailCorrections(app, registry).studies;
+    assert.deepEqual(study.regimenDetails, [description]);
+    assert.equal(study.regimenDetailStatus, 'registry-dose');
+    return study.regimenSummary;
+  };
+  const prefix = 'Additional context '.repeat(20);
+  const mixed = 'Placebo 10 mL weekly. ' + prefix + 'Examplemab 300 mg once per week.';
+  assert.doesNotMatch(details(mixed), /10 mL/);
+  assert.match(details(mixed), /full regimen detail/i);
+  for (let i = 0; i <= 16; i++) {
+    const description = prefix + '1200 participants ' + 'x'.repeat(38 + i) +
+      ' 300 mg ' + 'y'.repeat(165 + i) + ' 150 mg monthly ' + prefix.trim();
+    const summary = details(description);
+    assert.match(summary, /full regimen detail/i);
+    assert.doesNotMatch(summary, /\d/);
+  }
+  assert.equal(details('Examplemab 300 mg weekly.'), 'Examplemab 300 mg weekly.');
+});
+
+test('summary limits preserve all linked items as a unit or point to the intact details', () => {
+  const pointer = 'See the full regimen details in the study record.';
+  function check(descriptions, expected) {
+    const interventions = descriptions.map(description => ({ name: 'Examplemab', description }));
+    const registry = { records: { NCT00000001: { interventions } } };
+    const app = { evidenceColors: {}, stateCounts: {}, studies: [{ ...baseStudy }] };
+    const [study] = applyEvidenceDetailCorrections(app, registry).studies;
+    assert.deepEqual(study.regimenDetails, descriptions);
+    assert.equal(study.regimenDetailStatus, 'registry-dose');
+    assert.equal(study.regimenSummary, expected);
+    assert.ok(study.regimenSummary.length <= 290);
+  }
+  const item = (start, n) => start + 'x'.repeat(n - start.length - 1) + '.';
+  const a = item('Examplemab 10 mg ', 150);
+  const b = item('Trial item 20 mg ', 139);
+  check([item('Examplemab 10 mg ', 240)], item('Examplemab 10 mg ', 240));
+  check([a, b], a + ' ' + b);
+  check([a, b + 'x'], pointer);
+  check([item('Examplemab 10 mg ', 241)], pointer);
+  check(['Placebo 10 mL weekly and then ' + 'additional context '.repeat(20) + 'Examplemab 300 mg.'], pointer);
+  check(['An approx. 40 mg description. ' + 'additional context '.repeat(20) + 'Retain qualifiers.'], pointer);
+  for (let offset = -8; offset <= 8; offset++) {
+    const ending = ' 150 mg after verification.';
+    check([item('Examplemab 300 mg ', 239 + offset) + ending], pointer);
+    check([a, item('Trial item 20 mg ', 139 + offset) + ending], pointer);
+  }
+  check(Array.from({length: 7}, (_, i) => 'Item ' + i + ' at 100 mg.'),
+    Array.from({length: 7}, (_, i) => 'Item ' + i + ' at 100 mg.').join(' '));
 });

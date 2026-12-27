@@ -31,6 +31,7 @@ jobs:
         # dev-only tooling advisories are still recorded in the JSON evidence but do not block.
         run: npm --prefix site audit --audit-level=high --omit=dev --json > site/dependency-audit.json
       - name: Build site
+        id: build_site
         run: npm run site:build
       - name: Verify direct D&D static build contract
         run: |
@@ -81,7 +82,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
       - name: Upload built D&D console for audit
-        if: always()
+        if: always() && steps.build_site.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dnd-console-built-route

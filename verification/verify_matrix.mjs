@@ -1,5 +1,6 @@
 // Optional layout / axe gate after building site/dist. Requires axe-core.
 // node verification/verify_matrix.mjs  (uses the same browser as verify_fixes)
+import { observeAssets } from './observe_assets.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { startServer } from './local_worker_server.mjs';
@@ -23,7 +24,7 @@ try {
       colorScheme: surface === 'if' ? 'dark' : 'light' });
     page.setDefaultTimeout(8000);
     page.on('pageerror', (error) => issues.push(`${page.url()}: ${error.message}`));
-    page.on('response', (r) => { if (r.status() >= 400) missing.add(new URL(r.url()).pathname); });
+    observeAssets(page, missing);
     page.on('console', (msg) => {
       if (msg.type() === 'error' && !msg.text().startsWith('Failed to load resource')) issues.push(msg.text());
     });

@@ -265,6 +265,13 @@ describe('Multi-theme architecture & security contracts', () => {
     for (const text of [bib, ris, enw]) {
       expect(text).toContain('2512.01241'); expect(text).toContain('under review');
     }
+    expect(bib).not.toMatch(/^\s*(archivePrefix|eprint|url)\s*=/m);
+    expect(ris).not.toMatch(/^(DB|AN|UR)  -/m);
+    expect(enw).not.toMatch(/^%(M|U) /m);
+    const actual = { ...paper, venue: 'Preprint arXiv:1234.56789', url: 'https://arxiv.org/abs/1234.56789' };
+    expect(toBibTeX(actual)).toMatch(/eprint\s*= \{1234.56789\}/);
+    expect(toRIS(actual)).toContain('AN  - 1234.56789');
+    expect(toEndNote(actual)).toContain('%U ' + actual.url);
     for (const p of publications) {
       for (const [format, fn] of [['BibTeX', toBibTeX], ['RIS', toRIS], ['EndNote', toEndNote]] as const) {
         expect(clinicSerialize([p], format).trim()).toBe(fn(p).trim());

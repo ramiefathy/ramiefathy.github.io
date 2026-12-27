@@ -22,14 +22,20 @@ export function parseAuthors(authors = '') {
 
 export function parseVenue(entry) {
   const v = entry.venue || '';
+  const earlierPreprint = /earlier preprint/i.test(v);
+  const arxiv = v.match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i)?.[1] || '';
+  // A prior version belongs in the note, not the current record's identifiers.
+  const url = earlierPreprint && /^https?:\/\/(?:www\.)?arxiv\.org\//i.test(entry.url) ? '' : entry.url;
   const journal = v.split(/\.\s/)[0].replace(/\.$/, '');
   const m = v.match(/;\s*(\d+)?(?:\(([^)]+)\))?:([\w-]+)/);
   const [first, last] = (m?.[3] || '').split('-');
   return {
     journal,
     preprint: entry.type === 'Preprint' || /\bpreprint\b/i.test(v),
-    earlierPreprint: /earlier preprint/i.test(v),
-    arxiv: v.match(/arXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)/i)?.[1] || '',
+    earlierPreprint,
+    earlierArxiv: earlierPreprint ? arxiv : '',
+    arxiv: earlierPreprint ? '' : arxiv,
+    url,
     doi: entry.url?.match(/^https?:\/\/(?:dx\.)?doi\.org\/(.+)$/i)?.[1] || '',
     underReview: /under review/i.test(v),
     volume: m?.[1] || '',
@@ -60,7 +66,7 @@ export function citeKey(entry) {
 function recordNote(v, truncated, elidedBeforeSelf = false) {
   const preprintNote = v.preprint
     ? (v.earlierPreprint
-      ? `Manuscript under review${v.arxiv ? ` (earlier preprint: arXiv:${v.arxiv})` : ''}.`
+      ? `Manuscript under review${v.earlierArxiv ? ` (earlier preprint: arXiv:${v.earlierArxiv})` : ''}.`
       : `Preprint${v.underReview ? ' (under review)' : ''}${v.arxiv ? `, arXiv:${v.arxiv}` : ''}.`)
     : '';
   const authorNote = truncated
@@ -91,7 +97,7 @@ export function toBibTeX(entry) {
     ['number', v.issue],
     ['pages', v.pages.replace('-', '--')],
     ['note', note],
-    ['url', entry.url]
+    ['url', v.url]
   ].filter(([, value]) => value);
   return `@${v.preprint ? 'misc' : 'article'}{${citeKey(entry)},\n${rows.map(([k, value]) => `  ${k.padEnd(7)} = {${String(value).replace(/([&%#_])/g, '\\$1')}}`).join(',\n')}\n}`;
 }
@@ -114,7 +120,7 @@ export function toRIS(entry) {
     ['SP', v.first],
     ['EP', v.last],
     ['N1', note],
-    ['UR', entry.url],
+    ['UR', v.url],
     ['ER', null]
   ].filter(([, value]) => value !== '' && value !== undefined).map(([k, value]) => `${k}  - ${value ?? ''}`).join('\n');
 }
@@ -135,7 +141,7 @@ export function toEndNote(entry) {
     ['%N', v.issue],
     ['%P', v.pages],
     ['%Z', note],
-    ['%U', entry.url]
+    ['%U', v.url]
   ].filter(([, value]) => value).map(([k, value]) => `${k} ${value}`).join('\n');
 }
 

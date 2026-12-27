@@ -12,6 +12,7 @@ BASE = f"http://127.0.0.1:{PORT}"
 HERE = Path(__file__).resolve().parent
 SHOT_DIR = Path(os.getenv("SHOT_DIR", HERE / "screenshots"))
 SHOT_DIR.mkdir(parents=True, exist_ok=True)
+TABLET_GEOMETRY = (HERE / 'tablet_geometry.js').read_text(encoding='utf-8')
 SERVER_SCRIPT = HERE / "local_worker_server.mjs"
 
 THEMES = ["console", "clinic", "stain"]
@@ -286,17 +287,14 @@ def main():
             for w, h in [(768, 1024), (820, 1000)]:
                 page.set_viewport_size({"width": w, "height": h})
                 page.goto(BASE + "/about", wait_until="networkidle")
-                min_cv_w = page.evaluate("Math.min(...Array.from(document.querySelectorAll('.cv__what')).map(el => el.getBoundingClientRect().width))")
-                check(min_cv_w >= 450, f"Stain /about tablet {w}px .cv__what width >= 450px (got {min_cv_w:.1f}px)")
+                check(page.evaluate(f"({TABLET_GEOMETRY})('cv')"),
+                      f"Stain /about tablet {w}px CV rows present and at least 450px wide")
                 if w == 768:
                     page.screenshot(path=str(SHOT_DIR / "stain_tablet768_about.png"), full_page=False)
                 # Also check Slide label strip at tablet width
                 page.goto(BASE + "/apps", wait_until="networkidle")
-                slide_ov = page.evaluate("""() => {
-                    const labels = Array.from(document.querySelectorAll('.glass-slide__label'));
-                    return Math.max(...labels.map(el => el.scrollWidth - el.clientWidth));
-                }""")
-                check(slide_ov <= 2, f"Stain /apps tablet {w}px slide label has zero horizontal bleed (got {slide_ov}px)")
+                check(page.evaluate(f"({TABLET_GEOMETRY})('labels')"),
+                      f"Stain /apps tablet {w}px labels present with at most 2px bleed")
 
             # Test Stain /research desktop CoauthorDial (inner paper buttons + no overlap) and citation modal
             page.set_viewport_size({"width": 1440, "height": 900})

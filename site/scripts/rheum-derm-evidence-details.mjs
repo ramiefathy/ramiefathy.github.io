@@ -838,15 +838,13 @@ function cleanRegistryText(value) {
     .trim();
 }
 
-function truncateClause(text, maxLen = 240) {
-  if (text.length <= maxLen) return text;
-  const slice = text.slice(0, maxLen - 1);
-  const sentenceEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('; '));
-  if (sentenceEnd >= Math.floor(maxLen * 0.55)) {
-    return slice.slice(0, sentenceEnd + 1).trim();
-  }
-  const wordEnd = slice.lastIndexOf(' ');
-  return `${(wordEnd > 40 ? slice.slice(0, wordEnd) : slice).trim()}…`;
+function registrySummary(details) {
+  // A fragment can lose a qualifier or separate a number from its unit.
+  // Either show every linked item intact or point to the complete list.
+  const compact = details.join(' ');
+  return details.every(item => item.length <= 240) && compact.length <= 290
+    ? compact
+    : 'See the full regimen details in the study record.';
 }
 
 function hasActiveDrugWord(clause) {
@@ -868,47 +866,10 @@ function isPlaceboOnlyDescription(description) {
   ));
 }
 
-function extractDoseClauses(description, maxLen = 240) {
-  if (
-    !description
-    || !DOSE_PATTERN.test(description)
-    || isPlaceboOnlyDescription(description)
-    || REGISTRY_BOILERPLATE_PATTERN.test(description)
-  ) {
-    return [];
-  }
-  if (description.length <= maxLen) return [description];
-  const sentences = description
-    .split(/(?<=[.!?])\s+/)
-    .flatMap(sentence => {
-      if (sentence.length <= maxLen) return [sentence];
-      const bySemi = sentence.split(/;\s+/);
-      if (bySemi.length > 1) return bySemi;
-      const byPhase = sentence.split(
-        /(?<!\bPhase)\s+(?=(?:Days?\s+\d|Weeks?\s+\d|Months?\s+\d|Dose\s+reductions?|Extension\s+Phase|Treatment\s+Phase|Maintenance\s+Phase)\b)/i,
-      );
-      if (byPhase.length > 1) return byPhase;
-      return [sentence];
-    })
-    .map(sentence => sentence.trim())
-    .filter(sentence => (
-      Boolean(sentence)
-      && DOSE_PATTERN.test(sentence)
-      && !isPlaceboOnlyDescription(sentence)
-      && !REGISTRY_BOILERPLATE_PATTERN.test(sentence)
-    ))
-    .map(sentence => truncateClause(sentence, maxLen))
-    .filter(sentence => DOSE_PATTERN.test(sentence));
-  if (!sentences.length) return [];
-  const packed = [];
-  for (const sentence of sentences) {
-    if (packed.length && packed[packed.length - 1].length + 1 + sentence.length <= maxLen) {
-      packed[packed.length - 1] = `${packed[packed.length - 1]} ${sentence}`;
-    } else {
-      packed.push(sentence);
-    }
-  }
-  return packed;
+function eligibleDoseSource(description) {
+  return Boolean(description) && DOSE_PATTERN.test(description)
+    && !isPlaceboOnlyDescription(description)
+    && !REGISTRY_BOILERPLATE_PATTERN.test(description);
 }
 
 function registryDoseDetails(record) {
@@ -924,14 +885,13 @@ function registryDoseDetails(record) {
   });
   const details = [];
   for (const item of items) {
-    const descClauses = extractDoseClauses(cleanRegistryText(item?.description), 240);
-    if (descClauses.length) {
-      details.push(...descClauses);
-    } else {
-      details.push(...extractDoseClauses(cleanRegistryText(item?.name), 240));
-    }
+    const description = cleanRegistryText(item?.description);
+    const name = cleanRegistryText(item?.name);
+    const source = [description, name].find(eligibleDoseSource);
+    if (!source) continue;
+    details.push(source);
   }
-  return unique(details).slice(0, 5);
+  return details;
 }
 
 export function buildDisplayTitle(study) {
@@ -1226,7 +1186,7 @@ export function applyEvidenceDetailCorrections(inputApp, registrySnapshot = { re
         study.regimenDetailStatus = 'record-dose';
         study.regimenDetails = doseDetails;
       } else if (doseDetails.length) {
-        study.regimenSummary = truncateClause(doseDetails.join(' '), 290);
+        study.regimenSummary = registrySummary(doseDetails);
         study.regimenDetailStatus = 'registry-dose';
         study.regimenDetails = doseDetails;
       } else {
