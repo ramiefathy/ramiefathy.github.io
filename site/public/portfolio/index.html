@@ -31,15 +31,17 @@ h1{font-size:clamp(42px,8.4vw,96px);font-weight:800;letter-spacing:-.02em}
 .roles .g{color:var(--grey)}
 .contact{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px;font-size:16px}
 section{border-top:3px solid var(--ink);padding-block:22px 40px}
-h2{font-size:15px;font-weight:700;font-stretch:100%;line-height:1.3;margin-bottom:6px}
+h2{font-size:20px;font-weight:700;font-stretch:104%;line-height:1.25;margin-bottom:6px}
 .sub{color:var(--grey);font-size:15px;margin-bottom:0}
-.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px 40px;padding-block:34px 30px}
-.row+.row{border-top:1px solid var(--line)}
-.num{font-size:clamp(64px,10vw,124px);font-weight:800;font-stretch:118%;line-height:.86;letter-spacing:-.03em}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px 40px;border-top:3px solid var(--ink);padding-block:18px 0;margin-top:64px}
+.sub+.row{margin-top:32px}
+.hd{grid-column:1/-1}
+.hd h3{font-size:clamp(36px,5.6vw,60px);letter-spacing:-.015em;line-height:1}
+.num{font-size:clamp(64px,9vw,108px);font-weight:800;font-stretch:118%;line-height:.86;letter-spacing:-.03em}
 .num.red{color:var(--red)}
 .cap{font-size:15px;color:var(--grey);margin-top:12px;max-width:16em;line-height:1.4}
 h3{font-size:clamp(24px,3.2vw,32px);font-weight:800}
-.desc{font-size:18px;color:var(--grey);margin:6px 0 20px;max-width:36em}
+.desc{font-size:clamp(18px,2vw,21px);line-height:1.4;margin:10px 0 0;max-width:36em}
 .body{max-width:38em}
 .status{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:16px;color:var(--grey)}
 .status b{color:var(--ink);font-weight:600}
@@ -68,7 +70,7 @@ figcaption{font-size:14px;color:var(--grey);margin-top:10px;line-height:1.45}
 .list{margin:12px 0 0;padding:0;list-style:none}
 .list li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px 40px;padding-block:16px;border-top:1px solid var(--line)}
 .list li:first-child{border-top:0}
-.list h3{font-size:19px;font-stretch:108%;font-weight:700;line-height:1.25}
+.list h3{font-size:22px;font-stretch:108%;font-weight:700;line-height:1.25}
 .list .st{display:block;font-size:14.5px;color:var(--grey);margin-top:4px}
 .list p{margin:0}
 .note{font-size:15px;color:var(--grey);margin-top:14px;max-width:44em}
@@ -86,13 +88,18 @@ ol.pubs li{margin-bottom:12px;font-size:16px}
 .vid button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .vid .len{font-size:14px;color:var(--grey)}
 figure.vid{border:0;padding:0;margin:0 0 22px}
-.demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 40px;margin-top:22px}
-@media(max-width:700px){.demos{grid-template-columns:minmax(0,1fr)}}
-.demo h3{font-size:22px;margin:14px 0 4px}
+.demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:64px 40px;margin-top:32px}
+.demo{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start;border-top:3px solid var(--ink);padding-top:14px}
+@media(max-width:700px){.demos{grid-template-columns:minmax(0,1fr)}.demo{display:block;grid-row:auto}}
+.demo h3{font-size:clamp(28px,3.6vw,38px);letter-spacing:-.01em;margin:0}
+.demo .kind{font-size:18px;line-height:1.4;margin:6px 0 16px}
+.demo figure.vid{margin-bottom:14px}
 .demo p{font-size:16px;margin:0 0 6px}
 .demo .st{font-size:14.5px;color:var(--grey)}
-.demo.txt{border-top:1px solid var(--ink);padding-top:14px}
-.demo.txt h3{margin-top:0}
+.split{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px 36px;align-items:start;margin-bottom:22px}
+.split figure{margin:0}
+.vid.phone video{aspect-ratio:640/1392;max-width:270px}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
 .scan .stagebox{max-width:440px;aspect-ratio:5/6;border:1px solid var(--line);position:relative}
 .scan canvas,.scan img{display:block;width:100%;height:100%;object-fit:contain}
 .scan [hidden]{display:none}
@@ -105,7 +112,7 @@ figure.vid{border:0;padding:0;margin:0 0 22px}
 .scan button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .scan .len{font-size:14px;color:var(--grey);margin-left:6px}
 footer{font-size:13px;color:var(--grey);padding-block:0 32px}
-@media(max-width:700px){.row,.list li{grid-template-columns:1fr}.row{gap:18px}.cap{max-width:none}}
+@media(max-width:700px){.row,.list li{grid-template-columns:minmax(0,1fr)}.row{gap:20px}.stat{display:flex;align-items:center;gap:16px}.num{flex:none}.cap{max-width:none;margin:0}}
 </style>
 </head>
 <body>
@@ -127,10 +134,10 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 <p class="sub">Three projects where I built the system and designed its evaluation. Screen recordings show fictional or synthetic patients only; the one face shown is my own.</p>
 
 <div class="row" id="limerick">
-<div><div class="num">108</div><p class="cap">tasks in 12 categories, scored on the chart left behind and the log of actions taken.</p></div>
+<div class="hd"><h3>Limerick</h3>
+<p class="desc">A simulated outpatient medical record where physicians and AI agents can work the same case.</p></div>
+<div class="stat"><div class="num">108</div><p class="cap">tasks in 12 categories, scored on the chart left behind and the log of actions taken.</p></div>
 <div>
-<h3>Limerick</h3>
-<p class="desc">A simulated outpatient medical record where physicians and AI agents can work the same case.</p>
 <figure class="vid">
 <video data-full="media/limerick.mp4" src="media/limerick_loop.mp4" poster="media/limerick_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording: a fictional case is chosen from the library and a paired review is created. In the first visit, amoxicillin triggers a hard-stop penicillin allergy alert, doxycycline is ordered instead, and the note is signed. The two finished visits then appear side by side, labelled only A and B."></video>
 <div class="vb"><button type="button">Play full walkthrough</button><span class="len">0:53 · no sound</span></div>
@@ -144,10 +151,10 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 </div></div>
 
 <div class="row" id="facescan">
-<div><div class="num">65</div><p class="cap">development recordings archived across 26 builds of the app.</p></div>
+<div class="hd"><h3>MorpheaMeter</h3>
+<p class="desc">iPhone TrueDepth 3D measurement of facial change in craniofacial morphea.</p></div>
+<div class="stat"><div class="num">65</div><p class="cap">development recordings archived across 26 builds of the app.</p></div>
 <div>
-<h3>MorpheaMeter</h3>
-<p class="desc">iPhone TrueDepth 3D measurement of facial change in craniofacial morphea.</p>
 <figure class="scan" id="scan">
 <p class="ft">One scan: my own face</p>
 <div class="stagebox"><canvas tabindex="0" role="img" aria-label="Interactive 3D surface of the author's face reconstructed by MorpheaMeter. Drag or use the arrow keys to turn it."></canvas><img src="media/face_poster.jpg" alt="Still of the reconstructed 3D face surface, shown in grey." hidden></div>
@@ -162,10 +169,16 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 </div></div>
 
 <div class="row" id="skindex">
-<div><div class="num">155</div><p class="cap">of 170 scoreable synthetic cases had the correct diagnosis in the top five, in a blind run.</p></div>
+<div class="hd"><h3>Skindex</h3>
+<p class="desc">On-device diagnosis ranking and triage from a written description of a skin problem.</p></div>
+<div class="stat"><div class="num">155</div><p class="cap">of 170 scoreable synthetic cases had the correct diagnosis in the top five, in a blind run.</p></div>
 <div>
-<h3>Skindex</h3>
-<p class="desc">On-device diagnosis ranking and triage from a written description of a skin problem.</p>
+<div class="split">
+<figure class="vid phone">
+<video data-full="media/skindex.mp4" src="media/skindex_loop.mp4" poster="media/skindex_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of the Skindex iPhone app. A purple eyelid rash with scaly bumps on the knuckles is typed in; the app lists the findings it understood and ranks dermatomyositis first with its reasons, and the dermatomyositis reference card is opened. A second description of fever, blisters and mouth sores after starting lamotrigine ranks Stevens–Johnson syndrome first; the app asks whether there are raw open areas, and answering yes adds a warning sign."></video>
+<div class="vb"><button type="button">Play full demo</button><span class="len">0:46 · no sound</span></div>
+<figcaption>The iPhone app, recorded in Apple's simulator with two fictional cases I wrote to show how it works, not as a result. The ranking on screen is an earlier version; version 9.13, measured here, is built into the app for testing but not displayed yet.</figcaption>
+</figure>
 <figure>
 <p class="ft">Diagnosis: blind run of version 9.13</p>
 <div class="bars" role="img" aria-label="Correct diagnosis in the top five for 155 of 170 cases, ranked first for 121 of 170.">
@@ -180,6 +193,7 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 </div>
 <figcaption>Bars run from 0 to 100%. All cases are synthetic, text-only and were unseen when each version ran: 200 for version 9.13, of which 170 could be scored for diagnosis, and 120 for version 9.9. No real patients.</figcaption>
 </figure>
+</div>
 <div class="body">
 <p>Skindex ranks likely diagnoses and assigns an urgency level from a written description. It runs offline. The native Swift version matches the Python reference on all 3,625 replay cases, in about 17 ms a query.</p>
 </div>
@@ -202,30 +216,42 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 <h2>Clinical practice and teaching</h2>
 <p class="intro">My clinical work is in rheumatology–dermatology: lupus, dermatomyositis, morphea and scleroderma. I'm most interested in measuring disease activity and change over time, and in teaching trainees to do it. These tools came out of that work.</p>
 <div class="demos">
-<div class="demo"><figure class="vid">
+<div class="demo"><h3><a href="https://skinoculars.ramiefathy.com">Skinoculars</a></h3>
+<p class="kind">Interactive 3D model of skin</p>
+<figure class="vid">
 <video data-full="media/skin3d.mp4" src="media/skin3d_loop.mp4" poster="media/skin3d_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a 3D skin model: the camera moves from a whole tissue block down to single cells on its stained face, a slide is viewed from 10 to 63 times magnification, vessels, nerves and glands are shown with the surrounding tissue removed, then simulations of epidermal turnover, blood flow and heat, touch receptors and the hair cycle run, ending on the ultrastructure of the skin barrier."></video>
 <div class="vb"><button type="button">Play full demo</button><span class="len">1:20 · no sound</span></div></figure>
-<h3><a href="https://skinoculars.ramiefathy.com">Skinoculars</a></h3><p>Procedurally generated 3D model of skin, from a whole tissue block down to single cells and the skin barrier. The slide can be read up to 63×, where desmosomes, melanin caps and melanocytes are visible. A built-in lab simulates epidermal turnover, blood flow and heat, touch receptors, sweat and the hair cycle.</p><p class="st">Opens in the browser. Recorded on a laptop, with loading pauses cut.</p></div>
-<div class="demo"><figure class="vid">
+<div class="txt"><p>Procedurally generated, from a whole tissue block down to single cells and the skin barrier. The slide can be read up to 63×, where desmosomes, melanin caps and melanocytes are visible. A built-in lab simulates epidermal turnover, blood flow and heat, touch receptors, sweat and the hair cycle.</p><p class="st">Opens in the browser. Recorded on a laptop, with loading pauses cut.</p></div></div>
+<div class="demo"><h3><a href="https://ramiefathy.com/derm-shift/">Derm/Shift</a></h3>
+<p class="kind">3D clinic and hospital simulator</p>
+<figure class="vid">
 <video data-full="media/dermshift.mp4" src="media/dermshift_loop.mp4" poster="media/dermshift_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a 3D dermatology simulator: the camera pans across a clinic waiting room, workroom and exam room; a patient with cracking hands is interviewed and examined and a plan is chosen and rated; the camera pans across a hospital lobby, nurse station and bedside; an inpatient with painful mouth and eyes is assessed and a consult recommendation is documented and rated; the camera then pans across an infusion bay, dermatology reception, phototherapy booths and a procedure room."></video>
 <div class="vb"><button type="button">Play full demo</button><span class="len">1:11 · no sound</span></div></figure>
-<h3><a href="https://ramiefathy.com/derm-shift/">Derm/Shift</a></h3><p>3D dermatology simulator that runs in the browser, with 83 outpatient cases, 40 hospital consults, three overnight calls and a four-floor hospital to walk through. The recording follows two encounters from history to rated plan: a clinic visit for cracking hands, and an inpatient consult for painful mouth and eyes.</p><p class="st">Both patients are fictional. Exam photo: Haendels, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>
-<div class="demo"><figure class="vid">
+<div class="txt"><p>Runs in the browser, with 83 outpatient cases, 40 hospital consults, three overnight calls and a four-floor hospital to walk through. The recording follows two encounters from history to rated plan: a clinic visit for cracking hands, and an inpatient consult for painful mouth and eyes.</p><p class="st">Both patients are fictional. Exam photo: Haendels, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div></div>
+<div class="demo"><h3><a href="https://ramiefathy.com/apps/margin-war/">Margin War</a></h3>
+<p class="kind">Mohs surgery simulation</p>
+<figure class="vid">
 <video data-full="media/marginwar.mp4" src="media/marginwar_loop.mp4" poster="media/marginwar_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a Mohs surgery simulation on the side of the nose: the margin is marked and cut, the specimen is lifted with forceps and its attachments released, bleeding is controlled, the tissue is inked and divided, stained sections are read at up to 20 times magnification with one recut requested, residual tumor is mapped at 3 o'clock, a second stage is taken and cleared, and the wound is closed with a sutured skin graft."></video>
 <div class="vb"><button type="button">Play full demo</button><span class="len">1:37 · no sound</span></div></figure>
-<h3><a href="https://ramiefathy.com/apps/margin-war/">Margin War</a></h3><p>Mohs surgery simulation covering a whole case on the nasal ala, an infiltrative basal cell carcinoma. The learner marks and cuts the layer, releases it with forceps, controls bleeding, inks and divides the tissue, reads the stained margins under a virtual microscope, maps residual tumor, takes a second stage and sutures a full-thickness graft. Sections can be incomplete, so asking for a recut is part of the exercise.</p><p class="st">Browser version is playable now; an Unreal Engine version with more realistic physics is in development. For practice only. Head scan: Lee Perry-Smith / Infinite, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, modified. Histology: simulated sections built from <a href="https://www.proteinatlas.org/">Human Protein Atlas</a> images and <a href="https://doi.org/10.1016/j.jdin.2026.07.004">Villiamsson et al., 2026</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></div>
-<div class="demo"><figure class="vid">
+<div class="txt"><p>Covers a whole case on the nasal ala, an infiltrative basal cell carcinoma. The learner marks and cuts the layer, releases it with forceps, controls bleeding, inks and divides the tissue, reads the stained margins under a virtual microscope, maps residual tumor, takes a second stage and sutures a full-thickness graft. Sections can be incomplete, so asking for a recut is part of the exercise.</p><p class="st">Browser version is playable now; an Unreal Engine version with more realistic physics is in development. For practice only. Head scan: Lee Perry-Smith / Infinite, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, modified. Histology: simulated sections built from <a href="https://www.proteinatlas.org/">Human Protein Atlas</a> images and <a href="https://doi.org/10.1016/j.jdin.2026.07.004">Villiamsson et al., 2026</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></div></div>
+<div class="demo"><h3>SkinSketches</h3>
+<p class="kind">Illustrated visual mnemonics</p>
+<figure class="vid">
 <video data-full="media/skinsketches.mp4" src="media/skinsketches_loop.mp4" poster="media/skinsketches_poster.jpg" muted loop playsinline preload="metadata" aria-label="Animated teaching illustration for acute cutaneous lupus: a wolf in a blue coat stands on a sunlit terrace while symbols for ultraviolet light, spared knuckles, a palate ulcer, the lupus band, kidney disease, antibodies, sun protection and hydroxychloroquine are drawn in one at a time, then each is spotlighted in a rapid recall round."></video>
 <div class="vb"><button type="button">Play full demo</button><span class="len">1:05 · no sound</span></div></figure>
-<h3>SkinSketches</h3><p>Generates illustrated visual mnemonics that teach one skin disease per scene. In this one, for acute cutaneous lupus, a wolf stands for lupus, rust on his gauntlets spares the knuckles, a double-helix fountain stands for anti-dsDNA and nephritis, and a crowned statue with a shield and spyglass stands for hydroxychloroquine and its eye checks. Selected symbols appear beside the real finding, and a recall round runs back through them at the end.</p><p class="st">Edited from a five-minute narrated lesson. Palate ulcer photo: <a href="https://www.mdpi.com/2077-0383/13/8/2419">J Clin Med 2024;13:2419</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lupus band photo: <a href="https://commons.wikimedia.org/wiki/File:Lupus_band_test.jpg">Emmanuelm, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Both cropped.</p></div>
-<div class="demo"><figure class="vid">
+<div class="txt"><p>Each generated scene teaches one skin disease. In this one, for acute cutaneous lupus, a wolf stands for lupus, rust on his gauntlets spares the knuckles, a double-helix fountain stands for anti-dsDNA and nephritis, and a crowned statue with a shield and spyglass stands for hydroxychloroquine and its eye checks. Selected symbols appear beside the real finding, and a recall round runs back through them at the end.</p><p class="st">Edited from a five-minute narrated lesson. Palate ulcer photo: <a href="https://www.mdpi.com/2077-0383/13/8/2419">J Clin Med 2024;13:2419</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lupus band photo: <a href="https://commons.wikimedia.org/wiki/File:Lupus_band_test.jpg">Emmanuelm, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Both cropped.</p></div></div>
+<div class="demo"><h3><a href="https://skinscore-afw5a.web.app">SkinScores</a></h3>
+<p class="kind">Severity scores and calculators</p>
+<figure class="vid">
 <video data-full="media/skinscores.mp4" src="media/skinscores_loop.mp4" poster="media/skinscores_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording: SCORTEN is found by search, seven criteria are marked for a fictional patient, and the score of 3 is shown with the derivation-cohort mortality."></video>
 <div class="vb"><button type="button">Play full demo</button><span class="len">0:30 · no sound</span></div></figure>
-<h3><a href="https://skinscore-afw5a.web.app">SkinScores</a></h3><p>Dermatology and rheumatology–dermatology severity scores and calculators, including myositis instruments. 81 of 105 registered tools cleared for release after a source and licensing audit. The recording scores SCORTEN for a fictional patient.</p><p class="st">Live and free to use. Calculations run in the browser.</p></div>
-<div class="demo"><figure class="vid">
+<div class="txt"><p>Covers dermatology and rheumatology–dermatology, including myositis instruments. 81 of 105 registered tools cleared for release after a source and licensing audit. The recording scores SCORTEN for a fictional patient.</p><p class="st">Live and free to use. Calculations run in the browser.</p></div></div>
+<div class="demo"><h3><a href="https://dermie.io">dermie</a></h3>
+<p class="kind">Board preparation for dermatology residents</p>
+<figure class="vid">
 <video data-full="media/dermie.mp4" src="media/dermie_loop.mp4" poster="media/dermie_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a dermatology board-preparation site: the study tools on the home page, a shelf of curriculum books, the arcade, two rounds of the game Double or Derm answered correctly with a choice to bank the points or press on, and a question typed to the AI tutor."></video>
 <div class="vb"><button type="button">Play full demo</button><span class="len">0:35 · no sound</span></div></figure>
-<h3><a href="https://dermie.io">dermie</a></h3><p>Board preparation for dermatology residents, with focused quizzes, timed mock exams and spaced-repetition flashcards across 39 topics. Second Look brings learners back to missed questions and look-alike diagnoses, and an arcade turns diagnosis into short games. An AI tutor explains answers and shows its sources.</p><p class="st">Live in open beta, free during beta. Recorded with a test account; no learner data shown.</p></div>
+<div class="txt"><p>Focused quizzes, timed mock exams and spaced-repetition flashcards across 39 topics. Second Look brings learners back to missed questions and look-alike diagnoses, and an arcade turns diagnosis into short games. An AI tutor explains answers and shows its sources.</p><p class="st">Live in open beta, free during beta. Recorded with a test account; no learner data shown.</p></div></div>
 </div>
 </div></section>
 
