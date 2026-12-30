@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ramie Fathy portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="description" content="Portfolio of Ramie Fathy, MD: clinical AI evaluation, dermatology research and teaching tools.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo-latin.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--grey:light-dark(#646464,#a3a3a3);--line:light-dark(#d4d4d4,#333);--red:light-dark(#d80027,#ff4d5e);--bar:light-dark(#b9b9b9,#555)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.w{max-width:1080px;margin-inline:auto}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--red)}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+p{margin:0 0 .7em}
+h1,h2,h3{margin:0;font-stretch:112%;line-height:1.05}
+header{border-top:10px solid var(--ink);padding-block:28px 40px}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;font-size:15px;color:var(--grey);margin-bottom:clamp(36px,7vw,72px)}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.top nav a{color:var(--ink);text-decoration:none;padding-block:6px}
+h1{font-size:clamp(42px,8.4vw,96px);font-weight:800;letter-spacing:-.02em}
+.roles{margin-top:20px;font-size:clamp(17px,2vw,20px);max-width:44em}
+.roles p{margin:0}
+.roles .g{color:var(--grey)}
+.contact{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:22px;font-size:16px}
+section{border-top:3px solid var(--ink);padding-block:22px 40px}
+h2{font-size:15px;font-weight:700;font-stretch:100%;line-height:1.3;margin-bottom:6px}
+.sub{color:var(--grey);font-size:15px;margin-bottom:0}
+.row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:12px 40px;padding-block:34px 30px}
+.row+.row{border-top:1px solid var(--line)}
+.num{font-size:clamp(64px,10vw,124px);font-weight:800;font-stretch:118%;line-height:.86;letter-spacing:-.03em}
+.num.red{color:var(--red)}
+.cap{font-size:15px;color:var(--grey);margin-top:12px;max-width:16em;line-height:1.4}
+h3{font-size:clamp(24px,3.2vw,32px);font-weight:800}
+.desc{font-size:18px;color:var(--grey);margin:6px 0 20px;max-width:36em}
+.body{max-width:38em}
+.status{font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:16px;color:var(--grey)}
+.status b{color:var(--ink);font-weight:600}
+figure{margin:0 0 22px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding-block:14px 12px}
+figcaption{font-size:14px;color:var(--grey);margin-top:10px;line-height:1.45}
+.ft{font-size:14px;font-weight:600;margin:0 0 12px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;background:var(--bar)}
+.bar.c i{background:var(--red)}
+.bar.c,.bar.c span{color:var(--red);font-weight:600}
+.bar span{text-align:right}
+@media(max-width:420px){.bar{grid-template-columns:minmax(0,1fr) 4.6em}.bar b{grid-column:1/-1;margin-bottom:-6px}}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;max-width:520px;font-size:14px;text-align:center}
+.flow svg{display:block;width:100%;max-width:200px;height:auto;margin:8px auto}
+.flow b{display:block;font-weight:600}
+.flow .in{border:1px solid var(--ink);padding:5px 0}
+.join{grid-column:1/-1;width:calc(50% + 8px);height:16px;margin:0 auto;border:solid var(--ink);border-width:0 1px 1px}
+.score{grid-column:1/-1;justify-self:center;position:relative;margin-top:16px;padding:5px 18px;background:var(--red);color:#fff;font-weight:600}
+.score::before{content:"";position:absolute;bottom:100%;left:50%;height:16px;border-left:1px solid var(--ink)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;font-size:14px}
+.stages svg{display:block;width:100%;height:auto}
+.stages b{display:block;font-weight:600;margin-top:4px}
+.stages span{color:var(--grey)}
+@media(max-width:560px){.stages{grid-template-columns:1fr}.stage{display:grid;grid-template-columns:55% 1fr;gap:12px;align-items:center;border-top:1px solid var(--line);padding-block:6px}.stage:first-child{border-top:0}}
+.list{margin:12px 0 0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:4px 40px;padding-block:16px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list h3{font-size:19px;font-stretch:108%;font-weight:700;line-height:1.25}
+.list .st{display:block;font-size:14.5px;color:var(--grey);margin-top:4px}
+.list p{margin:0}
+.note{font-size:15px;color:var(--grey);margin-top:14px;max-width:44em}
+.intro{max-width:44em;margin:12px 0 4px}
+ol.pubs{margin:14px 0 0;padding-left:1.4em;max-width:52em}
+ol.pubs li{margin-bottom:12px;font-size:16px}
+.me{font-weight:700}
+#next{border-top-width:10px;padding-bottom:56px}
+#next p{font-size:clamp(20px,2.6vw,28px);font-stretch:108%;line-height:1.3;max-width:30em;margin-top:10px}
+.vid{margin:0}
+.vid video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;background:#000;border:1px solid var(--line)}
+.vid .vb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
+.vid button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+.vid button:hover{background:var(--ink);color:var(--bg)}
+.vid button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.vid .len{font-size:14px;color:var(--grey)}
+figure.vid{border:0;padding:0;margin:0 0 22px}
+.demos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 40px;margin-top:22px}
+@media(max-width:700px){.demos{grid-template-columns:minmax(0,1fr)}}
+.demo h3{font-size:22px;margin:14px 0 4px}
+.demo p{font-size:16px;margin:0 0 6px}
+.demo .st{font-size:14.5px;color:var(--grey)}
+.demo.txt{border-top:1px solid var(--ink);padding-top:14px}
+.demo.txt h3{margin-top:0}
+.scan .stagebox{max-width:440px;aspect-ratio:5/6;border:1px solid var(--line);position:relative}
+.scan canvas,.scan img{display:block;width:100%;height:100%;object-fit:contain}
+.scan [hidden]{display:none}
+.scan canvas{touch-action:pan-y;cursor:grab}
+.scan canvas:active{cursor:grabbing}
+.scan canvas:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.scan .vb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+.scan button{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+.scan button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scan button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.scan .len{font-size:14px;color:var(--grey);margin-left:6px}
+footer{font-size:13px;color:var(--grey);padding-block:0 32px}
+@media(max-width:700px){.row,.list li{grid-template-columns:1fr}.row{gap:18px}.cap{max-width:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="w">
+<div class="top"><span>Portfolio · December 2026 · Shared privately</span>
+<nav aria-label="Sections"><a href="#work">Work</a><a href="#research">Research</a><a href="#teaching">Teaching</a><a href="#pubs">Publications</a><a href="#next">Contact</a></nav></div>
+<h1>Ramie Fathy, MD</h1>
+<div class="roles">
+<p>Dermatologist, board certified. Dermatology–rheumatology fellow, Mass General Brigham.</p>
+<p>Visiting researcher in clinical reasoning and AI evaluation, Beth Israel Deaconess Medical Center.</p>
+<p class="g">Previously AI Clinical Fellow, Glass Health. Johns Hopkins dermatology; Penn MD; Princeton AB.</p>
+</div>
+<div class="contact"><a href="mailto:rfathy@mgh.harvard.edu">rfathy@mgh.harvard.edu</a><a href="https://www.linkedin.com/in/ramiefathy">LinkedIn</a><a href="https://ramiefathy.com">ramiefathy.com</a></div>
+</div></header>
+
+<main>
+<section id="work" class="band"><div class="w">
+<h2>Selected work</h2>
+<p class="sub">Three projects where I built the system and designed its evaluation. Screen recordings show fictional or synthetic patients only; the one face shown is my own.</p>
+
+<div class="row" id="limerick">
+<div><div class="num">108</div><p class="cap">tasks in 12 categories, scored on the chart left behind and the log of actions taken.</p></div>
+<div>
+<h3>Limerick</h3>
+<p class="desc">A simulated outpatient medical record where physicians and AI agents can work the same case.</p>
+<figure class="vid">
+<video data-full="media/limerick.mp4" src="media/limerick_loop.mp4" poster="media/limerick_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording: a fictional case is chosen from the library and a paired review is created. In the first visit, amoxicillin triggers a hard-stop penicillin allergy alert, doxycycline is ordered instead, and the note is signed. The two finished visits then appear side by side, labelled only A and B."></video>
+<div class="vb"><button type="button">Play full walkthrough</button><span class="len">0:53 · no sound</span></div>
+<figcaption>One case from start to finish: choosing the chart, an allergy hard stop, a substitute antibiotic, a signed note, then the two visits side by side with the reviewers’ roles hidden. I scripted both visits for this recording, so it shows the workflow, not a result. All patients are fictional.</figcaption>
+</figure>
+<div class="body">
+<p>I built Limerick to compare how physicians and computer-use agents handle the same case. Each works alone from an identical chart, and an evaluator records a judgment before learning who did which.</p>
+<p>A separate set of 108 tasks checks the resulting chart and the action log, not the agent's own account of what it did. Six clinical-reasoning tasks also use an LLM judge, which I tested against 65 hand-built control cases.</p>
+</div>
+<p class="status"><b>Status:</b> working software; pilot agent evaluations run. Physician usability testing is next.</p>
+</div></div>
+
+<div class="row" id="facescan">
+<div><div class="num">65</div><p class="cap">development recordings archived across 26 builds of the app.</p></div>
+<div>
+<h3>MorpheaMeter</h3>
+<p class="desc">iPhone TrueDepth 3D measurement of facial change in craniofacial morphea.</p>
+<figure class="scan" id="scan">
+<p class="ft">One scan: my own face</p>
+<div class="stagebox"><canvas tabindex="0" role="img" aria-label="Interactive 3D surface of the author's face reconstructed by MorpheaMeter. Drag or use the arrow keys to turn it."></canvas><img src="media/face_poster.jpg" alt="Still of the reconstructed 3D face surface, shown in grey." hidden></div>
+<div class="vb"><span class="len">Drag to turn</span></div>
+<figcaption>A scan of my own face, shown as a research reconstruction from the December 2026 build that fuses the phone's depth frames into a full surface, including the sides of the face and the jaw line. For this page I trimmed the hair, ears and neck, removed loose fragments, closed small gaps and smoothed the skin for display; half the points moved less than 0.3 mm and 95% less than 0.5 mm. The app measures on its standard, unsmoothed surface.</figcaption>
+</figure>
+<div class="body">
+<p>A research app that records depth and colour with the iPhone's TrueDepth camera, fuses several views into a textured 3D surface on the phone, and computes regional volume change between visits and left–right asymmetry. A separate display-only app encrypts, stores and compares scans.</p>
+<p>During a scan, live 3D colours show where another angle or a steadier pass would help. Afterwards the full surface can be explored and exported on the phone. Development scans are compared with a VECTRA clinical 3D camera.</p>
+</div>
+<p class="status"><b>Status:</b> working research prototype on iPhone. We will be validating it in an IRB-approved trial; it is not yet clinically validated.</p>
+</div></div>
+
+<div class="row" id="skindex">
+<div><div class="num">155</div><p class="cap">of 170 scoreable synthetic cases had the correct diagnosis in the top five, in a blind run.</p></div>
+<div>
+<h3>Skindex</h3>
+<p class="desc">On-device diagnosis ranking and triage from a written description of a skin problem.</p>
+<figure>
+<p class="ft">Diagnosis: blind run of version 9.13</p>
+<div class="bars" role="img" aria-label="Correct diagnosis in the top five for 155 of 170 cases, ranked first for 121 of 170.">
+<div class="bar"><b>Top-5 diagnosis</b><i style="width:91.2%"></i><span>91.2%</span></div>
+<div class="bar"><b>Top-1 diagnosis</b><i style="width:71.2%"></i><span>71.2%</span></div>
+</div>
+<p class="ft" style="margin-top:1.4em">Triage: earlier blind run of version 9.9</p>
+<div class="bars" role="img" aria-label="Emergencies caught 13 of 14. Benign cases with no alarm 59 of 72. Exact urgency level matched 33 of 48.">
+<div class="bar"><b>Emergencies</b><i style="width:92.9%"></i><span>13 / 14</span></div>
+<div class="bar"><b>Benign, no alarm</b><i style="width:81.9%"></i><span>59 / 72</span></div>
+<div class="bar"><b>Urgency level</b><i style="width:68.8%"></i><span>33 / 48</span></div>
+</div>
+<figcaption>Bars run from 0 to 100%. All cases are synthetic, text-only and were unseen when each version ran: 200 for version 9.13, of which 170 could be scored for diagnosis, and 120 for version 9.9. No real patients.</figcaption>
+</figure>
+<div class="body">
+<p>Skindex ranks likely diagnoses and assigns an urgency level from a written description. It runs offline. The native Swift version matches the Python reference on all 3,625 replay cases, in about 17 ms a query.</p>
+</div>
+<p class="status"><b>Status:</b> research prototype, tested on synthetic cases and published case reports. Not clinically validated.</p>
+</div></div>
+</div></section>
+
+<section id="research" class="band"><div class="w">
+<h2>Other evaluation research</h2>
+<ul class="list">
+<li><div><h3>CellGemma</h3><span class="st">Two manuscripts drafted · four audit rounds</span></div><p>Exploring whether Google's CellGemma model can predict how drugs change gene expression in inflammatory skin disease, in a pre-registered, two-part study. In the first part, the model's apparent signal was concentrated in nine prespecified cytotoxic compounds and absent in eight signalling ones, and the model did not beat a simple target-profile baseline on unseen chemical scaffolds. The second part built a donor-balanced screen across five diseases. It gave 18 gated candidate pairs in systemic sclerosis, 14 of them novel and non-cytotoxic, and showed that weighting donors equally removed an apparent corticosteroid signal in cutaneous lupus. Seven predictions were registered before two sealed cohorts were opened. Computational and hypothesis-generating only.</p></li>
+<li><div><h3>DermoBench</h3><span class="st">34 systems evaluated · human adjudication pending</span></div><p>A dermatology benchmark for vision-language models with 14 task types, built from 17 public image sources with patient-level leakage checks and licence gates. On malignancy discrimination, the best closed model reached an AUROC of 0.841 and the best open model 0.737. A simple classifier on frozen embeddings from a dermatology image encoder reached 0.849, so the visual signal is there to be used. When the image was removed, two high-scoring models still answered all 60 cases; two others declined 60 and 59.</p></li>
+<li><div><h3>DermRep</h3><span class="st">Two manuscripts in preparation</span></div><p>Two studies with Adam Rodman on what frozen MedSigLIP image representations encode about dermoscopic features and about the dataset an image came from.</p></li>
+<li><div><h3>Clinical reasoning evaluation</h3><span class="st">Ongoing</span></div><p>Evaluations of language-model clinical reasoning in Adam Rodman's lab at Beth Israel Deaconess, focused on diagnostic calibration and failure modes.</p></li>
+</ul>
+<p class="note" id="collab">I also contribute to clinical evaluation work with industry health teams, including Google DeepMind and OpenAI. I'm glad to describe it in conversation, within what those collaborations allow.</p>
+</div></section>
+
+<section id="teaching" class="band"><div class="w">
+<h2>Clinical practice and teaching</h2>
+<p class="intro">My clinical work is in rheumatology–dermatology: lupus, dermatomyositis, morphea and scleroderma. I'm most interested in measuring disease activity and change over time, and in teaching trainees to do it. These tools came out of that work.</p>
+<div class="demos">
+<div class="demo"><figure class="vid">
+<video data-full="media/skin3d.mp4" src="media/skin3d_loop.mp4" poster="media/skin3d_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a 3D skin model: the camera moves from a whole tissue block down to single cells on its stained face, a slide is viewed from 10 to 63 times magnification, vessels, nerves and glands are shown with the surrounding tissue removed, then simulations of epidermal turnover, blood flow and heat, touch receptors and the hair cycle run, ending on the ultrastructure of the skin barrier."></video>
+<div class="vb"><button type="button">Play full demo</button><span class="len">1:20 · no sound</span></div></figure>
+<h3><a href="https://skinoculars.ramiefathy.com">Skinoculars</a></h3><p>Procedurally generated 3D model of skin, from a whole tissue block down to single cells and the skin barrier. The slide can be read up to 63×, where desmosomes, melanin caps and melanocytes are visible. A built-in lab simulates epidermal turnover, blood flow and heat, touch receptors, sweat and the hair cycle.</p><p class="st">Opens in the browser. Recorded on a laptop, with loading pauses cut.</p></div>
+<div class="demo"><figure class="vid">
+<video data-full="media/dermshift.mp4" src="media/dermshift_loop.mp4" poster="media/dermshift_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a 3D dermatology simulator: the camera pans across a clinic waiting room, workroom and exam room; a patient with cracking hands is interviewed and examined and a plan is chosen and rated; the camera pans across a hospital lobby, nurse station and bedside; an inpatient with painful mouth and eyes is assessed and a consult recommendation is documented and rated; the camera then pans across an infusion bay, dermatology reception, phototherapy booths and a procedure room."></video>
+<div class="vb"><button type="button">Play full demo</button><span class="len">1:11 · no sound</span></div></figure>
+<h3><a href="https://ramiefathy.com/derm-shift/">Derm/Shift</a></h3><p>3D dermatology simulator that runs in the browser, with 83 outpatient cases, 40 hospital consults, three overnight calls and a four-floor hospital to walk through. The recording follows two encounters from history to rated plan: a clinic visit for cracking hands, and an inpatient consult for painful mouth and eyes.</p><p class="st">Both patients are fictional. Exam photo: Haendels, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p></div>
+<div class="demo"><figure class="vid">
+<video data-full="media/marginwar.mp4" src="media/marginwar_loop.mp4" poster="media/marginwar_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a Mohs surgery simulation on the side of the nose: the margin is marked and cut, the specimen is lifted with forceps and its attachments released, bleeding is controlled, the tissue is inked and divided, stained sections are read at up to 20 times magnification with one recut requested, residual tumor is mapped at 3 o'clock, a second stage is taken and cleared, and the wound is closed with a sutured skin graft."></video>
+<div class="vb"><button type="button">Play full demo</button><span class="len">1:37 · no sound</span></div></figure>
+<h3><a href="https://ramiefathy.com/apps/margin-war/">Margin War</a></h3><p>Mohs surgery simulation covering a whole case on the nasal ala, an infiltrative basal cell carcinoma. The learner marks and cuts the layer, releases it with forceps, controls bleeding, inks and divides the tissue, reads the stained margins under a virtual microscope, maps residual tumor, takes a second stage and sutures a full-thickness graft. Sections can be incomplete, so asking for a recut is part of the exercise.</p><p class="st">Browser version is playable now; an Unreal Engine version with more realistic physics is in development. For practice only. Head scan: Lee Perry-Smith / Infinite, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, modified. Histology: simulated sections built from <a href="https://www.proteinatlas.org/">Human Protein Atlas</a> images and <a href="https://doi.org/10.1016/j.jdin.2026.07.004">Villiamsson et al., 2026</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></div>
+<div class="demo"><figure class="vid">
+<video data-full="media/skinsketches.mp4" src="media/skinsketches_loop.mp4" poster="media/skinsketches_poster.jpg" muted loop playsinline preload="metadata" aria-label="Animated teaching illustration for acute cutaneous lupus: a wolf in a blue coat stands on a sunlit terrace while symbols for ultraviolet light, spared knuckles, a palate ulcer, the lupus band, kidney disease, antibodies, sun protection and hydroxychloroquine are drawn in one at a time, then each is spotlighted in a rapid recall round."></video>
+<div class="vb"><button type="button">Play full demo</button><span class="len">1:05 · no sound</span></div></figure>
+<h3>SkinSketches</h3><p>Generates illustrated visual mnemonics that teach one skin disease per scene. In this one, for acute cutaneous lupus, a wolf stands for lupus, rust on his gauntlets spares the knuckles, a double-helix fountain stands for anti-dsDNA and nephritis, and a crowned statue with a shield and spyglass stands for hydroxychloroquine and its eye checks. Selected symbols appear beside the real finding, and a recall round runs back through them at the end.</p><p class="st">Edited from a five-minute narrated lesson. Palate ulcer photo: <a href="https://www.mdpi.com/2077-0383/13/8/2419">J Clin Med 2024;13:2419</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lupus band photo: <a href="https://commons.wikimedia.org/wiki/File:Lupus_band_test.jpg">Emmanuelm, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Both cropped.</p></div>
+<div class="demo"><figure class="vid">
+<video data-full="media/skinscores.mp4" src="media/skinscores_loop.mp4" poster="media/skinscores_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording: SCORTEN is found by search, seven criteria are marked for a fictional patient, and the score of 3 is shown with the derivation-cohort mortality."></video>
+<div class="vb"><button type="button">Play full demo</button><span class="len">0:30 · no sound</span></div></figure>
+<h3><a href="https://skinscore-afw5a.web.app">SkinScores</a></h3><p>Dermatology and rheumatology–dermatology severity scores and calculators, including myositis instruments. 81 of 105 registered tools cleared for release after a source and licensing audit. The recording scores SCORTEN for a fictional patient.</p><p class="st">Live and free to use. Calculations run in the browser.</p></div>
+<div class="demo"><figure class="vid">
+<video data-full="media/dermie.mp4" src="media/dermie_loop.mp4" poster="media/dermie_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording of a dermatology board-preparation site: the study tools on the home page, a shelf of curriculum books, the arcade, two rounds of the game Double or Derm answered correctly with a choice to bank the points or press on, and a question typed to the AI tutor."></video>
+<div class="vb"><button type="button">Play full demo</button><span class="len">0:35 · no sound</span></div></figure>
+<h3><a href="https://dermie.io">dermie</a></h3><p>Board preparation for dermatology residents, with focused quizzes, timed mock exams and spaced-repetition flashcards across 39 topics. Second Look brings learners back to missed questions and look-alike diagnoses, and an arcade turns diagnosis into short games. An AI tutor explains answers and shows its sources.</p><p class="st">Live in open beta, free during beta. Recorded with a test account; no learner data shown.</p></div>
+</div>
+</div></section>
+
+<section id="pubs" class="band"><div class="w">
+<h2>Selected publications</h2>
+<p class="sub">34 publications, including 14 original research papers. Full list on request.</p>
+<ol class="pubs">
+<li>Tadros AR, Zhuo W, <span class="me">Fathy RA</span>, Robinson MA, Belzberg M, Alhariri JM. Comparative assessment of GPT-4 vision in dermoscopic image analysis. <i>J Am Acad Dermatol</i>. 2025;93(6):1611-1612.</li>
+<li><span class="me">Fathy RA</span>, Tadros AR, Alhariri JM. Reply to Akhter et al, “Evolving performance of GPT models in dermoscopic diagnosis.” <i>J Am Acad Dermatol</i>. 2026;95(3):e289-e291.</li>
+<li>McMahon DE, Kovarik CL, Damsky W, et al. Clinical and pathologic correlation of cutaneous COVID-19 vaccine reactions including V-REPP: a registry-based study. <i>J Am Acad Dermatol</i>. 2021;86(1):113-121.</li>
+<li>Carey RM, <span class="me">Fathy RA</span>, Shah RR, et al. Association of type of treatment facility with overall survival after a diagnosis of head and neck cancer. <i>JAMA Netw Open</i>. 2020;3(1):e1919697.</li>
+<li><span class="me">Fathy RA</span>, Rosenbach M. Climate change and inpatient dermatology. <i>Curr Dermatol Rep</i>. 2020;9(4):201-209.</li>
+</ol>
+</div></section>
+
+<section id="next" class="band"><div class="w">
+<h2>Contact</h2>
+<div class="contact"><a href="mailto:rfathy@mgh.harvard.edu">rfathy@mgh.harvard.edu</a><a href="https://www.linkedin.com/in/ramiefathy">LinkedIn</a><a href="https://ramiefathy.com">ramiefathy.com</a></div>
+</div></section>
+</main>
+<footer class="band"><div class="w">Status notes reflect each project as of December 2026. Recordings were scripted and captured in December 2026.</div></footer>
+
+<script>
+{
+const fig=document.getElementById('scan'),cv=fig.querySelector('canvas'),img=fig.querySelector('img'),hint=fig.querySelector('.len');
+const fail=()=>{cv.hidden=true;img.hidden=false;hint.textContent='Still image';for(const b of fig.querySelectorAll('button'))b.hidden=true};
+const gl=cv.getContext('webgl',{antialias:true,alpha:true});
+if(!gl)fail();else fetch('media/face.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{
+  const dv=new DataView(buf),nv=dv.getUint32(0,true),nf=dv.getUint32(4,true);
+  const pos=new Int16Array(buf,12,nv*3),col=new Uint8Array(buf,12+6*nv,nv*3),rms=new Uint8Array(buf,12+9*nv,nv);
+  let io=12+10*nv;io+=io%2;const idx=new Uint16Array(buf,io,nf*3);
+  const nor=new Float32Array(nv*3);
+  for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+    const ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2];
+    const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of[a,b,c]){nor[k]+=x;nor[k+1]+=y;nor[k+2]+=z}}
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 p,n,c;attribute float e;uniform mat3 R;uniform float asp,mode;varying vec3 col;
+void main(){vec3 q=R*p;vec3 m=normalize(R*n);float l=.32+.68*max(dot(m,normalize(vec3(.35,.45,1.))),0.);
+vec3 base=mode<.5?vec3(.80):mode<1.5?c*1.15:mix(vec3(.84),vec3(.85,0.,.15),clamp((e*3.-.5)/2.,0.,1.));
+col=base*l;gl_Position=vec4(q.x*.84*min(1.,1./asp),q.y*.84*min(1.,asp),-q.z*.5,1.);}`));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 col;void main(){gl_FragColor=vec4(col,1.);}`));
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){fail();return}
+  gl.useProgram(pr);
+  const att=(name,data,size,type,norm)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,type,norm,0,0)};
+  att('p',pos,3,gl.SHORT,true);att('n',nor,3,gl.FLOAT,false);att('c',col,3,gl.UNSIGNED_BYTE,true);att('e',rms,1,gl.UNSIGNED_BYTE,true);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+  const uR=gl.getUniformLocation(pr,'R'),uA=gl.getUniformLocation(pr,'asp'),uM=gl.getUniformLocation(pr,'mode');
+  let yaw=0,pitch=0,mode=0,touched=false,visible=false,raf=0;
+  const draw=()=>{raf=0;const d=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
+    gl.uniformMatrix3fv(uR,false,[cy,sx*sy,-cx*sy,0,cx,sx,sy,-sx*cy,cx*cy]);gl.uniform1f(uA,w/h);gl.uniform1f(uM,mode);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
+    if(!touched&&visible&&!matchMedia('(prefers-reduced-motion: reduce)').matches){yaw=.95*Math.sin(performance.now()/3400);ask()}};
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+  new IntersectionObserver(e=>{visible=e[0].isIntersecting;ask()},{threshold:.2}).observe(cv);
+  new ResizeObserver(ask).observe(cv);
+  let last=null;
+  cv.addEventListener('pointerdown',e=>{last=[e.clientX,e.clientY];touched=true;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!last)return;yaw+=(e.clientX-last[0])*.01;if(e.pointerType!=='touch')pitch=Math.max(-.6,Math.min(.6,pitch+(e.clientY-last[1])*.01));yaw=Math.max(-1.4,Math.min(1.4,yaw));last=[e.clientX,e.clientY];ask()});
+  for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>{last=null});
+  cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!k)return;e.preventDefault();touched=true;yaw=Math.max(-1.4,Math.min(1.4,yaw+k[0]));pitch=Math.max(-.6,Math.min(.6,pitch+k[1]));ask()});
+  for(const b of fig.querySelectorAll('button'))b.addEventListener('click',()=>{mode=+b.dataset.mode;for(const o of fig.querySelectorAll('button'))o.setAttribute('aria-pressed',o===b);ask()});
+  cv.addEventListener('webglcontextlost',fail);
+  ask();
+}).catch(fail);
+}
+</script>
+<script>
+{
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const vids=[...document.querySelectorAll('.vid video')];
+const seen=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(v.dataset.mode==='full')continue;if(e.isIntersecting&&!still.matches)v.play().catch(()=>{});else v.pause()}},{threshold:.35});
+for(const v of vids){
+  seen.observe(v);
+  const btn=v.closest('figure').querySelector('button');
+  btn.addEventListener('click',()=>{
+    if(v.dataset.mode==='full'){v.pause();v.dataset.mode='';v.src=v.dataset.full.replace('.mp4','_loop.mp4');v.loop=true;v.controls=false;btn.textContent=btn.dataset.label;if(!still.matches)v.play().catch(()=>{});return}
+    btn.dataset.label=btn.textContent;v.dataset.mode='full';v.loop=false;v.src=v.dataset.full;v.controls=true;v.currentTime=0;v.play().catch(()=>{});btn.textContent='Back to loop';
+  });
+  v.addEventListener('ended',()=>{if(v.dataset.mode==='full'){v.controls=true}});
+}
+}
+</script>
+</body>
+</html>
