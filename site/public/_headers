@@ -58,3 +58,6 @@
 
 /apps/margin-war/*
   X-Robots-Tag: noindex, nofollow, noarchive
+
+/portfolio/*
+  X-Robots-Tag: noindex, nofollow, noarchive

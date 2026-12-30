@@ -256,6 +256,13 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
   ],
   "unlistedStaticPages": [
     {
+      "label": "Portfolio (unlisted)",
+      "route": "/portfolio/",
+      "file": "site/public/portfolio/index.html",
+      "category": "portfolio-unlisted",
+      "requiresDownloads": false
+    },
+    {
       "label": "EURETINA 2026 Study Guide (unlisted)",
       "route": "/study/euretina-2026-9c4e7a2b/",
       "file": "site/public/study/euretina-2026-9c4e7a2b/index.html",
