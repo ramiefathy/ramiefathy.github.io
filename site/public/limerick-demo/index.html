@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Limerick · Start here &amp; Interactive Demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.48 'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#f2f6f5;color:#102f37}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:none;background:none;padding:0}
+header{background:#0b353c;color:white}
+header>div,main{width:min(1560px,94%);margin:auto}
+header>div{min-height:60px;padding:8px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header b{display:grid;place-items:center;width:33px;height:33px;border-radius:6px;color:#093b42;background:#8ce1c8;font:bold 22px Georgia,serif;flex:none}
+header strong{font:700 23px Georgia,serif;letter-spacing:-.4px}
+.hdr-tag{font-size:13px;color:#b7e6df}
+.hdr-cta{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn-launch{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:6px;background:#91e6d3;color:#082d33;font-weight:700;font-size:14px;text-decoration:none;transition:background 120ms ease,transform 120ms ease}
+.btn-launch:hover{background:#aef0e1;transform:translateY(-1px)}
+.btn-ghost{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:6px;border:1px solid rgba(183,230,223,.35);color:#dff7f2;font-weight:600;font-size:14px;text-decoration:none}
+.btn-ghost:hover{background:rgba(145,230,211,.14);color:#fff}
+
+main{padding:22px 0 48px}
+
+/* Video selector tabs */
+.video-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.vtab{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 15px;border-radius:9px;background:#fff;border:1px solid #cddcdd;text-align:left;transition:border-color 120ms ease,background 120ms ease,box-shadow 120ms ease}
+.vtab:hover{background:#f7fbfa;border-color:#93bbb9}
+.vtab[aria-selected="true"]{background:#0b353c;border-color:#0b353c;color:#fff;box-shadow:0 4px 14px rgba(11,53,60,.16)}
+.vtab .vt-badge{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#116b68}
+.vtab[aria-selected="true"] .vt-badge{color:#8ce1c8}
+.vtab .vt-title{font-size:16px;font-weight:700;line-height:1.25}
+.vtab .vt-meta{font-size:13px;color:#516a72;font-variant-numeric:tabular-nums}
+.vtab[aria-selected="true"] .vt-meta{color:#c4e7e2}
+
+.intro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:18px}
+h1{font:600 clamp(26px,2.5vw,36px)/1.18 'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.8px;margin:0}
+p{margin:6px 0 0}
+.intro p{font-size:15px;color:#506771}
+#device{padding:8px;border:1px solid #a1b8b9;border-radius:6px;background:#fff;font-size:15px}
+.intro label{display:flex;gap:10px;align-items:center;font-size:14px;white-space:nowrap}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 325px;align-items:start;gap:20px}
+#theatre{background:#0b222a;border-radius:9px;overflow:hidden;box-shadow:0 6px 22px rgba(9,35,42,.12)}
+#film{display:block;object-fit:contain;width:100%;height:auto;max-height:min(72vh,calc(100svh - 130px));cursor:pointer;background:#081c23}
+#theatre:fullscreen{width:100vw;height:100vh;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#09181e;border-radius:0}
+#theatre:fullscreen video{width:100%;height:100%;max-height:none}
+.controls{padding:9px 13px 12px;color:white;font-size:14px}
+.bar{display:flex;align-items:center;gap:7px}
+.bar button{min-width:39px;min-height:37px;border-radius:5px;color:#fff;background:#173c44;padding:5px 10px;font-size:14px;line-height:1.2}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar button:hover:not(:disabled){background:#37616b}
+#toggle,#toggle:hover{background:#91e6d3;color:#092e35;font-weight:650;min-width:66px}
+#seek{width:100%;display:block;margin:0 0 10px;accent-color:#82ddcd;cursor:pointer}
+#seconds{margin-inline:5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#cfe2e2}
+#rate{border:0;background:#173c44;color:#fff;padding:7px 4px;border-radius:5px;font-size:14px}
+.spacer{flex:1}
+
+.sidebar{border-radius:9px;padding:10px 12px;background:#fff;border:1px solid #cddcdd}
+.sidebar h2{font-size:17px;margin:6px 10px 12px}
+.chapter{color:#21444e;display:flex;align-items:center;gap:10px;min-height:48px;width:100%;font-size:14px;text-align:left;border-radius:5px;padding:7px 9px;margin-bottom:2px}
+.chapter b{color:#55727b;font-size:12px;letter-spacing:.6px;flex:none}
+time{font-variant-numeric:tabular-nums;color:#536d72;font-size:.9em}
+.chapter time{margin-left:auto;padding-left:8px}
+.chapter:focus,.chapter:hover,.line:hover{background:#f0f6f7}
+.chapter[aria-current],.line[aria-current]{background:#d6f2ec;color:#084d4f;font-weight:600}
+.chapter[aria-current] b{color:#00685d}
+
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,video:focus-visible,a:focus-visible{outline:3px solid #e0a326;outline-offset:1px}
+.notice{padding:13px 0 2px;color:#4a6268;font-size:14.5px}
+.downloads{display:flex;gap:10px 20px;flex-wrap:wrap;margin-top:10px}
+a{color:#086264;font-weight:600;font-size:14px;text-underline-offset:3px}
+#warn{padding:10px 14px;background:#fff3e0;border:1px solid #e6b87d;border-radius:6px;margin-top:10px;font-size:14px;color:#6e3a0c}
+
+/* Try Limerick Live section */
+.live-section{margin-top:34px;padding:24px;background:#fff;border:1px solid #c6dada;border-radius:11px;box-shadow:0 4px 18px rgba(11,53,60,.05)}
+.live-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.live-head h2{font:700 clamp(21px,2vw,26px)/1.2 'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;margin:0;color:#0b353c}
+.live-head p{font-size:14.5px;color:#4b656e;margin:5px 0 0;max-width:740px}
+.live-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#e4f6f2;color:#0b5651;font-size:12.5px;font-weight:650;white-space:nowrap}
+.live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.live-card{display:flex;flex-direction:column;gap:8px;padding:16px 17px;border-radius:9px;border:1px solid #d2e2e3;background:#f9fcfc;text-decoration:none;color:inherit;transition:border-color 140ms ease,background 140ms ease,transform 140ms ease,box-shadow 140ms ease}
+.live-card:hover{border-color:#157a74;background:#fff;transform:translateY(-2px);box-shadow:0 6px 18px rgba(11,53,60,.09)}
+.live-card.featured{border-color:#1d867e;background:linear-gradient(180deg,#effaf7 0%,#ffffff 100%)}
+.lc-kicker{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#116b68}
+.lc-title{font-size:17px;font-weight:700;color:#0b353c;margin:0}
+.lc-desc{font-size:13.8px;color:#49626b;margin:0;line-height:1.45;flex:1}
+.lc-go{margin-top:6px;font-size:13.5px;font-weight:700;color:#086264;display:inline-flex;align-items:center;gap:5px}
+.live-card:hover .lc-go{color:#0b353c}
+
+/* Searchable Transcript */
+details{background:white;border:1px solid #cddcdd;border-radius:9px;padding:15px 18px;margin-top:22px}
+details summary{font-weight:650;cursor:pointer;font-size:18px}
+details p{font-size:14px;color:#516772}
+details input{border:1px solid #adc3c4;border-radius:6px;padding:8px 12px;margin:14px 0 8px;width:min(100%,440px)}
+.line{display:grid;grid-template-columns:54px 1fr;gap:9px;border-radius:5px;margin:3px 0;text-align:left;width:100%;padding:10px 11px}
+.line[hidden],h3[hidden]{display:none}
+h3{margin:16px 10px 4px;font-size:16.5px;color:#11595b}
+
+.foot-note{margin-top:22px;font-size:13px;color:#587179;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:1080px){.live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:990px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .sidebar{display:grid;grid-template-columns:1fr 1fr}
+  .sidebar h2{grid-column:1/-1}
+  .chapter{min-height:44px}
+  #film{max-height:min(72svh,calc(100svh - 120px))}
+}
+@media(max-width:740px){
+  .video-tabs{grid-template-columns:1fr}
+  .live-grid{grid-template-columns:1fr}
+  .live-section{padding:16px}
+}
+@media(max-width:650px){
+  header>div{min-height:50px;gap:8px}
+  header strong{font-size:19px}
+  header b{width:27px;height:27px;font-size:19px}
+  .hdr-tag{display:none}
+  main{padding:15px 0 32px}
+  .intro{margin-bottom:12px;align-items:start;gap:9px;flex-wrap:wrap}
+  h1{font-size:24px}
+  .intro p{font-size:13.5px;margin-top:3px}
+  .intro label{font-size:13px}
+  #device{padding:5px 7px;font-size:13px}
+  .controls{padding:10px 8px}
+  .bar{gap:4px}
+  .bar button{padding:4px;min-width:34px;font-size:13px}
+  .bar #toggle{min-width:54px}
+  #rate{font-size:13px;padding:6px 2px}
+  #seconds{font-size:12px;margin:0}
+  .sidebar{display:block}
+  .notice{font-size:14px}
+  .downloads{gap:7px 12px}
+  #film{max-height:min(68svh,calc(100svh - 110px))}
+  details{padding:13px 12px}
+  .line{font-size:15px;grid-template-columns:42px 1fr}
+  .line time{font-size:13px}
+}
+@media(max-width:465px){
+  .controls{position:relative;padding:9px 6px}
+  .bar{justify-content:space-between;gap:2px}
+  .spacer{display:none}
+  #seconds{position:absolute;top:7px;right:8px}
+  #seek{width:calc(100% - 95px)}
+  .bar button{min-width:33px}
+  .bar #toggle{min-width:51px}
+}
+</style></head>
+<body>
+<header><div>
+  <b>L</b><strong>Limerick</strong><span class="hdr-tag">Unlisted preview · Orientation &amp; live browser sandbox</span>
+  <div class="hdr-cta">
+    <a class="btn-ghost" href="#try-live">Explore workspaces</a>
+    <a class="btn-launch" href="app/clinic.html">Launch live demo →</a>
+  </div>
+</div></header>
+
+<main>
+  <div class="video-tabs" role="tablist" aria-label="Choose a walkthrough video" id="video-tabs"></div>
+
+  <div class="intro">
+    <div><h1 id="video-title">Your simulated appointment</h1><p id="video-sub"></p></div>
+    <label>View <select id="device"><option value="auto">Automatic</option><option value="wide">Desktop</option><option value="phone">Phone</option></select></label>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div id="theatre">
+        <video id="film" preload="metadata" playsinline tabindex="0" aria-label="Limerick walkthrough video with narration and captions"></video>
+        <div class="controls">
+          <input type="range" id="seek" step=".1" min="0" max="1" value="0" aria-label="Seek in video">
+          <div class="bar">
+            <button id="toggle">Play</button>
+            <button id="back" aria-label="Back ten seconds">−10</button>
+            <button id="ahead" aria-label="Forward ten seconds">+10</button>
+            <time id="seconds">00:00 / 04:44</time>
+            <span class="spacer"></span>
+            <button id="previous" title="Previous chapter" aria-label="Previous chapter">‹</button>
+            <button id="next" title="Next chapter" aria-label="Next chapter">›</button>
+            <select id="rate" aria-label="Playback speed"><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+            <button id="full" title="Full screen" aria-label="Full screen">⛶</button>
+          </div>
+        </div>
+      </div>
+      <div id="warn" role="status" hidden>Playback could not start inline. Use the Desktop MP4 or Phone MP4 link below to open the video directly.</div>
+      <p class="notice" id="video-notice"></p>
+      <div class="downloads" id="downloads"></div>
+    </div>
+    <section class="sidebar"><h2>Chapters</h2><div id="chapters"></div></section>
+  </div>
+
+  <section class="live-section" id="try-live" aria-labelledby="live-heading">
+    <div class="live-head">
+      <div>
+        <h2 id="live-heading">Try Limerick Live in Your Browser</h2>
+        <p>Launch the full interactive clinical EHR, 9-tab Study Designer, Investigator Dashboard, and Blinded Grader directly in your browser. All 15 charts are fictional synthetic records and every edit stays strictly inside your own browser storage.</p>
+      </div>
+      <span class="live-pill">15 synthetic charts · No login required</span>
+    </div>
+    <div class="live-grid">
+      <a class="live-card featured" href="app/clinic.html">
+        <span class="lc-kicker">Clinician workflow</span>
+        <h3 class="lc-title">Simulated Clinic Visit</h3>
+        <p class="lc-desc">Start on My Schedule with the fictional Casey Example diabetes follow-up: inspect labs, trends, medications, and notes, draft and sign your encounter, and submit.</p>
+        <span class="lc-go">Open clinic visit →</span>
+      </a>
+      <a class="live-card" href="app/assisted.html">
+        <span class="lc-kicker">Human + AI workflow</span>
+        <h3 class="lc-title">AI-Assisted Visit Rehearsal</h3>
+        <p class="lc-desc">Same clinical chart with the docked chart-aware assistant and editable first draft. Ask about Casey’s metformin use or A1c trend to see prepared chart-grounded pointers.</p>
+        <span class="lc-go">Open AI-assisted visit →</span>
+      </a>
+      <a class="live-card" href="app/sandbox.html?guest=1">
+        <span class="lc-kicker">Full EHR sandbox</span>
+        <h3 class="lc-title">15-Patient Clinical Sandbox</h3>
+        <p class="lc-desc">Explore every clinical activity across all 15 synthetic patients—including Chart Review, Results graphs, Order Entry, Medications, In Basket, and clinical media records.</p>
+        <span class="lc-go">Open 15-patient EHR →</span>
+      </a>
+      <a class="live-card featured" href="app/designer.html">
+        <span class="lc-kicker">Study team configurability</span>
+        <h3 class="lc-title">9-Tab Study Designer</h3>
+        <p class="lc-desc">Configure study types, inspect version-pinned charts, tailor AI tool presets, generate balanced or crossover assignments, set telemetry privacy bounds, and build blinded rubrics.</p>
+        <span class="lc-go">Open Study Designer →</span>
+      </a>
+      <a class="live-card" href="app/research.html">
+        <span class="lc-kicker">Investigator hub</span>
+        <h3 class="lc-title">Investigator Dashboard</h3>
+        <p class="lc-desc">Pre-loaded with completed physician and independent agent runs: inspect cohort status, workflow timelines, CSV/JSONL exports, and live updates from visits you complete.</p>
+        <span class="lc-go">Open Investigator Dashboard →</span>
+      </a>
+      <a class="live-card" href="app/judge.html">
+        <span class="lc-kicker">Two-stage blind review</span>
+        <h3 class="lc-title">Blinded Grader Workspace</h3>
+        <p class="lc-desc">Experience Stage 1 blind clinical appraisal: review anonymized clinical notes beside the original source chart and score 0–100 overall, domain anchors, and case-specific checks.</p>
+        <span class="lc-go">Open Blinded Grader →</span>
+      </a>
+    </div>
+  </section>
+
+  <details id="transcript">
+    <summary>Transcript</summary>
+    <p>Choose any passage to jump straight to that moment in the video.</p>
+    <input id="find" type="search" placeholder="Find a word or phrase" aria-label="Search transcript">
+    <div id="lines"></div>
+  </details>
+
+  <div class="foot-note">
+    <span>Limerick simulated clinical evaluation platform · Unlisted preview link</span>
+    <span>All clinical data shown is 100% synthetic and fictional.</span>
+  </div>
+</main>
+
+<script>
+const VIDEOS = [{"id": "orientation", "tabLabel": "Visit orientation", "tabMeta": "04:44 · 4 chapters", "badge": "Clinician orientation", "heading": "Your simulated appointment", "subtitle": "A short introduction using a fictional practice visit (Casey Example)", "notice": "All records shown here and in the live browser sandbox are 100% synthetic fictional cases.", "wide": "media/Reviewer-orientation.mp4", "phone": "media/Reviewer-orientation-phone.mp4", "vtt": "media/Reviewer-orientation.vtt", "txt": "media/Reviewer-orientation.txt", "durationLabel": "04:44", "chapters": [{"start": 0.0, "num": "01", "title": "Your appointment", "label": "00:00"}, {"start": 67.06666666666666, "num": "02", "title": "Find your way around", "label": "01:07"}, {"start": 134.63333333333333, "num": "03", "title": "Working in the record", "label": "02:14"}, {"start": 207.16666666666666, "num": "04", "title": "Finish your visit", "label": "03:27"}], "sections": [{"heading": "Your appointment", "lines": [{"start": 0.0, "label": "00:00", "text": "Welcome to Limerick. This is a simulated medical record. You can review a chart and document a visit here without changing anyone’s care."}, {"start": 14.366666666666667, "label": "00:14", "text": "After any welcome questions, you’ll reach your own schedule. Here, the open appointment is the one you can work on now. Other visits wait their turn."}, {"start": 28.733333333333334, "label": "00:28", "text": "Take a moment to read the visit instructions. They tell you what you’ve been asked to do and what information the session records."}, {"start": 42.4, "label": "00:42", "text": "The panel on the right gives you the visit context. You can check it here before opening the record."}, {"start": 55.4, "label": "00:55", "text": "When you open the appointment, you’ll have your own working copy. Your schedule is also where you’ll come back to resume it."}]}, {"heading": "Find your way around", "lines": [{"start": 67.06666666666666, "label": "01:07", "text": "Let’s get oriented before we go any further. The patient stays on the left. Across the top, the tabs change what’s in the main workspace."}, {"start": 82.23333333333333, "label": "01:22", "text": "The strip beside the patient tab keeps today’s visit in view, even when the information you’re reading comes from a different date."}, {"start": 94.66666666666667, "label": "01:34", "text": "Chart Review brings different parts of the record together. Results Review, Medications, Orders and Clinical Notes each have their own workspace."}, {"start": 106.53333333333333, "label": "01:46", "text": "When you’re looking through a list, check the filters above it. If something seems to be missing, a filter may be narrowing what you see."}, {"start": 121.23333333333333, "label": "02:01", "text": "If you’d like to use the keyboard, F1 brings up this short guide. It’s there whenever you need a reminder."}]}, {"heading": "Working in the record", "lines": [{"start": 134.63333333333333, "label": "02:14", "text": "You can write while you review. A docked note sits beside the record, so switching to another activity keeps your draft in reach."}, {"start": 149.8, "label": "02:29", "text": "If you’d like more room, the full editor opens that same note. Saving a draft and signing it are separate actions."}, {"start": 162.63333333333333, "label": "02:42", "text": "The scratchpad is for temporary working notes. Anything you want included in the submitted record needs to go into the chart itself."}, {"start": 176.3, "label": "02:56", "text": "If you need a break, Alt plus P covers the chart. On a Mac, use Option plus P. To leave for longer, return to your schedule."}, {"start": 191.0, "label": "03:11", "text": "An unfinished appointment is marked In progress. Wait for the schedule to reappear before you close the window. If you see a save warning, keep the window open."}]}, {"heading": "Finish your visit", "lines": [{"start": 207.16666666666666, "label": "03:27", "text": "When your work is complete, Sign encounter opens a review. Check what’s signed and what’s still pending. You can return to the chart before confirming."}, {"start": 222.86666666666667, "label": "03:42", "text": "While you’re here, you can go back to edit. Once you sign and close, the clinical record for this visit is locked."}, {"start": 237.53333333333333, "label": "03:57", "text": "Back on the schedule, this appointment now says signed. There’s one more part to finish. Your study response is still private."}, {"start": 251.7, "label": "04:11", "text": "This is the study submission. Check that it’s the work you meant to submit. If your assignment asks for a separate response, you’ll write it here."}, {"start": 268.8333333333333, "label": "04:28", "text": "Once you submit, you may see a questionnaire. Then your schedule shows what remains. If you run into a problem, your coordinator can help."}]}]}, {"id": "designer", "tabLabel": "Study team & designer", "tabMeta": "04:26 · 6 chapters", "badge": "Investigator workspace", "heading": "Study design & research dashboard", "subtitle": "Configuring study arms, case libraries, allocations, telemetry, blind grading, and post-study review", "notice": "Demonstrates the 9-tab Study Designer and Investigator Dashboard using bundled fictional charts.", "wide": "media/Study-team-designer.mp4", "phone": "media/Study-team-designer-phone.mp4", "vtt": "media/Study-team-designer.vtt", "txt": "media/Study-team-designer.txt", "durationLabel": "04:26", "chapters": [{"start": 0.0, "num": "01", "title": "Investigator hub & design", "label": "00:00"}, {"start": 36.544, "num": "02", "title": "Cases & orientation", "label": "00:36"}, {"start": 69.533, "num": "03", "title": "AI assistance & models", "label": "01:09"}, {"start": 115.031, "num": "04", "title": "Flexible assignments", "label": "01:55"}, {"start": 148.286, "num": "05", "title": "Recording & blind grading", "label": "02:28"}, {"start": 192.919, "num": "06", "title": "Rehearsal, launch & review", "label": "03:12"}], "sections": [{"heading": "Investigator hub & design", "lines": [{"start": 0.65, "label": "00:00", "text": "Welcome to the study team workspace in Limerick. Before any clinician or AI agent opens a chart, research teams can configure, rehearse, and verify an entire clinical study right here."}, {"start": 12.518, "label": "00:12", "text": "Start on the Study design tab. Choose whether physicians work alone, alongside an independent AI agent, with in-visit AI assistance, or in a custom design combining both."}, {"start": 24.688, "label": "00:24", "text": "Every matched visit uses the same clinical instructions, starting view, and signing steps. Declare one primary outcome here so secondary measures stay cleanly separated."}]}, {"heading": "Cases & orientation", "lines": [{"start": 36.8939, "label": "00:36", "text": "In the Case library, choose which charts belong in the study. Each record is version-pinned so every clinician and every AI run sees the exact same chart."}, {"start": 48.1635, "label": "00:48", "text": "Investigators can inspect a chart’s notes, labs, and version hash before selecting it, confirming that the clinical question and supporting evidence are clear."}, {"start": 57.5336, "label": "00:57", "text": "On the Orientation tab, decide whether participants watch the short introduction video, complete an unscored practice visit on an unrelated chart, or answer welcome questions first."}]}, {"heading": "AI assistance & models", "lines": [{"start": 69.8826, "label": "01:09", "text": "Switch to AI assistance to build study conditions. Keep an unaided control arm completely free of AI panels or labels, while giving comparison arms targeted tool presets."}, {"start": 80.5788, "label": "01:20", "text": "Expand individual tool controls to configure each arm precisely: choose messages-only or chart-aware chat, and toggle automatic summaries or editable first drafts independently."}, {"start": 91.8911, "label": "01:31", "text": "When evaluating an independent agent, specify whether it uses the same browser screen as a physician, direct structured commands, or a hybrid interface."}, {"start": 101.6908, "label": "01:41", "text": "Model settings separates the in-visit assistant from the independent agent. Test with prepared rehearsal scripts first, or connect local, institutional, or commercial models while keeping keys out of saved drafts."}]}, {"heading": "Flexible assignments", "lines": [{"start": 115.3808, "label": "01:55", "text": "The Assignments tab controls who sees which chart and under which condition. Adjust the physician count, visits per reviewer, and individual slots while balance bars update live."}, {"start": 126.3619, "label": "02:06", "text": "Generate balanced random splits, custom weighted ratios, or crossover schedules using a reproducible shuffle seed, or export and import a custom roster from CSV."}, {"start": 137.5028, "label": "02:17", "text": "Throughout setup, the live summary on the right tracks total physician visits, matched agent runs, arm balance, recording coverage, and any items that still need attention."}]}, {"heading": "Recording & blind grading", "lines": [{"start": 148.6363, "label": "02:28", "text": "Under Recording, pick Minimal or Standard capture—or customize clinical, navigation, and AI timing signals individually so you collect only what your protocol needs."}, {"start": 159.3947, "label": "02:39", "text": "Sensitive captures like clipboard text or screen recording stay off by default and require separate confirmation, alongside clear retention and role-access settings."}, {"start": 170.7647, "label": "02:50", "text": "Grading enforces a strict two-stage barrier. Independent graders score clinical quality first, blind to reviewer identity and AI use, before workflow timelines unlock."}, {"start": 183.0707, "label": "03:03", "text": "Tailor shared domain anchors across the study, then attach case-specific checks for required findings, prohibited actions, and safety flags on each chart."}]}, {"heading": "Rehearsal, launch & review", "lines": [{"start": 193.2685, "label": "03:13", "text": "Review setup summarizes every protocol choice in one place. Export the full study plan for team review, or verify the schedule once every readiness check is green."}, {"start": 204.129, "label": "03:24", "text": "Use Preview a visit to rehearse any clinician or agent assignment in a private tab—signing the note, trying the blinded grader view, and checking telemetry without saving study records."}, {"start": 215.375, "label": "03:35", "text": "Verify schedule checks every chart version, condition, and slot on the host. Confirming locks the protocol snapshot and opens the live study dashboard."}, {"start": 224.3788, "label": "03:44", "text": "Inside the live study, teams prepare private coded invitations for physicians and graders, track completion across cohorts, and coordinate matched agent runs."}, {"start": 233.6457, "label": "03:53", "text": "Graders receive only the anonymized response, the source chart, and the scoring rubric—keeping identities, timestamps, and assistant logs out of clinical judgment."}, {"start": 243.5967, "label": "04:03", "text": "Back in the investigator view, matched physician and agent visits line up side by side on the same chart version, making differences in clinical reasoning immediately visible."}, {"start": 254.2136, "label": "04:14", "text": "Finally, inspect step-by-step navigation timelines and export clean CSV or JSONL datasets for analysis. That is the complete study lifecycle in Limerick."}]}]}, {"id": "walkthrough", "tabLabel": "Full project walkthrough", "tabMeta": "16:45 · 8 chapters", "badge": "Complete overview", "heading": "End-to-end Limerick walkthrough", "subtitle": "Clinical chart workflows, independent physician vs. agent comparison, and AI-assisted visits", "notice": "Fictional diabetes follow-up walkthrough illustrating clinical documentation, evidence review, and AI comparison.", "wide": "media/Team-walkthrough.mp4", "phone": "media/Team-walkthrough-phone.mp4", "vtt": "media/Team-walkthrough.vtt", "txt": "media/Team-walkthrough.txt", "durationLabel": "16:45", "chapters": [{"start": 0.0, "num": "01", "title": "What Limerick does", "label": "00:00"}, {"start": 96.93333333333334, "num": "02", "title": "Who sees what", "label": "01:36"}, {"start": 177.96666666666667, "num": "03", "title": "Inside the chart", "label": "02:57"}, {"start": 309.9, "num": "04", "title": "A question about the record", "label": "05:09"}, {"start": 561.4333333333333, "num": "05", "title": "From evidence to a signed note", "label": "09:21"}, {"start": 710.5, "num": "06", "title": "Compare independent reviews", "label": "11:50"}, {"start": 831.7333333333333, "num": "07", "title": "Working with assistance", "label": "13:51"}, {"start": 970.2333333333333, "num": "08", "title": "What to take away", "label": "16:10"}], "sections": [{"heading": "What Limerick does", "lines": [{"start": 0.0, "label": "00:00", "text": "Welcome to Limerick. It’s a simulated medical record where physicians and AI agents can work through the same case. Let me show you why that’s useful for research."}, {"start": 16.833333333333332, "label": "00:16", "text": "Imagine two reviewers write very similar notes. One went straight to the lab results. The other opened three earlier visits first. In Limerick, we can compare those paths as well as the final notes."}, {"start": 34.0, "label": "00:34", "text": "A physician can read the record, write a note, and sign an encounter. All of that happens inside the simulation. Nothing gets sent to a patient or a pharmacy."}, {"start": 48.6, "label": "00:48", "text": "There are two different questions we can ask here. The first is how a physician and an AI agent handle the same task independently."}, {"start": 62.86666666666667, "label": "01:02", "text": "Give each one the same version of a chart. Each works in a separate copy. We can compare the evidence they opened, the time they spent, and what they concluded."}, {"start": 78.73333333333333, "label": "01:18", "text": "The second question is what changes when a physician has AI assistance. The physician still makes the decisions. We can compare questions, draft revisions, the time spent, and the physician’s own account of what helped."}]}, {"heading": "Who sees what", "lines": [{"start": 96.93333333333334, "label": "01:36", "text": "The investigator works here. This is where the team chooses cases, defines the task and manages access. A physician taking part in a study won’t have to navigate this dashboard."}, {"start": 114.2, "label": "01:54", "text": "And you can start with just one physician. Their submitted work is available on its own. You don’t have to wait for a second reviewer or an agent."}, {"start": 130.63333333333333, "label": "02:10", "text": "The team can build a schedule by hand, import one, or ask Limerick to generate one. Some studies keep each person in one group. Others deliberately vary the conditions."}, {"start": 146.23333333333332, "label": "02:26", "text": "Here’s the schedule before anyone starts. This is a good time to catch a duplicate or a missing case. The team can also keep practice visits separate."}, {"start": 162.16666666666666, "label": "02:42", "text": "Now we’re on the other side of the invitation. There’s no study builder here. The reviewer sees a private schedule, the task and the next appointment."}]}, {"heading": "Inside the chart", "lines": [{"start": 177.96666666666667, "label": "02:57", "text": "Let’s stay on this screen for a moment. If you use an outpatient medical record, much of this will look familiar. There are three places to get your bearings."}, {"start": 194.9, "label": "03:14", "text": "The sidebar keeps the patient in view. Across the top you’ll find today’s reason for the visit. It stays there while you look back through earlier encounters."}, {"start": 209.33333333333334, "label": "03:29", "text": "The tabs are different ways into the same record. You might start with the timeline, move to results to see a trend, and keep a note open as you work."}, {"start": 224.6, "label": "03:44", "text": "At the bottom are the actions that change the simulated visit. That’s an important distinction for the study. Looking at an order is different from placing or signing one."}, {"start": 239.66666666666666, "label": "03:59", "text": "When you’re trying to put several visits together, Synopsis lines up results and vital signs by date. That makes it easier to see which changes happened around the same time."}, {"start": 257.03333333333336, "label": "04:17", "text": "Here’s why the simulated orders matter. Two reviewers may describe the same plan, but only one might actually prepare an order. Limerick keeps a pending order separate from a signed one."}, {"start": 274.73333333333335, "label": "04:34", "text": "In Basket lets you study follow-up, too. Opening a result, filing it, and writing a patient message leave different records. All the communication stays here in the simulation."}, {"start": 291.3666666666667, "label": "04:51", "text": "And this is the documentation workspace. You can keep a draft beside the source, or close the sidebar for a wider view. That flexibility matters when people have different ways of working."}]}, {"heading": "A question about the record", "lines": [{"start": 309.9, "label": "05:09", "text": "Let’s try that with a diabetes follow-up. This example is scripted, using a fictional chart. On the study computer, we also checked this workflow on thirty charts prepared for research."}, {"start": 327.6333333333333, "label": "05:27", "text": "Here’s the question I want the note to answer. We have a prescription on file. What can we actually say about how the patient is taking that medication?"}, {"start": 343.56666666666666, "label": "05:43", "text": "We’re back on the clinic schedule. The appointment report on the right gives me the reason for today’s visit. Now I can decide what to look for in the record."}, {"start": 360.8333333333333, "label": "06:00", "text": "I’m starting with the dates. The reviewer sees the record available before this appointment. Anything written later could give away what happened next."}, {"start": 374.73333333333335, "label": "06:14", "text": "First, I want a sense of how things have changed over time. Results Review puts measurements beside their collection dates. That’s easier than piecing a trend together from several notes."}, {"start": 391.53333333333336, "label": "06:31", "text": "I’ve narrowed the table to hemoglobin A1c. Before reading across the row, I check the dates and units. The most recent column can repeat the latest measurement."}, {"start": 408.3, "label": "06:48", "text": "The result report shows what’s behind a single value. I can check the collection time, look for a reference range, and read the older measurements along the bottom."}, {"start": 426.03333333333336, "label": "07:06", "text": "In this example, the A1c went from 7.4 percent in January to 8.1 percent in May. That change is worth explaining. By itself, it doesn’t tell us why it happened."}, {"start": 445.56666666666666, "label": "07:25", "text": "Here’s the date and value behind that point. I can use this to find the original entry again. If there’s no recorded range, the chart leaves that information open."}, {"start": 463.73333333333335, "label": "07:43", "text": "Now I’m looking at medications. Notice the historical chart reminder above the patient’s name. It matters because these rows come from earlier orders."}, {"start": 478.3333333333333, "label": "07:58", "text": "Here’s metformin. The order history tells me what was prescribed and when. What the patient actually took on a typical workday is still uncertain."}, {"start": 494.1333333333333, "label": "08:14", "text": "For that, I’d like to hear what the patient reported. The prior notes are a better place to look. I can narrow the list without losing the source text."}, {"start": 510.56666666666666, "label": "08:30", "text": "Searching inside the notes brings up earlier mentions of metformin. A match could just be a copied medication list. I want to see the words around it."}, {"start": 526.3666666666667, "label": "08:46", "text": "Here’s the original encounter note. The headings make it easier to find a passage. If the formatting raises a question, I can switch back to the original wording."}, {"start": 543.4333333333333, "label": "09:03", "text": "Listen to what changes here. The patient reported missing evening doses after a shift change. That’s a useful clue. It’s still a report from an earlier appointment."}]}, {"heading": "From evidence to a signed note", "lines": [{"start": 561.4333333333333, "label": "09:21", "text": "This is where I like having the note beside the chart. I can keep the source passage in sight while I separate what’s documented from what I’d still want to ask."}, {"start": 579.2666666666667, "label": "09:39", "text": "Notice the distinction in this draft. It records the change in A1c and the earlier report of missed doses. It leaves the current medication routine open for confirmation."}, {"start": 598.5666666666667, "label": "09:58", "text": "I’m reviewing the note before I sign it. That gives the study a specific piece of completed work to assess. An unsigned draft would be a different outcome."}, {"start": 615.5, "label": "10:15", "text": "The note is signed now, but the encounter is still open. I can check the rest of the visit before I close it."}, {"start": 629.2666666666667, "label": "10:29", "text": "This last review shows what will be locked. The note is listed as signed. If there were pending orders here, they would still need their own decision."}, {"start": 646.0, "label": "10:46", "text": "On the schedule, this visit now shows as signed. The clinical work is locked. The reviewer still has a separate decision to make about submitting it to the study."}, {"start": 663.2, "label": "11:03", "text": "Here’s what the investigator will receive. We can check the note one last time, and see that no orders were placed in this example. Submitting releases this record for review."}, {"start": 681.5, "label": "11:21", "text": "Now we’re looking at a confidence question. The response you see is just an example. It’s collected separately, so it can’t change the note that was submitted."}, {"start": 697.5333333333333, "label": "11:37", "text": "That completes the physician’s part. The research team can use this visit now, even if the comparison will happen much later."}]}, {"heading": "Compare independent reviews", "lines": [{"start": 710.5, "label": "11:50", "text": "Here’s the same starting point in a separate workspace. The physician’s answer isn’t here. The second reviewer has to find the evidence independently."}, {"start": 725.5666666666667, "label": "12:05", "text": "A script plays the agent here, so we can show a predictable comparison. This review starts in the notes. A live agent can use the screen or an approved data interface."}, {"start": 742.8666666666667, "label": "12:22", "text": "The second note is shorter. It also leaves the current regimen uncertain, but gives less detail about the source. That’s a difference a grader could examine."}, {"start": 759.6, "label": "12:39", "text": "This is the grader’s view. It shows the submitted work and the study rubric. The reviewer’s identity, timing and activity log are kept out of this assessment."}, {"start": 775.6, "label": "12:55", "text": "Back with the investigator, the finished visit has a record of its own. A separate agent export can be matched by the case, its version and the task."}, {"start": 791.9666666666667, "label": "13:11", "text": "Now we can read the two responses side by side. A similar conclusion can hide a real difference in what each reviewer documented. That’s why we keep the whole response."}, {"start": 811.2666666666667, "label": "13:31", "text": "The activity record helps us reconstruct the order of the review. It distinguishes time in the foreground from time paused or away. These are scripted times. An open note can’t tell us whether someone read it."}]}, {"heading": "Working with assistance", "lines": [{"start": 831.7333333333333, "label": "13:51", "text": "What if we change the question? Instead of comparing the physician with an agent, we’d like to understand how the physician works with an assistant."}, {"start": 847.3, "label": "14:07", "text": "Help can mean a chat that sees only the reviewer’s messages, a chat that can read the chart, or an editable first draft. The investigator chooses which tools belong in each group."}, {"start": 866.3333333333334, "label": "14:26", "text": "Recognize the patient and the tabs? This reviewer starts with the same chart. Only the assigned help is available, and the clinician decides when to bring it into view."}, {"start": 883.0, "label": "14:43", "text": "Here’s a separate rehearsal with an assistant that can read the chart. The physician is still working in the same record. The extra panel on the right is where the conversation happens."}, {"start": 901.0, "label": "15:01", "text": "A useful question here is where the patient described taking metformin. I want help finding the source, so I can check it myself."}, {"start": 915.2666666666667, "label": "15:15", "text": "This is a prepared example reply for our fictional chart. It points us back to the prior note. The reviewer can check the wording and decide how much of it belongs in today’s assessment."}, {"start": 936.1, "label": "15:36", "text": "Look at the source and the reply together. It’s still up to the physician to decide what to document. The assistant hasn’t changed the chart."}, {"start": 951.1, "label": "15:51", "text": "For the study team, the time a reply arrives can differ from the time it appears on screen. Neither tells us how useful it was. That’s a good reason to ask the physician."}]}, {"heading": "What to take away", "lines": [{"start": 970.2333333333333, "label": "16:10", "text": "The measures table is useful for comparing many visits. For a closer look at one decision, the team can return to the individual record and the original clinical work."}, {"start": 987.3666666666667, "label": "16:27", "text": "That’s the purpose of Limerick. We can ask what someone decided, look at the evidence they opened along the way, and see how their work changed when help was available."}]}]}];
+const $ = (id) => document.getElementById(id);
+const v = $('film');
+const device = $('device');
+const mq = matchMedia('(orientation:portrait) and (max-width:990px)');
+
+let activeVideo = VIDEOS[0];
+let chapters = [];
+let lines = [];
+let current = 0;
+let run = 0;
+let selected = '';
+
+const go = () => v.play().catch((e) => { if (e.name !== 'AbortError') $('warn').hidden = false; });
+const fmt = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+
+function renderTabs() {
+  const host = $('video-tabs');
+  host.innerHTML = '';
+  for (const item of VIDEOS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vtab';
+    btn.setAttribute('role', 'tab');
+    btn.dataset.videoId = item.id;
+    btn.setAttribute('aria-selected', item.id === activeVideo.id ? 'true' : 'false');
+    btn.innerHTML =
+      '<span class="vt-badge">' + item.badge + '</span>' +
+      '<span class="vt-title">' + item.tabLabel + '</span>' +
+      '<span class="vt-meta">' + item.tabMeta + '</span>';
+    btn.onclick = () => selectVideo(item.id, false);
+    host.appendChild(btn);
+  }
+}
+
+function renderVideoContent(item) {
+  $('video-title').textContent = item.heading;
+  $('video-sub').textContent = item.subtitle;
+  $('video-notice').textContent = item.notice;
+  $('seconds').textContent = '00:00 / ' + item.durationLabel;
+  $('find').value = '';
+
+  const dl = $('downloads');
+  dl.innerHTML = '';
+  [
+    [item.wide, 'Desktop MP4'],
+    [item.phone, 'Phone MP4'],
+    [item.vtt, 'Captions (VTT)'],
+    [item.txt, 'Text transcript'],
+  ].forEach(([href, label]) => {
+    const a = document.createElement('a');
+    a.download = '';
+    a.href = href;
+    a.textContent = label;
+    dl.appendChild(a);
+  });
+
+  const chBox = $('chapters');
+  chBox.innerHTML = '';
+  for (const ch of item.chapters) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chapter';
+    b.dataset.chapter = String(ch.start);
+    b.innerHTML = '<b>' + ch.num + '</b><span>' + ch.title + '</span><time>' + ch.label + '</time>';
+    b.onclick = () => jump(ch.start);
+    chBox.appendChild(b);
+  }
+  chapters = Array.from(chBox.querySelectorAll('[data-chapter]'));
+
+  const linesBox = $('lines');
+  linesBox.innerHTML = '';
+  for (const sec of item.sections) {
+    const h = document.createElement('h3');
+    h.textContent = sec.heading;
+    linesBox.appendChild(h);
+    for (const ln of sec.lines) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'line';
+      b.dataset.cue = String(ln.start);
+      const tm = document.createElement('time');
+      tm.textContent = ln.label;
+      const sp = document.createElement('span');
+      sp.textContent = ln.text;
+      b.append(tm, sp);
+      b.onclick = () => jump(ln.start);
+      linesBox.appendChild(b);
+    }
+  }
+  lines = Array.from(linesBox.querySelectorAll('[data-cue]'));
+}
+
+function setSource(forceReload) {
+  const side = device.value === 'auto' ? (mq.matches ? 'phone' : 'wide') : device.value;
+  const srcKey = activeVideo.id + ':' + side;
+  if (!forceReload && srcKey === selected) return;
+  const sameVideo = selected.startsWith(activeVideo.id + ':');
+  const jumpAt = sameVideo ? v.currentTime : 0;
+  const playing = sameVideo && !v.paused;
+  const id = ++run;
+  selected = srcKey;
+  v.pause();
+  $('warn').hidden = true;
+  v.addEventListener('loadedmetadata', () => {
+    if (id !== run) return;
+    $('seek').max = v.duration;
+    v.playbackRate = Number($('rate').value);
+    if (jumpAt > 0) v.currentTime = Math.min(jumpAt, v.duration);
+    if (playing) go();
+    draw();
+  }, { once: true });
+  v.src = activeVideo[side];
+  v.load();
+}
+
+function selectVideo(videoId, initial) {
+  const found = VIDEOS.find((x) => x.id === videoId) || VIDEOS[0];
+  activeVideo = found;
+  renderTabs();
+  renderVideoContent(found);
+  selected = '';
+  setSource(true);
+  if (!initial) {
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('video', found.id);
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch {}
+  }
+  draw();
+}
+
+function locate(items, field, t) {
+  if (!items.length) return 0;
+  let at = 0;
+  for (let i = 1; i < items.length; i++) if (Number(items[i].dataset[field]) <= t + 0.04) at = i;
+  items.forEach((el, i) => {
+    if (i === at) el.setAttribute('aria-current', 'true');
+    else el.removeAttribute('aria-current');
+  });
+  return at;
+}
+
+function draw() {
+  const t = v.currentTime || 0;
+  $('seconds').textContent = fmt(t) + ' / ' + activeVideo.durationLabel;
+  $('seek').value = t;
+  $('toggle').textContent = v.ended ? 'Replay' : v.paused ? 'Play' : 'Pause';
+  current = locate(chapters, 'chapter', t);
+  locate(lines, 'cue', t);
+  $('previous').disabled = current === 0 && t < 1;
+  $('next').disabled = current >= chapters.length - 1;
+}
+
+function seek(x) {
+  if (!Number.isFinite(v.duration)) return;
+  v.currentTime = Math.min(v.duration, Math.max(0, x));
+  draw();
+}
+
+function reveal() {
+  const panel = $('theatre');
+  const rect = panel.getBoundingClientRect();
+  if (!document.fullscreenElement && (rect.top < 0 || rect.bottom > innerHeight)) {
+    panel.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+}
+
+function jump(t) { seek(t); go(); reveal(); }
+function toggle() { if (v.paused) go(); else v.pause(); }
+
+v.addEventListener('play', reveal);
+window.addEventListener('resize', () => { if (!v.paused) requestAnimationFrame(reveal); });
+for (const e of ['play', 'pause', 'ended', 'timeupdate', 'seeked']) v.addEventListener(e, draw);
+v.addEventListener('error', () => { $('warn').hidden = false; });
+
+v.onclick = $('toggle').onclick = toggle;
+$('ahead').onclick = () => seek(v.currentTime + 10);
+$('back').onclick = () => seek(v.currentTime - 10);
+$('rate').onchange = () => (v.playbackRate = Number($('rate').value));
+$('seek').oninput = () => seek(Number($('seek').value));
+$('previous').onclick = () => jump(Number(chapters[Math.max(0, current - 1)].dataset.chapter));
+$('next').onclick = () => jump(Number(chapters[Math.min(chapters.length - 1, current + 1)].dataset.chapter));
+$('full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if ($('theatre').requestFullscreen) await $('theatre').requestFullscreen();
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    else v.controls = true;
+  } catch {
+    v.controls = true;
+  }
+};
+v.onkeydown = (e) => {
+  if ([' ', 'ArrowRight', 'ArrowLeft'].includes(e.key)) {
+    e.preventDefault();
+    if (e.key === ' ') toggle();
+    else seek(v.currentTime + (e.key === 'ArrowRight' ? 5 : -5));
+  }
+};
+
+$('find').oninput = () => {
+  const target = $('find').value.trim().toLowerCase();
+  lines.forEach((c) => (c.hidden = !c.textContent.toLowerCase().includes(target)));
+  document.querySelectorAll('#lines h3').forEach((c) => (c.hidden = !!target));
+};
+
+device.onchange = () => setSource(false);
+mq.addEventListener('change', () => setSource(false));
+
+const initParam = new URLSearchParams(location.search).get('video');
+selectVideo(initParam || 'orientation', true);
+</script></body></html>

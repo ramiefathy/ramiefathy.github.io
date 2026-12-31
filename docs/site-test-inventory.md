@@ -366,6 +366,13 @@ The JSON below is what tests parse and enforce. Treat it as the contract.
       "file": "site/public/tools/rx-88b7pf8328/index.html",
       "category": "clinical-unlisted",
       "requiresDownloads": false
+    },
+    {
+      "label": "Limerick orientation hub and interactive browser demo (unlisted)",
+      "route": "/limerick-demo/",
+      "file": "site/public/limerick-demo/index.html",
+      "category": "research-unlisted",
+      "requiresDownloads": true
     }
   ],
   "unlistedAstroRoutes": [

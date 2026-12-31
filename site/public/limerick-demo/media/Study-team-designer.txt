@@ -1,0 +1,55 @@
+Study team & study designer — Limerick
+
+01 · Investigator hub & design (00:00)
+[00:00] Welcome to the study team workspace in Limerick. Before any clinician or AI agent opens a chart, research teams can configure, rehearse, and verify an entire clinical study right here.
+
+[00:12] Start on the Study design tab. Choose whether physicians work alone, alongside an independent AI agent, with in-visit AI assistance, or in a custom design combining both.
+
+[00:24] Every matched visit uses the same clinical instructions, starting view, and signing steps. Declare one primary outcome here so secondary measures stay cleanly separated.
+
+02 · Cases & orientation (00:36)
+[00:36] In the Case library, choose which charts belong in the study. Each record is version-pinned so every clinician and every AI run sees the exact same chart.
+
+[00:48] Investigators can inspect a chart’s notes, labs, and version hash before selecting it, confirming that the clinical question and supporting evidence are clear.
+
+[00:57] On the Orientation tab, decide whether participants watch the short introduction video, complete an unscored practice visit on an unrelated chart, or answer welcome questions first.
+
+03 · AI assistance & models (01:09)
+[01:09] Switch to AI assistance to build study conditions. Keep an unaided control arm completely free of AI panels or labels, while giving comparison arms targeted tool presets.
+
+[01:20] Expand individual tool controls to configure each arm precisely: choose messages-only or chart-aware chat, and toggle automatic summaries or editable first drafts independently.
+
+[01:31] When evaluating an independent agent, specify whether it uses the same browser screen as a physician, direct structured commands, or a hybrid interface.
+
+[01:41] Model settings separates the in-visit assistant from the independent agent. Test with prepared rehearsal scripts first, or connect local, institutional, or commercial models while keeping keys out of saved drafts.
+
+04 · Flexible assignments (01:55)
+[01:55] The Assignments tab controls who sees which chart and under which condition. Adjust the physician count, visits per reviewer, and individual slots while balance bars update live.
+
+[02:06] Generate balanced random splits, custom weighted ratios, or crossover schedules using a reproducible shuffle seed, or export and import a custom roster from CSV.
+
+[02:17] Throughout setup, the live summary on the right tracks total physician visits, matched agent runs, arm balance, recording coverage, and any items that still need attention.
+
+05 · Recording & blind grading (02:28)
+[02:28] Under Recording, pick Minimal or Standard capture—or customize clinical, navigation, and AI timing signals individually so you collect only what your protocol needs.
+
+[02:39] Sensitive captures like clipboard text or screen recording stay off by default and require separate confirmation, alongside clear retention and role-access settings.
+
+[02:50] Grading enforces a strict two-stage barrier. Independent graders score clinical quality first, blind to reviewer identity and AI use, before workflow timelines unlock.
+
+[03:03] Tailor shared domain anchors across the study, then attach case-specific checks for required findings, prohibited actions, and safety flags on each chart.
+
+06 · Rehearsal, launch & review (03:12)
+[03:13] Review setup summarizes every protocol choice in one place. Export the full study plan for team review, or verify the schedule once every readiness check is green.
+
+[03:24] Use Preview a visit to rehearse any clinician or agent assignment in a private tab—signing the note, trying the blinded grader view, and checking telemetry without saving study records.
+
+[03:35] Verify schedule checks every chart version, condition, and slot on the host. Confirming locks the protocol snapshot and opens the live study dashboard.
+
+[03:44] Inside the live study, teams prepare private coded invitations for physicians and graders, track completion across cohorts, and coordinate matched agent runs.
+
+[03:53] Graders receive only the anonymized response, the source chart, and the scoring rubric—keeping identities, timestamps, and assistant logs out of clinical judgment.
+
+[04:03] Back in the investigator view, matched physician and agent visits line up side by side on the same chart version, making differences in clinical reasoning immediately visible.
+
+[04:14] Finally, inspect step-by-step navigation timelines and export clean CSV or JSONL datasets for analysis. That is the complete study lifecycle in Limerick.

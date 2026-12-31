@@ -1,0 +1,144 @@
+/* Compact top switcher bar for the unlisted Limerick browser demo */
+:root {
+  --demo-bar-h: 36px;
+}
+
+#limerick-demo-bar {
+  position: sticky;
+  top: 0;
+  z-index: 99990;
+  height: var(--demo-bar-h);
+  background: #0b353c;
+  color: #e6f6f3;
+  border-bottom: 1px solid #164f58;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  font: 12.5px/1 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  box-sizing: border-box;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#limerick-demo-bar::-webkit-scrollbar {
+  display: none;
+}
+
+#limerick-demo-bar a,
+#limerick-demo-bar button {
+  color: #cfeae5;
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 5px 9px;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+#limerick-demo-bar a:hover,
+#limerick-demo-bar button:hover {
+  background: rgba(145, 230, 211, 0.14);
+  color: #ffffff;
+}
+
+#limerick-demo-bar a.demo-home {
+  font-weight: 650;
+  color: #91e6d3;
+  border-color: rgba(145, 230, 211, 0.28);
+  padding-inline: 8px;
+}
+
+#limerick-demo-bar .demo-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(207, 234, 229, 0.22);
+  flex: none;
+}
+
+#limerick-demo-bar nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+#limerick-demo-bar a[aria-current='page'] {
+  background: #91e6d3;
+  color: #082d33;
+  font-weight: 700;
+}
+
+#limerick-demo-bar .demo-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+#limerick-demo-bar .demo-pill {
+  font-size: 11px;
+  color: #9ed9ce;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+#limerick-demo-bar button.demo-reset {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #eefaf7;
+  font-size: 12px;
+  padding: 4px 9px;
+}
+
+#limerick-demo-bar button.demo-reset:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Keep full-viewport clinical EHR surfaces locked cleanly below the 36px demo switcher bar */
+html.demo-ehr-mode,
+html.demo-ehr-mode body {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
+
+html.demo-ehr-mode body {
+  display: flex;
+  flex-direction: column;
+}
+
+html.demo-ehr-mode #limerick-demo-bar {
+  position: relative;
+  flex: none;
+}
+
+html.demo-ehr-mode #root {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: calc(100dvh - var(--demo-bar-h));
+  overflow: auto;
+}
+
+/* Inside clinical visit EHR or workspace, prevent outer page scrollbars */
+html.demo-ehr-mode #root > .ehr-shell,
+html.demo-ehr-mode #root > .clinic-visit {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Keep sticky headers inside Study Designer & Investigator Dashboard clear of the top demo bar */
+html.demo-scroll-mode .top,
+html.demo-scroll-mode .side {
+  top: var(--demo-bar-h);
+}
+
+@media (max-width: 900px) {
+  #limerick-demo-bar .demo-pill {
+    display: none;
+  }
+}

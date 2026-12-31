@@ -1,0 +1,175 @@
+WEBVTT
+
+00:00:00.650 --> 00:00:03.609
+Welcome to the study team workspace in Limerick.
+
+00:00:03.609 --> 00:00:08.355
+Before any clinician or AI agent opens a chart, research teams can configure,
+
+00:00:08.355 --> 00:00:11.868
+rehearse, and verify an entire clinical study right here.
+
+00:00:12.518 --> 00:00:14.575
+Start on the Study design tab.
+
+00:00:14.575 --> 00:00:19.512
+Choose whether physicians work alone, alongside an independent AI agent,
+
+00:00:19.512 --> 00:00:24.038
+with in-visit AI assistance, or in a custom design combining both.
+
+00:00:24.688 --> 00:00:28.429
+Every matched visit uses the same clinical instructions,
+
+00:00:28.429 --> 00:00:30.633
+starting view, and signing steps.
+
+00:00:30.633 --> 00:00:35.844
+Declare one primary outcome here so secondary measures stay cleanly separated.
+
+00:00:36.894 --> 00:00:41.156
+In the Case library, choose which charts belong in the study.
+
+00:00:41.156 --> 00:00:44.509
+Each record is version-pinned so every clinician
+
+00:00:44.509 --> 00:00:47.514
+and every AI run sees the exact same chart.
+
+00:00:48.164 --> 00:00:52.910
+Investigators can inspect a chart’s notes, labs, and version hash before selecting it,
+
+00:00:52.910 --> 00:00:56.884
+confirming that the clinical question and supporting evidence are clear.
+
+00:00:57.534 --> 00:01:02.995
+On the Orientation tab, decide whether participants watch the short introduction video,
+
+00:01:02.995 --> 00:01:08.833
+complete an unscored practice visit on an unrelated chart, or answer welcome questions first.
+
+00:01:09.883 --> 00:01:12.873
+Switch to AI assistance to build study conditions.
+
+00:01:12.873 --> 00:01:16.879
+Keep an unaided control arm completely free of AI panels or labels,
+
+00:01:16.879 --> 00:01:19.929
+while giving comparison arms targeted tool presets.
+
+00:01:20.579 --> 00:01:27.000
+Expand individual tool controls to configure each arm precisely: choose messages-only or chart-aware chat,
+
+00:01:27.000 --> 00:01:31.241
+and toggle automatic summaries or editable first drafts independently.
+
+00:01:31.891 --> 00:01:36.617
+When evaluating an independent agent, specify whether it uses the same browser
+
+00:01:36.617 --> 00:01:41.041
+screen as a physician, direct structured commands, or a hybrid interface.
+
+00:01:41.691 --> 00:01:46.184
+Model settings separates the in-visit assistant from the independent agent.
+
+00:01:46.184 --> 00:01:49.838
+Test with prepared rehearsal scripts first, or connect local,
+
+00:01:49.838 --> 00:01:54.331
+institutional, or commercial models while keeping keys out of saved drafts.
+
+00:01:55.381 --> 00:01:59.842
+The Assignments tab controls who sees which chart and under which condition.
+
+00:01:59.842 --> 00:02:02.659
+Adjust the physician count, visits per reviewer,
+
+00:02:02.659 --> 00:02:05.712
+and individual slots while balance bars update live.
+
+00:02:06.362 --> 00:02:11.542
+Generate balanced random splits, custom weighted ratios, or crossover schedules
+
+00:02:11.542 --> 00:02:16.853
+using a reproducible shuffle seed, or export and import a custom roster from CSV.
+
+00:02:17.503 --> 00:02:22.102
+Throughout setup, the live summary on the right tracks total physician visits,
+
+00:02:22.102 --> 00:02:27.586
+matched agent runs, arm balance, recording coverage, and any items that still need attention.
+
+00:02:28.636 --> 00:02:33.814
+Under Recording, pick Minimal or Standard capture—or customize clinical, navigation,
+
+00:02:33.814 --> 00:02:38.745
+and AI timing signals individually so you collect only what your protocol needs.
+
+00:02:39.395 --> 00:02:44.755
+Sensitive captures like clipboard text or screen recording stay off by default and
+
+00:02:44.755 --> 00:02:50.115
+require separate confirmation, alongside clear retention and role-access settings.
+
+00:02:50.765 --> 00:02:53.873
+Grading enforces a strict two-stage barrier.
+
+00:02:53.873 --> 00:02:57.334
+Independent graders score clinical quality first,
+
+00:02:57.334 --> 00:03:02.421
+blind to reviewer identity and AI use, before workflow timelines unlock.
+
+00:03:03.071 --> 00:03:07.794
+Tailor shared domain anchors across the study, then attach case-specific checks
+
+00:03:07.794 --> 00:03:12.219
+for required findings, prohibited actions, and safety flags on each chart.
+
+00:03:13.269 --> 00:03:17.010
+Review setup summarizes every protocol choice in one place.
+
+00:03:17.010 --> 00:03:19.737
+Export the full study plan for team review,
+
+00:03:19.737 --> 00:03:23.479
+or verify the schedule once every readiness check is green.
+
+00:03:24.129 --> 00:03:29.888
+Use Preview a visit to rehearse any clinician or agent assignment in a private tab—signing the note,
+
+00:03:29.888 --> 00:03:34.725
+trying the blinded grader view, and checking telemetry without saving study records.
+
+00:03:35.375 --> 00:03:39.608
+Verify schedule checks every chart version, condition, and slot on the host.
+
+00:03:39.608 --> 00:03:43.729
+Confirming locks the protocol snapshot and opens the live study dashboard.
+
+00:03:44.379 --> 00:03:49.318
+Inside the live study, teams prepare private coded invitations for physicians and graders,
+
+00:03:49.318 --> 00:03:52.996
+track completion across cohorts, and coordinate matched agent runs.
+
+00:03:53.646 --> 00:03:57.263
+Graders receive only the anonymized response, the source chart,
+
+00:03:57.263 --> 00:04:02.947
+and the scoring rubric—keeping identities, timestamps, and assistant logs out of clinical judgment.
+
+00:04:03.597 --> 00:04:08.523
+Back in the investigator view, matched physician and agent visits line up side by side
+
+00:04:08.523 --> 00:04:13.564
+on the same chart version, making differences in clinical reasoning immediately visible.
+
+00:04:14.214 --> 00:04:17.830
+Finally, inspect step-by-step navigation timelines
+
+00:04:17.830 --> 00:04:21.590
+and export clean CSV or JSONL datasets for analysis.
+
+00:04:21.590 --> 00:04:25.134
+That is the complete study lifecycle in Limerick.

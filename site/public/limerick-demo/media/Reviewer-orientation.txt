@@ -1,0 +1,49 @@
+# Limerick · Appointment orientation
+
+## Your appointment
+
+00:01  Welcome to Limerick. This is a simulated medical record. You can review a chart and document a visit here without changing anyone’s care.
+
+00:15  After any welcome questions, you’ll reach your own schedule. Here, the open appointment is the one you can work on now. Other visits wait their turn.
+
+00:29  Take a moment to read the visit instructions. They tell you what you’ve been asked to do and what information the session records.
+
+00:43  The panel on the right gives you the visit context. You can check it here before opening the record.
+
+00:55  When you open the appointment, you’ll have your own working copy. Your schedule is also where you’ll come back to resume it.
+
+## Find your way around
+
+01:08  Let’s get oriented before we go any further. The patient stays on the left. Across the top, the tabs change what’s in the main workspace.
+
+01:22  The strip beside the patient tab keeps today’s visit in view, even when the information you’re reading comes from a different date.
+
+01:35  Chart Review brings different parts of the record together. Results Review, Medications, Orders and Clinical Notes each have their own workspace.
+
+01:47  When you’re looking through a list, check the filters above it. If something seems to be missing, a filter may be narrowing what you see.
+
+02:02  If you’d like to use the keyboard, F1 brings up this short guide. It’s there whenever you need a reminder.
+
+## Working in the record
+
+02:16  You can write while you review. A docked note sits beside the record, so switching to another activity keeps your draft in reach.
+
+02:31  If you’d like more room, the full editor opens that same note. Saving a draft and signing it are separate actions.
+
+02:43  The scratchpad is for temporary working notes. Anything you want included in the submitted record needs to go into the chart itself.
+
+02:57  If you need a break, Alt plus P covers the chart. On a Mac, use Option plus P. To leave for longer, return to your schedule.
+
+03:12  An unfinished appointment is marked In progress. Wait for the schedule to reappear before you close the window. If you see a save warning, keep the window open.
+
+## Finish your visit
+
+03:28  When your work is complete, Sign encounter opens a review. Check what’s signed and what’s still pending. You can return to the chart before confirming.
+
+03:44  While you’re here, you can go back to edit. Once you sign and close, the clinical record for this visit is locked.
+
+03:58  Back on the schedule, this appointment now says signed. There’s one more part to finish. Your study response is still private.
+
+04:13  This is the study submission. Check that it’s the work you meant to submit. If your assignment asks for a separate response, you’ll write it here.
+
+04:30  Once you submit, you may see a questionnaire. Then your schedule shows what remains. If you run into a problem, your coordinator can help.

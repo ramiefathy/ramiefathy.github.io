@@ -1,0 +1,137 @@
+# Limerick · Project walkthrough
+
+## What Limerick does
+
+00:01  Welcome to Limerick. It’s a simulated medical record where physicians and AI agents can work through the same case. Let me show you why that’s useful for research.
+
+00:17  Imagine two reviewers write very similar notes. One went straight to the lab results. The other opened three earlier visits first. In Limerick, we can compare those paths as well as the final notes.
+
+00:34  A physician can read the record, write a note, and sign an encounter. All of that happens inside the simulation. Nothing gets sent to a patient or a pharmacy.
+
+00:49  There are two different questions we can ask here. The first is how a physician and an AI agent handle the same task independently.
+
+01:03  Give each one the same version of a chart. Each works in a separate copy. We can compare the evidence they opened, the time they spent, and what they concluded.
+
+01:19  The second question is what changes when a physician has AI assistance. The physician still makes the decisions. We can compare questions, draft revisions, the time spent, and the physician’s own account of what helped.
+
+## Who sees what
+
+01:38  The investigator works here. This is where the team chooses cases, defines the task and manages access. A physician taking part in a study won’t have to navigate this dashboard.
+
+01:55  And you can start with just one physician. Their submitted work is available on its own. You don’t have to wait for a second reviewer or an agent.
+
+02:11  The team can build a schedule by hand, import one, or ask Limerick to generate one. Some studies keep each person in one group. Others deliberately vary the conditions.
+
+02:27  Here’s the schedule before anyone starts. This is a good time to catch a duplicate or a missing case. The team can also keep practice visits separate.
+
+02:43  Now we’re on the other side of the invitation. There’s no study builder here. The reviewer sees a private schedule, the task and the next appointment.
+
+## Inside the chart
+
+02:59  Let’s stay on this screen for a moment. If you use an outpatient medical record, much of this will look familiar. There are three places to get your bearings.
+
+03:15  The sidebar keeps the patient in view. Across the top you’ll find today’s reason for the visit. It stays there while you look back through earlier encounters.
+
+03:29  The tabs are different ways into the same record. You might start with the timeline, move to results to see a trend, and keep a note open as you work.
+
+03:44  At the bottom are the actions that change the simulated visit. That’s an important distinction for the study. Looking at an order is different from placing or signing one.
+
+04:01  When you’re trying to put several visits together, Synopsis lines up results and vital signs by date. That makes it easier to see which changes happened around the same time.
+
+04:18  Here’s why the simulated orders matter. Two reviewers may describe the same plan, but only one might actually prepare an order. Limerick keeps a pending order separate from a signed one.
+
+04:36  In Basket lets you study follow-up, too. Opening a result, filing it, and writing a patient message leave different records. All the communication stays here in the simulation.
+
+04:52  And this is the documentation workspace. You can keep a draft beside the source, or close the sidebar for a wider view. That flexibility matters when people have different ways of working.
+
+## A question about the record
+
+05:11  Let’s try that with a diabetes follow-up. This example is scripted, using a fictional chart. On the study computer, we also checked this workflow on thirty charts prepared for research.
+
+05:27  Here’s the question I want the note to answer. We have a prescription on file. What can we actually say about how the patient is taking that medication?
+
+05:44  We’re back on the clinic schedule. The appointment report on the right gives me the reason for today’s visit. Now I can decide what to look for in the record.
+
+06:02  I’m starting with the dates. The reviewer sees the record available before this appointment. Anything written later could give away what happened next.
+
+06:16  First, I want a sense of how things have changed over time. Results Review puts measurements beside their collection dates. That’s easier than piecing a trend together from several notes.
+
+06:32  I’ve narrowed the table to hemoglobin A1c. Before reading across the row, I check the dates and units. The most recent column can repeat the latest measurement.
+
+06:49  The result report shows what’s behind a single value. I can check the collection time, look for a reference range, and read the older measurements along the bottom.
+
+07:07  In this example, the A1c went from 7.4 percent in January to 8.1 percent in May. That change is worth explaining. By itself, it doesn’t tell us why it happened.
+
+07:26  Here’s the date and value behind that point. I can use this to find the original entry again. If there’s no recorded range, the chart leaves that information open.
+
+07:45  Now I’m looking at medications. Notice the historical chart reminder above the patient’s name. It matters because these rows come from earlier orders.
+
+07:59  Here’s metformin. The order history tells me what was prescribed and when. What the patient actually took on a typical workday is still uncertain.
+
+08:15  For that, I’d like to hear what the patient reported. The prior notes are a better place to look. I can narrow the list without losing the source text.
+
+08:31  Searching inside the notes brings up earlier mentions of metformin. A match could just be a copied medication list. I want to see the words around it.
+
+08:47  Here’s the original encounter note. The headings make it easier to find a passage. If the formatting raises a question, I can switch back to the original wording.
+
+09:04  Listen to what changes here. The patient reported missing evening doses after a shift change. That’s a useful clue. It’s still a report from an earlier appointment.
+
+## From evidence to a signed note
+
+09:23  This is where I like having the note beside the chart. I can keep the source passage in sight while I separate what’s documented from what I’d still want to ask.
+
+09:40  Notice the distinction in this draft. It records the change in A1c and the earlier report of missed doses. It leaves the current medication routine open for confirmation.
+
+09:59  I’m reviewing the note before I sign it. That gives the study a specific piece of completed work to assess. An unsigned draft would be a different outcome.
+
+10:16  The note is signed now, but the encounter is still open. I can check the rest of the visit before I close it.
+
+10:30  This last review shows what will be locked. The note is listed as signed. If there were pending orders here, they would still need their own decision.
+
+10:47  On the schedule, this visit now shows as signed. The clinical work is locked. The reviewer still has a separate decision to make about submitting it to the study.
+
+11:04  Here’s what the investigator will receive. We can check the note one last time, and see that no orders were placed in this example. Submitting releases this record for review.
+
+11:22  Now we’re looking at a confidence question. The response you see is just an example. It’s collected separately, so it can’t change the note that was submitted.
+
+11:38  That completes the physician’s part. The research team can use this visit now, even if the comparison will happen much later.
+
+## Compare independent reviews
+
+11:52  Here’s the same starting point in a separate workspace. The physician’s answer isn’t here. The second reviewer has to find the evidence independently.
+
+12:06  A script plays the agent here, so we can show a predictable comparison. This review starts in the notes. A live agent can use the screen or an approved data interface.
+
+12:24  The second note is shorter. It also leaves the current regimen uncertain, but gives less detail about the source. That’s a difference a grader could examine.
+
+12:40  This is the grader’s view. It shows the submitted work and the study rubric. The reviewer’s identity, timing and activity log are kept out of this assessment.
+
+12:56  Back with the investigator, the finished visit has a record of its own. A separate agent export can be matched by the case, its version and the task.
+
+13:13  Now we can read the two responses side by side. A similar conclusion can hide a real difference in what each reviewer documented. That’s why we keep the whole response.
+
+13:32  The activity record helps us reconstruct the order of the review. It distinguishes time in the foreground from time paused or away. These are scripted times. An open note can’t tell us whether someone read it.
+
+## Working with assistance
+
+13:53  What if we change the question? Instead of comparing the physician with an agent, we’d like to understand how the physician works with an assistant.
+
+14:08  Help can mean a chat that sees only the reviewer’s messages, a chat that can read the chart, or an editable first draft. The investigator chooses which tools belong in each group.
+
+14:27  Recognize the patient and the tabs? This reviewer starts with the same chart. Only the assigned help is available, and the clinician decides when to bring it into view.
+
+14:44  Here’s a separate rehearsal with an assistant that can read the chart. The physician is still working in the same record. The extra panel on the right is where the conversation happens.
+
+15:02  A useful question here is where the patient described taking metformin. I want help finding the source, so I can check it myself.
+
+15:16  This is a prepared example reply for our fictional chart. It points us back to the prior note. The reviewer can check the wording and decide how much of it belongs in today’s assessment.
+
+15:37  Look at the source and the reply together. It’s still up to the physician to decide what to document. The assistant hasn’t changed the chart.
+
+15:52  For the study team, the time a reply arrives can differ from the time it appears on screen. Neither tells us how useful it was. That’s a good reason to ask the physician.
+
+## What to take away
+
+16:12  The measures table is useful for comparing many visits. For a closer look at one decision, the team can return to the individual record and the original clinical work.
+
+16:28  That’s the purpose of Limerick. We can ask what someone decided, look at the evidence they opened along the way, and see how their work changed when help was available.

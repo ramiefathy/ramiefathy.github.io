@@ -3,3 +3,5 @@
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 # Small demo clips for the unlisted portfolio are stored as ordinary files, not LFS.
 site/public/portfolio/media/*.mp4 -filter -diff -merge -text
+# Web-sized walkthrough videos for the unlisted Limerick demo are stored as ordinary files, not LFS.
+site/public/limerick-demo/media/*.mp4 -filter -diff -merge -text
