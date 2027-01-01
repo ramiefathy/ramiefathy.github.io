@@ -117,7 +117,7 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 </head>
 <body>
 <header class="band"><div class="w">
-<div class="top"><span>Portfolio · December 2026 · Shared privately</span>
+<div class="top"><span>Portfolio · December 2026</span>
 <nav aria-label="Sections"><a href="#work">Work</a><a href="#research">Research</a><a href="#teaching">Teaching</a><a href="#pubs">Publications</a><a href="#next">Contact</a></nav></div>
 <h1>Ramie Fathy, MD</h1>
 <div class="roles">
@@ -135,17 +135,19 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 
 <div class="row" id="limerick">
 <div class="hd"><h3>Limerick</h3>
-<p class="desc">A simulated outpatient medical record where physicians and AI agents can work the same case.</p></div>
+<p class="desc">A simulated outpatient medical record for studying how physicians and AI agents work, separately or together.</p></div>
 <div class="stat"><div class="num">108</div><p class="cap">tasks in 12 categories, scored on the chart left behind and the log of actions taken.</p></div>
 <div>
 <figure class="vid">
 <video data-full="media/limerick.mp4" src="media/limerick_loop.mp4" poster="media/limerick_poster.jpg" muted loop playsinline preload="metadata" aria-label="Screen recording: a fictional case is chosen from the library and a paired review is created. In the first visit, amoxicillin triggers a hard-stop penicillin allergy alert, doxycycline is ordered instead, and the note is signed. The two finished visits then appear side by side, labelled only A and B."></video>
 <div class="vb"><button type="button">Play full walkthrough</button><span class="len">0:53 · no sound</span></div>
-<figcaption>One case from start to finish: choosing the chart, an allergy hard stop, a substitute antibiotic, a signed note, then the two visits side by side with the reviewers’ roles hidden. I scripted both visits for this recording, so it shows the workflow, not a result. All patients are fictional.</figcaption>
+<figcaption>One case from start to finish: choosing the chart, an allergy hard stop, a substitute antibiotic, a signed note, then the two visits side by side with the reviewers’ roles hidden. I scripted both visits for this recording, so it shows the workflow, not a result. It was recorded on December 29, before the latest interface update. All patients are fictional.</figcaption>
 </figure>
 <div class="body">
-<p>I built Limerick to compare how physicians and computer-use agents handle the same case. Each works alone from an identical chart, and an evaluator records a judgment before learning who did which.</p>
+<p>I built Limerick to compare how physicians and computer-use agents handle the same case. Each works alone from an identical chart, and an evaluator records a judgment before learning who did which. Physicians can also work a case with AI help.</p>
+<p>A study designer lets investigators choose cases, assign visits, decide what AI help is available and have the results graded blind.</p>
 <p>A separate set of 108 tasks checks the resulting chart and the action log, not the agent's own account of what it did. Six clinical-reasoning tasks also use an LLM judge, which I tested against 65 hand-built control cases.</p>
+<p>Parts of the current interface are adapted from the <a href="https://github.com/HealthRex/SimEHR">SimEHR</a> project (Apache 2.0).</p>
 </div>
 <p class="status"><b>Status:</b> working software; pilot agent evaluations run. Physician usability testing is next.</p>
 </div></div>
@@ -205,7 +207,7 @@ footer{font-size:13px;color:var(--grey);padding-block:0 32px}
 <h2>Other evaluation research</h2>
 <ul class="list">
 <li><div><h3>CellGemma</h3><span class="st">Two manuscripts drafted · four audit rounds</span></div><p>Exploring whether Google's CellGemma model can predict how drugs change gene expression in inflammatory skin disease, in a pre-registered, two-part study. In the first part, the model's apparent signal was concentrated in nine prespecified cytotoxic compounds and absent in eight signalling ones, and the model did not beat a simple target-profile baseline on unseen chemical scaffolds. The second part built a donor-balanced screen across five diseases. It gave 18 gated candidate pairs in systemic sclerosis, 14 of them novel and non-cytotoxic, and showed that weighting donors equally removed an apparent corticosteroid signal in cutaneous lupus. Seven predictions were registered before two sealed cohorts were opened. Computational and hypothesis-generating only.</p></li>
-<li><div><h3>DermoBench</h3><span class="st">34 systems evaluated · human adjudication pending</span></div><p>A dermatology benchmark for vision-language models with 14 task types, built from 17 public image sources with patient-level leakage checks and licence gates. On malignancy discrimination, the best closed model reached an AUROC of 0.841 and the best open model 0.737. A simple classifier on frozen embeddings from a dermatology image encoder reached 0.849, so the visual signal is there to be used. When the image was removed, two high-scoring models still answered all 60 cases; two others declined 60 and 59.</p></li>
+<li><div><h3>SkinnyBench</h3><span class="st">100 model configurations evaluated · human adjudication pending</span></div><p>A dermatology benchmark for vision-language models, built from 17 public image sources with patient-level leakage checks. Nine task tracks cover triage, differential diagnosis, visual grounding, safety and paired clinical and dermoscopic images. On the open-access suite (35 configurations, 1,564 items), the best model reached a malignancy AUROC of 0.835 and the best open-weight model 0.774. When the image was deliberately removed, some models declined all 60 cases, while others still gave confident answers.</p></li>
 <li><div><h3>DermRep</h3><span class="st">Two manuscripts in preparation</span></div><p>Two studies with Adam Rodman on what frozen MedSigLIP image representations encode about dermoscopic features and about the dataset an image came from.</p></li>
 <li><div><h3>Clinical reasoning evaluation</h3><span class="st">Ongoing</span></div><p>Evaluations of language-model clinical reasoning in Adam Rodman's lab at Beth Israel Deaconess, focused on diagnostic calibration and failure modes.</p></li>
 </ul>
